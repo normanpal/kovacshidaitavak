@@ -16,13 +16,15 @@
 - **BCM logó (2.):** `src/assets/logo/bcm-felirat.svg` viewBox `0 -0.5 125.332 34` (nav és lábléc).
 - **Aláhúzás (3–4.):** új tokenek a `base.css`-ben: `--link-underline-thickness: 0.05em`, `--link-underline-offset: 0.15em`. A `.link` és minden saját aláhúzás (Blog „Tovább”, GYIK, lábléc, nav aktív címke, hero szünet) ezeket használja. Hoverkor a vastagság nem változik, csak a szín.
 
+### Javítások 2. kör – kész (2026. 11. 10., 375 és 1440 px-en ellenőrizve)
+- **Info-sor a mobilmenünél (5.):** a felső info-sor (nyitvatartás, Hívás) nyitott menünél is látszik, a menülap alatta kezdődik; a lap magassága ezzel számol (`Nav.astro`).
+- **Alapszabály (8.):** bekerült a Horgászat menübe a Telepítések elé (megamenü és mobilmenü közös tömbből). A lábléc marad (Információk: Horgászrend, Házirend, Alapszabály).
+- **Egy lenyíló (9.):** nyitáskor a többi bezárul desktopon és mobilon is. Esc: előbb a nyitott lenyílót zárja (fókusz vissza a gombra), utána a mobilmenüt. Kívül kattintás desktopon zár.
+
 ## Lezárás előtt: javítások (Norman, 2026. 11. 10.)
-A lista még bővül. Az 1–4. pont kész (lásd fent).
-5. **Mobil: a hírsáv eltűnik, ha megnyílik a menü.** Maradjon látható (a menülap alatta kezdődjön, vagy a sáv legyen felette).
+A lista még bővül. Az 1–5., 8. és 9. pont kész (lásd fent).
 6. **Telepítés és verseny alsó sávja:** az egész sáv legyen kattintható, ne csak a nyíl (kiterjesztett link: `a::after { inset: 0 }`, a fókuszkeret a teljes sávon).
 7. **Safari:** az adószámot telefonszámnak ismeri fel és linkké alakítja. Megoldás: `<meta name="format-detection" content="telephone=no">`, a valódi telefonszámok maradnak `tel:` linkek.
-8. **Horgászat menü sorrendje:** Tavak, Jegyek és árak, Horgászrend, Házirend, **Alapszabály**, Telepítések (az Alapszabály a Telepítések elé). Desktop megamenü, mobil menü, lábléc egyezzen.
-9. **Egyszerre csak egy lenyíló lehet nyitva** (desktop és mobil menü): ha `<details>`, közös `name` attribútum; ha script, nyitáskor a többi bezárul. Esc és kívül kattintás zár.
 10. **Animációk:** a korábbi döntés (csak gomb- és linkszínváltás) felülírva – a kör és a lista még egyeztetés alatt, **addig ne építsd**. `prefers-reduced-motion` esetén kikapcsol; csak CSS / Lumos, külső animációs könyvtár nélkül.
 
 ## Hátra (a javítások után)

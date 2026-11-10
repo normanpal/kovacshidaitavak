@@ -63,6 +63,7 @@ const menu: Item[] = [
       },
       { href: "/horgaszrend", label: "Horgászrend", note: "Mit, mikor, mivel", preview: "Horgászrend · módszerek, darabszám, méretkorlát" },
       { href: "/hazirend", label: "Házirend", note: "Part, sátor, hulladék", preview: "Házirend · part, sátor, hulladék, csend" },
+      { href: "/alapszabaly", label: "Alapszabály", note: "Egyesület, tagság", preview: "Alapszabály · az egyesület működése, tagság" },
       {
         href: "/telepitesek",
         label: "Telepítések",
@@ -266,7 +267,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
     panelButtons.forEach((button) => {
       button.addEventListener("click", () => {
         const open = button.getAttribute("aria-expanded") !== "true";
-        if (desktop.matches) closePanels(button);
+        closePanels(button);
         button.setAttribute("aria-expanded", String(open));
         syncOverlay();
       });
@@ -288,7 +289,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       const open = panelButtons.find(
         (button) => button.getAttribute("aria-expanded") === "true",
       );
-      if (open && desktop.matches) {
+      if (open) {
         closePanels();
         open.focus();
       } else if (nav.classList.contains("is-open")) {
@@ -776,7 +777,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
         display: flex;
         flex-direction: column;
         .nav_info {
-          display: none;
+          flex: none;
         }
         .nav_bar {
           flex-grow: 1;
@@ -806,7 +807,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
           justify-content: space-between;
           margin-inline-start: calc(var(--site-margin) * -1);
           border-top: var(--border-width) solid var(--border);
-          min-height: calc(100svh - var(--_bar-height));
+          min-height: calc(100svh - var(--_bar-height) - var(--_info-height));
         }
         .nav_sheet_foot {
           display: flex;
