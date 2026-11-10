@@ -1,0 +1,34 @@
+---
+import type { HTMLAttributes } from "astro/types";
+import { beallitasok, aktualisSzezon, szezonIdo } from "@/utils/bcm.ts";
+
+type Props = HTMLAttributes<"p"> & {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+};
+
+const { render = true, class: className, ...rest } = Astro.props;
+
+const { nyitvatartas } = await beallitasok();
+const szezon = aktualisSzezon(nyitvatartas);
+const data = JSON.stringify(
+  nyitvatartas.map(({ kezdet, veg, nyit, zar }) => [kezdet, veg, nyit, zar]),
+);
+---
+
+{render && szezon && (
+  <p class:list={["nyitva_wrap", className]} {...rest}>
+    <span class="signal-square" aria-hidden="true" />
+    <span data-nyitva={data}>Ma nyitva · {szezonIdo(szezon)}</span>
+  </p>
+)}
+
+<style is:global>
+  @layer components {
+    .nyitva_wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+  }
+</style>

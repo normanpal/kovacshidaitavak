@@ -1,0 +1,400 @@
+---
+import Button from "@/components/Button.astro";
+import {
+  versenyek,
+  versenyAllapot,
+  versenyDatumHosszu,
+  versenyDatumRovid,
+  telepitesek,
+  telepitesCim,
+  parseYmd,
+  datumHosszu,
+  napKulonbseg,
+  ymdToString,
+  most,
+  toba,
+  nevelo,
+} from "@/utils/bcm.ts";
+import { getEntry } from "astro:content";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Video file in `public/`. Without it a placeholder stands in. */
+  video?: string;
+  /** Caption under the video. */
+  caption?: string;
+}
+
+const { render = true, video, caption = "Kertalja-tó, hajnal" } = Astro.props;
+
+const ma = most();
+const FRISS_NAP = 7;
+
+/* News bar: the running (or next) competition and the latest stocking. The script shows each only inside its window. */
+const vs = await versenyek();
+const verseny =
+  vs.find((v) => versenyAllapot(v, ma) === "folyamatban") ??
+  vs.find((v) => versenyAllapot(v, ma) === "kovetkezo");
+const versenyTo = verseny ? await getEntry(verseny.data.to) : undefined;
+
+const telepites = (await telepitesek())[0];
+const telepitesTo = telepites ? await getEntry(telepites.data.to) : undefined;
+const telepitesDatum = telepites ? parseYmd(telepites.data.datum) : undefined;
+const frissIg = telepitesDatum
+  ? ymdToString(
+      (() => {
+        const d = new Date(Date.UTC(telepitesDatum.y, telepitesDatum.m - 1, telepitesDatum.d + FRISS_NAP));
+        return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+      })(),
+    )
+  : "";
+const hova = telepitesTo ? `${nevelo(toba(telepitesTo.data.nev))} ${toba(telepitesTo.data.nev)}` : "";
+
+const stamp = `${ymdToString(ma.datum)}T${ma.ido}`;
+type Sor = {
+  tipus: "verseny" | "telepites";
+  tol: string;
+  ig: string;
+  cimke: string;
+  cimkeRovid: string;
+  szoveg: string;
+  szovegRovid: string;
+  link: string;
+  linkSzoveg: string;
+};
+const sorok: Sor[] = [];
+if (verseny) {
+  sorok.push({
+    tipus: "verseny",
+    tol: verseny.data.kezdes,
+    ig: verseny.data.vege,
+    cimke: "Verseny folyamatban",
+    cimkeRovid: "Verseny",
+    szoveg: [verseny.data.nev, versenyTo?.data.nev, versenyDatumHosszu(verseny)]
+      .filter(Boolean)
+      .join(" · "),
+    szovegRovid: `${verseny.data.nev} · ${versenyDatumRovid(verseny)}`,
+    link: "/versenyek",
+    linkSzoveg: "Részletek",
+  });
+}
+if (telepites && telepitesDatum && napKulonbseg(telepitesDatum, ma.datum) <= FRISS_NAP) {
+  sorok.push({
+    tipus: "telepites",
+    tol: `${telepites.data.datum}T00:00`,
+    ig: `${frissIg}T23:59`,
+    cimke: "Friss telepítés",
+    cimkeRovid: "Telepítés",
+    szoveg: `${telepitesCim(telepites)} ${hova} · ${datumHosszu(telepitesDatum)}`,
+    szovegRovid: `${telepitesCim(telepites)} ${hova}`,
+    link: "/telepitesek",
+    linkSzoveg: "Telepítések",
+  });
+}
+---
+
+{render && (
+  <section class="hero-main_wrap" aria-labelledby="hero-main-title">
+    <div class="hero-main_media">
+      {video ? (
+        <video
+          class="hero-main_video"
+          src={video}
+          autoplay
+          muted
+          loop
+          playsinline
+          aria-hidden="true"
+          data-hero-video
+        />
+      ) : (
+        <div class="hero-main_video placeholder text-style-eyebrow" aria-hidden="true">
+          Videó-helykitöltő · hajnal a parton
+        </div>
+      )}
+    </div>
+
+    {sorok.length > 0 && (
+      <ul class="hero-main_news" role="list" aria-label="Hírek">
+        {sorok.map((sor) => (
+          <li
+            class:list={["hero-main_news_row", sor.tipus]}
+            data-latszik-tol={sor.tol}
+            data-latszik-ig={sor.ig}
+            hidden={!(stamp >= sor.tol && stamp <= sor.ig)}
+          >
+            <p class="hero-main_news_label text-style-eyebrow">
+              <span class="hero-main_long">{sor.cimke}</span>
+              <span class="hero-main_short">{sor.cimkeRovid}</span>
+            </p>
+            <p class="hero-main_news_text text-style-ui">
+              <span class="hero-main_long">{sor.szoveg}</span>
+              <span class="hero-main_short">{sor.szovegRovid}</span>
+            </p>
+            <a class="hero-main_news_link" href={sor.link}>
+              <span class="hero-main_long link text-style-eyebrow">{sor.linkSzoveg} →</span>
+              <span class="hero-main_short text-style-ui" aria-label={sor.linkSzoveg}>→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <div class="hero-main_caption">
+      <p class="hero-main_caption_text text-style-small">{caption}</p>
+      {video && (
+        <button
+          class="hero-main_pause text-style-eyebrow"
+          type="button"
+          aria-pressed="false"
+          data-hero-pause
+        >
+          <span class="hero-main_pause_mark" aria-hidden="true" />
+          <span class="hero-main_pause_label">Videó megállítása</span>
+        </button>
+      )}
+    </div>
+
+    <div class="hero-main_content">
+      <h1 class="hero-main_seo text-style-eyebrow" id="hero-main-title">
+        Napijegyes horgásztavak és szállás Kovácshidán
+      </h1>
+      <p class="hero-main_tagline text-style-display">
+        Komoly horgászat. Valódi&nbsp;vizek.
+      </p>
+      <div class="hero-main_lead">
+        <p class="text-style-large">
+          Három tó Kovácshidán, rendezett part, áram és vizesblokk – napijeggyel vagy több napra.
+        </p>
+        <div class="hero-main_buttons">
+          <Button element="link" href="/arak">Jegyek és árak</Button>
+          <Button element="link" href="/szallas" emphasis="secondary">Szállás</Button>
+        </div>
+      </div>
+      <p class="hero-main_promise text-style-eyebrow">
+        Nagy halak.<br />Rendezett part.<br />Korrekt ár.
+      </p>
+    </div>
+  </section>
+)}
+
+<script>
+  const video = document.querySelector<HTMLVideoElement>("[data-hero-video]");
+  const pause = document.querySelector<HTMLButtonElement>("[data-hero-pause]");
+  if (video && pause) {
+    const label = pause.querySelector<HTMLElement>(".hero-main_pause_label");
+    const set = (paused: boolean) => {
+      pause.setAttribute("aria-pressed", String(paused));
+      if (label) label.textContent = paused ? "Videó indítása" : "Videó megállítása";
+    };
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      video.pause();
+      set(true);
+    }
+    pause.addEventListener("click", () => {
+      if (video.paused) {
+        void video.play();
+        set(false);
+      } else {
+        video.pause();
+        set(true);
+      }
+    });
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .hero-main_wrap {
+      --_nav: 5.5rem;
+      --_content: min(100% - var(--site-margin) * 2, var(--max-width-main));
+      --_inset: calc((100% - var(--_content)) / 2);
+      --_col: calc((var(--_content) - 11 * var(--site-gutter)) / 12);
+      background-color: var(--background);
+      color: var(--text);
+      @media (width >= 64rem) {
+        --_nav: 8.125rem;
+      }
+    }
+
+    .hero-main_long {
+      display: none;
+      @media (width >= 48rem) {
+        display: inline;
+      }
+    }
+    .hero-main_short {
+      @media (width >= 48rem) {
+        display: none;
+      }
+    }
+
+    .hero-main_video {
+      height: max(20rem, calc(100svh - var(--_nav) - 2.625rem * (var(--_rows, 0) + 1)));
+      width: 100%;
+      object-fit: cover;
+    }
+
+    .hero-main_wrap:has(.hero-main_news_row:not([hidden])) {
+      --_rows: 1;
+    }
+    .hero-main_wrap:has(.hero-main_news_row:not([hidden]) + .hero-main_news_row:not([hidden])) {
+      --_rows: 2;
+    }
+
+    .hero-main_news_row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: 2.625rem;
+      &::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        inset-inline: var(--_inset);
+        border-bottom: var(--border-width) solid var(--border);
+      }
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    .hero-main_news_label {
+      flex: none;
+      align-self: stretch;
+      display: flex;
+      align-items: center;
+      width: 7.25rem;
+      padding-inline-start: var(--_inset);
+      background-color: var(--signal-500);
+      color: var(--dark-900);
+      @media (width >= 48rem) {
+        width: calc(var(--_inset) + var(--_col) * 2 + var(--site-gutter));
+      }
+      .telepites & {
+        background-color: var(--dark-700);
+        color: var(--light-100);
+      }
+    }
+
+    .hero-main_news_text {
+      flex: 1;
+      min-width: 0;
+      padding-inline: 0.75rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-box: normal;
+      @media (width >= 48rem) {
+        padding-inline: 1rem;
+      }
+    }
+
+    .hero-main_news_link {
+      flex: none;
+      margin-inline-end: var(--_inset);
+      text-decoration: none;
+    }
+
+    .hero-main_caption {
+      position: relative;
+      width: var(--_content);
+      margin-inline: auto;
+      min-height: 2.625rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+      border-bottom: var(--border-width) solid var(--border);
+    }
+
+    .hero-main_caption_text {
+      color: var(--text-2);
+    }
+
+    .hero-main_pause {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-thickness: var(--border-width);
+      text-underline-offset: 0.25em;
+    }
+
+    .hero-main_pause_mark {
+      width: 0.5rem;
+      height: 0.625rem;
+      border-inline: 0.1875rem solid currentcolor;
+      [aria-pressed="true"] > & {
+        border-inline: 0;
+        border-inline-start: 0.5rem solid currentcolor;
+        border-block: 0.3125rem solid transparent;
+        width: 0;
+        height: 0;
+      }
+    }
+
+    .hero-main_content {
+      width: var(--_content);
+      margin-inline: auto;
+      padding-block: var(--section-space-small) var(--section-space-medium);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-5);
+      @media (width >= 48rem) {
+        padding-block: var(--section-space-medium) var(--section-space-large);
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        row-gap: var(--space-8);
+      }
+    }
+
+    .hero-main_seo {
+      @media (width >= 48rem) {
+        grid-column: 1 / span 2;
+        grid-row: 1;
+        margin-top: 0.4375rem;
+      }
+    }
+
+    .hero-main_tagline {
+      @media (width >= 48rem) {
+        grid-column: 4 / span 9;
+        grid-row: 1;
+      }
+    }
+
+    .hero-main_lead {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      @media (width >= 48rem) {
+        grid-column: 4 / span 4;
+        grid-row: 2;
+        gap: var(--space-7);
+      }
+    }
+
+    .hero-main_buttons {
+      display: grid;
+      gap: var(--space-5);
+      @media (width >= 48rem) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.625rem;
+      }
+    }
+
+    .hero-main_promise {
+      display: none;
+      @media (width >= 48rem) {
+        display: block;
+        grid-column: 11 / span 2;
+        grid-row: 2;
+        margin-top: 0.25rem;
+      }
+    }
+  }
+</style>

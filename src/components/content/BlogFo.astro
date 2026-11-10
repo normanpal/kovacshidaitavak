@@ -1,0 +1,210 @@
+---
+import { blogBejegyzesek, KATEGORIAK, parseYmd, datumHosszu, most } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+
+const ev = most().datum.y;
+const [kiemelt, ...tobbi] = await blogBejegyzesek();
+const lista = tobbi.slice(0, 4);
+const datum = (value: string, mindig = false) => {
+  const d = parseYmd(value);
+  return datumHosszu(d, mindig || d.y !== ev);
+};
+---
+
+{render && kiemelt && (
+  <div class:list={["blog-fo_wrap", className]}>
+    <div class="blog-fo_head">
+      <p class="blog-fo_eyebrow text-style-eyebrow">Blog · hírek és galéria</p>
+      <h2 class="blog-fo_title text-style-h2">Friss a parton.</h2>
+    </div>
+
+    <article class="blog-fo_featured">
+      <div class="blog-fo_cover placeholder text-style-eyebrow" aria-hidden="true">Fotó</div>
+      <p class="blog-fo_meta text-style-eyebrow">
+        {KATEGORIAK[kiemelt.data.kategoria]} · {datum(kiemelt.data.datum, true)}
+      </p>
+      <h3 class="text-style-h2">
+        <a class="blog-fo_link" href={`/blog/${kiemelt.id}`}>{kiemelt.data.cim}</a>
+      </h3>
+      <p class="blog-fo_excerpt text-style-large">{kiemelt.data.kivonat}</p>
+      <span class="blog-fo_more text-style-ui" aria-hidden="true">Tovább →</span>
+    </article>
+
+    <ul class="blog-fo_list" role="list">
+      {lista.map((b) => (
+        <li class="blog-fo_item">
+          <div class="blog-fo_thumb placeholder text-style-eyebrow" aria-hidden="true">Fotó</div>
+          <div class="blog-fo_item_body">
+            <p class="blog-fo_meta text-style-eyebrow">
+              {KATEGORIAK[b.data.kategoria]} · {datum(b.data.datum)}
+            </p>
+            <h3 class="text-style-h5">
+              <a class="blog-fo_link" href={`/blog/${b.id}`}>{b.data.cim}</a>
+            </h3>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <div class="blog-fo_footer">
+      <a class="text-style-ui link" href="/blog">Minden bejegyzés →</a>
+      <a class="blog-fo_gallery text-style-ui link" href="/blog/kategoria/galeria">Galéria →</a>
+    </div>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .blog-fo_wrap {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .blog-fo_head {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      row-gap: var(--space-4);
+      align-items: baseline;
+      @media (width >= 48rem) {
+        padding-bottom: var(--section-space-small);
+        border-bottom: var(--border-width) solid currentcolor;
+      }
+    }
+
+    .blog-fo_eyebrow {
+      @media (width >= 48rem) {
+        grid-column: 1 / span 3;
+      }
+    }
+
+    .blog-fo_title {
+      @media (width >= 48rem) {
+        grid-column: 4 / span 9;
+      }
+    }
+
+    .blog-fo_featured {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: var(--space-4);
+      margin-top: var(--space-6);
+      padding-bottom: var(--space-7);
+      border-bottom: var(--border-width) solid var(--border);
+      @media (width >= 48rem) {
+        grid-column: 1 / span 7;
+        margin-top: var(--space-7);
+        padding-bottom: 0;
+        border-bottom: 0;
+      }
+    }
+
+    .blog-fo_cover {
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      margin-bottom: var(--space-4);
+    }
+
+    .blog-fo_meta {
+      color: var(--text-2);
+    }
+
+    .blog-fo_link {
+      text-decoration: none;
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      @media (hover: hover) {
+        &:hover {
+          color: var(--brand-500);
+        }
+      }
+    }
+
+    .blog-fo_excerpt {
+      max-width: 52ch;
+    }
+
+    .blog-fo_more {
+      text-decoration: underline;
+      text-decoration-thickness: var(--border-width);
+      text-underline-offset: 0.25em;
+    }
+
+    .blog-fo_list {
+      @media (width >= 48rem) {
+        grid-column: 8 / span 5;
+        margin-top: var(--space-7);
+      }
+    }
+
+    .blog-fo_item {
+      position: relative;
+      display: grid;
+      grid-template-columns: 5rem minmax(0, 1fr);
+      gap: var(--space-4);
+      padding-block: var(--space-4);
+      border-bottom: var(--border-width) solid var(--border);
+      @media (width >= 48rem) {
+        grid-template-columns: 6.875rem minmax(0, 1fr);
+        gap: var(--site-gutter);
+        padding-block: 1.25rem;
+        border-top: var(--border-width) solid var(--border);
+        border-bottom: 0;
+        &:last-child {
+          border-bottom: var(--border-width) solid var(--border);
+        }
+      }
+    }
+
+    .blog-fo_thumb {
+      aspect-ratio: 1;
+      padding: 0;
+    }
+
+    .blog-fo_item_body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding-top: 0.25rem;
+    }
+
+    .blog-fo_footer {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      justify-items: start;
+      row-gap: var(--space-5);
+      margin-top: var(--space-7);
+      @media (width >= 48rem) {
+        margin-top: var(--section-space-small);
+        & > :first-child {
+          grid-column: 1 / span 7;
+        }
+      }
+    }
+
+    .blog-fo_gallery {
+      @media (width >= 48rem) {
+        grid-column: 8 / span 5;
+      }
+    }
+  }
+</style>

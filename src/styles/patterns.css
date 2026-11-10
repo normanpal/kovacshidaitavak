@@ -218,3 +218,43 @@
     opacity: 0.5;
   }
 }
+
+.link,
+a:not([class]) {
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--border-width);
+  text-underline-offset: 0.25em;
+  text-decoration-color: currentcolor;
+  transition: text-decoration-color var(--hover-duration) var(--hover-ease);
+  @media (hover: hover) {
+    &:hover {
+      text-decoration-color: var(--link-border-hover);
+      text-decoration-thickness: var(--focus-width);
+    }
+  }
+}
+
+.signal-square {
+  flex: none;
+  display: inline-block;
+  width: 0.5rem;
+  aspect-ratio: 1;
+  background-color: var(--signal-500);
+}
+
+.rule {
+  border-top: var(--border-width) solid var(--border);
+}
+
+.rule-strong {
+  border-top: var(--border-width) solid currentcolor;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  background-color: var(--background-skeleton);
+  color: var(--text-2);
+  text-align: center;
+}

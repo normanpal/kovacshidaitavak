@@ -9,29 +9,27 @@ import type { SeoProps } from "@/types.ts";
 type Props = SeoProps & {
   /** Theme for the whole page. `inherit` leaves the root defaults in place. */
   theme?: "inherit" | "light" | "dark" | "brand";
-  /**
-   * Fix the nav over the page rather than letting it stick in flow, so the
-   * first section starts underneath it. Give that section
-   * `paddingTop="navoverlap"` to clear the bar.
-   */
-  overlap?: boolean;
 };
 
-const { theme = "inherit", overlap = false, ...seo } = Astro.props;
+const { theme = "inherit", ...seo } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" class:list={[theme !== "inherit" && `theme-${theme}`]}>
+<html lang="hu" class:list={[theme !== "inherit" && `theme-${theme}`]}>
   <head>
     <BaseHead {...seo} />
     <slot name="head" />
   </head>
   <body>
-    <SkipLink />
-    <Nav overlap={overlap} />
+    <SkipLink label="Ugrás a tartalomra" />
+    <Nav />
     <main id="main" tabindex="-1">
       <slot />
     </main>
+    <slot name="before-footer" />
     <Footer />
+    <script>
+      import "@/scripts/datumok.ts";
+    </script>
   </body>
 </html>

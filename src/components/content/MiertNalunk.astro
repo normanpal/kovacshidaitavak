@@ -1,0 +1,228 @@
+---
+import Icon from "@/components/media/Icon.astro";
+import sator from "@/assets/icons/ikon-sator.svg";
+import aram from "@/assets/icons/ikon-aram.svg";
+import zuhany from "@/assets/icons/ikon-zuhany.svg";
+import bufe from "@/assets/icons/ikon-bufe.svg";
+import vendeghaz from "@/assets/icons/ikon-vendeghaz.svg";
+import halorhaz from "@/assets/icons/ikon-halorhaz.svg";
+import { napijegyTol } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+
+const napijegy = await napijegyTol();
+
+const igeretek = [
+  {
+    cim: "Nagy halak",
+    szoveg: "Rendszeres telepítés, kíméletes visszaengedés – ezért nőnek itt nagyra. A logónkban is ez van: a csíkos körben a hal.",
+    link: "/telepitesek",
+    linkSzoveg: "Telepítések",
+  },
+  {
+    cim: "Rendezett part",
+    szoveg: "Gondozott partszakaszok, kijelölt horgászhelyek, halőr a parton. Autóval nem állunk a vízhez, ezért nyugodt a part.",
+    link: "/horgaszrend",
+    linkSzoveg: "Horgászrend",
+  },
+  {
+    cim: "Korrekt ár",
+    szoveg: `Napijegy ${napijegy}. Minden díj – kiegészítők, szállás is – egy oldalon, rejtett tétel nélkül.`,
+    link: "/arak",
+    linkSzoveg: "Jegyek és árak",
+  },
+];
+
+const szolgaltatasok = [
+  { ikon: sator, cim: "Sátrazás", szoveg: "Többnapos horgászathoz" },
+  { ikon: aram, cim: "Áramvételezés", szoveg: "Kijelölt helyeken" },
+  { ikon: zuhany, cim: "Zuhany, WC", szoveg: "Vizesblokk a parton" },
+  { ikon: bufe, cim: "Büfé", szoveg: "Nyitvatartási időben" },
+  { ikon: vendeghaz, cim: "Vendégház", szoveg: "Érdeklődj telefonon" },
+  { ikon: halorhaz, cim: "Halőrház", szoveg: "Jegy, infó, segítség" },
+];
+
+const nr = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+{render && (
+  <div class:list={["miert_wrap", className]}>
+    <div class="miert_head">
+      <p class="miert_eyebrow text-style-eyebrow">Miért nálunk</p>
+      <h2 class="miert_title text-style-h2">Sporthorgászatra tervezve.</h2>
+    </div>
+
+    <ol class="miert_promises" role="list">
+      {igeretek.map((igeret, i) => (
+        <li class="miert_promise">
+          <p class="miert_nr text-style-eyebrow">{nr(i)}</p>
+          <h3 class="miert_claim text-style-h1">
+            {igeret.cim}<span class="miert_dot">.</span>
+          </h3>
+          <div class="miert_proof">
+            <p class="text-style-large">{igeret.szoveg}</p>
+            <a class="text-style-ui link" href={igeret.link}>{igeret.linkSzoveg} →</a>
+          </div>
+        </li>
+      ))}
+    </ol>
+
+    <div class="miert_services">
+      <p class="text-style-eyebrow">Ami a parton vár</p>
+      <ul class="miert_service_list" role="list">
+        {szolgaltatasok.map((sz) => (
+          <li class="miert_service">
+            <span class="miert_icon">
+              <Icon src={sz.ikon} variant="large" />
+            </span>
+            <p class="text-style-h6">{sz.cim}</p>
+            <p class="miert_service_text">{sz.szoveg}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .miert_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .miert_head {
+      display: grid;
+      row-gap: var(--space-4);
+      padding-bottom: var(--space-7);
+      border-bottom: var(--border-width) solid currentcolor;
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        align-items: baseline;
+        padding-bottom: var(--section-space-small);
+      }
+    }
+
+    .miert_eyebrow {
+      @media (width >= 48rem) {
+        grid-column: 1 / span 3;
+      }
+    }
+
+    .miert_title {
+      @media (width >= 48rem) {
+        grid-column: 4 / span 9;
+      }
+    }
+
+    .miert_promise {
+      display: grid;
+      row-gap: var(--space-5);
+      padding-block: var(--space-6) var(--space-7);
+      border-bottom: var(--border-width) solid var(--border);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        padding-block: var(--space-8) var(--space-8);
+      }
+    }
+
+    .miert_nr {
+      color: var(--text-2);
+      @media (width >= 48rem) {
+        grid-column: 1;
+        padding-top: 0.75rem;
+      }
+    }
+
+    .miert_claim {
+      @media (width >= 48rem) {
+        grid-column: 2 / span 6;
+      }
+    }
+
+    .miert_dot {
+      color: var(--signal-500);
+    }
+
+    .miert_proof {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: var(--space-5);
+      @media (width >= 48rem) {
+        grid-column: 8 / span 5;
+        padding-top: 0.5rem;
+      }
+    }
+
+    .miert_services {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      margin-top: var(--section-space-small);
+      @media (width >= 48rem) {
+        margin-top: var(--section-space-medium);
+        gap: var(--space-7);
+      }
+    }
+
+    .miert_service_list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-top: var(--border-width) solid currentcolor;
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .miert_service {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      padding-block: var(--space-5);
+      padding-inline-end: var(--space-3);
+      border-bottom: var(--border-width) solid var(--border);
+      &:nth-child(even) {
+        border-inline-start: var(--border-width) solid var(--border);
+        padding-inline-start: var(--space-2);
+      }
+      @media (width >= 48rem) {
+        padding-block: 1.625rem 1.75rem;
+        &:nth-child(n) {
+          padding-inline-start: 0;
+          border-inline-start: 0;
+        }
+        &:nth-child(n + 2) {
+          border-inline-start: var(--border-width) solid var(--border);
+          margin-inline-start: calc(var(--site-gutter) / -2);
+          padding-inline-start: calc(var(--site-gutter) / 2);
+        }
+      }
+    }
+
+    .miert_icon {
+      display: block;
+      margin-bottom: var(--space-4);
+      font-size: 1.03125rem;
+      color: var(--brand-500);
+      @media (width >= 48rem) {
+        font-size: 1.3125rem;
+      }
+    }
+
+    .miert_service_text {
+      color: var(--text-2);
+    }
+  }
+</style>

@@ -1,0 +1,427 @@
+---
+import { render as renderEntry } from "astro:content";
+import {
+  beallitasok,
+  aktualisSzezon,
+  szezonIdo,
+  telepitesek,
+  parseYmd,
+  datumHosszu,
+  nagybetu,
+  napijegyTol,
+  szam,
+  most,
+  HONAPOK,
+  kiemeltKerdesek,
+} from "@/utils/bcm.ts";
+import { getEntry } from "astro:content";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Open the FAQ answers in a dialog instead of linking to /gyik. Front page only. */
+  gyikModal?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, gyikModal = false, class: className } = Astro.props;
+
+const beall = await beallitasok();
+const ma = most().datum;
+const szezon = aktualisSzezon(beall.nyitvatartas, ma);
+const holnapDate = new Date(Date.UTC(ma.y, ma.m - 1, ma.d + 1));
+const holnap = aktualisSzezon(beall.nyitvatartas, {
+  y: holnapDate.getUTCFullYear(),
+  m: holnapDate.getUTCMonth() + 1,
+  d: holnapDate.getUTCDate(),
+});
+const nyitvaData = JSON.stringify(
+  beall.nyitvatartas.map(({ kezdet, veg, nyit, zar }) => [kezdet, veg, nyit, zar]),
+);
+
+const utolso = (await telepitesek())[0];
+const utolsoTo = utolso ? await getEntry(utolso.data.to) : undefined;
+
+const kerdesek = await kiemeltKerdesek(4);
+const valaszok = gyikModal
+  ? await Promise.all(kerdesek.map(async (k) => ({ id: k.id, Content: (await renderEntry(k)).Content })))
+  : [];
+
+type Cella = {
+  cim: string;
+  jelzes?: boolean;
+  ertek: string;
+  ertekData?: Record<string, string>;
+  al: string;
+  alData?: Record<string, string>;
+  logok?: boolean;
+  link: string;
+  linkSzoveg: string;
+  kulso?: boolean;
+};
+
+const cellak: Cella[] = [
+  {
+    cim: "Nyitvatartás",
+    jelzes: true,
+    ertek: szezon ? szezonIdo(szezon) : "Zárva",
+    ertekData: { "data-nyitva-ido": nyitvaData },
+    al: `Ma, ${HONAPOK[ma.m - 1]} ${ma.d}.${holnap ? ` · holnap ${szezonIdo(holnap)}` : ""}`,
+    alData: { "data-nyitva-ma": nyitvaData },
+    link: "/kapcsolat#nyitvatartas",
+    linkSzoveg: "Teljes nyitvatartás",
+  },
+  {
+    cim: "Utolsó telepítés",
+    ertek: utolso ? nagybetu(datumHosszu(parseYmd(utolso.data.datum), false)) : "–",
+    al: utolso
+      ? `${utolso.data.tetelek.map((t) => `${szam(t.kg, 0)} kg ${t.halfaj}`).join(", ")}${utolsoTo ? ` · ${utolsoTo.data.nev}` : ""}`
+      : "",
+    link: "/telepitesek",
+    linkSzoveg: "Telepítések",
+  },
+  {
+    cim: "Napijegy",
+    ertek: await napijegyTol(),
+    al: beall.fizetes,
+    logok: true,
+    link: "/arak",
+    linkSzoveg: "Jegyek és árak",
+  },
+  {
+    cim: "Útvonal",
+    ertek: beall.telepules,
+    al: `${beall.cim} · ${beall.parkolas}`,
+    link: beall.terkepUrl,
+    linkSzoveg: "Útvonaltervezés",
+    kulso: true,
+  },
+];
+
+const nr = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+{render && (
+  <div class:list={["gyors-info_wrap", className]}>
+    <p class="gyors-info_title text-style-eyebrow">Gyors infó</p>
+
+    <ul class="gyors-info_cells" role="list">
+      {cellak.map((cella, i) => (
+        <li class="gyors-info_cell">
+          <p class="gyors-info_label text-style-eyebrow">
+            <span class="gyors-info_nr">{nr(i)}</span>
+            {cella.jelzes && <span class="signal-square" aria-hidden="true" />}
+            <span>{cella.cim}</span>
+          </p>
+          <p class="gyors-info_value text-style-h3 tabular-nums" {...(cella.ertekData ?? {})}>{cella.ertek}</p>
+          {cella.al && <p class="gyors-info_sub" {...(cella.alData ?? {})}>{cella.al}</p>}
+          {cella.logok && (
+            <ul class="gyors-info_logos" role="list" aria-label="Elfogadott kártyák (helykitöltő)">
+              {Array.from({ length: 6 }, () => <li class="gyors-info_logo" />)}
+            </ul>
+          )}
+          <a
+            class="gyors-info_link text-style-eyebrow"
+            href={cella.link}
+            rel={cella.kulso ? "noopener" : undefined}
+          >
+            <span class="gyors-info_link_text">{cella.linkSzoveg} →</span>
+            <span class="sr-only gyors-info_link_short">{cella.cim}: {cella.linkSzoveg}</span>
+          </a>
+          <span class="gyors-info_arrow text-style-h4" aria-hidden="true">→</span>
+        </li>
+      ))}
+    </ul>
+
+    {kerdesek.length > 0 && (
+      <div class="gyors-info_faq">
+        <p class="gyors-info_faq_title text-style-eyebrow">Gyakori kérdések</p>
+        <ul class="gyors-info_faq_list" role="list">
+          {kerdesek.map((k) => (
+            <li>
+              <a
+                class="gyors-info_faq_link text-style-ui link"
+                href={`/gyik#${k.id}`}
+                data-gyik-open={gyikModal ? `gyik-${k.id}` : undefined}
+              >
+                {k.data.kerdes}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <a class="gyors-info_faq_all text-style-eyebrow link" href="/gyik">Összes kérdés →</a>
+      </div>
+    )}
+
+    {gyikModal && kerdesek.map((k) => {
+      const Valasz = valaszok.find((v) => v.id === k.id)?.Content;
+      return (
+        <dialog class="gyors-info_dialog" id={`gyik-${k.id}`} aria-labelledby={`gyik-${k.id}-q`}>
+          <div class="gyors-info_dialog_inner">
+            <div class="gyors-info_dialog_head">
+              <p class="text-style-eyebrow">Gyakori kérdés</p>
+              <button class="gyors-info_dialog_close text-style-eyebrow" type="button" data-gyik-close>
+                Bezárás ✕
+              </button>
+            </div>
+            <h2 class="gyors-info_dialog_q text-style-h4" id={`gyik-${k.id}-q`}>{k.data.kerdes}</h2>
+            <div class="gyors-info_dialog_a rich-text text">{Valasz && <Valasz />}</div>
+            <a class="gyors-info_dialog_all text-style-eyebrow link" href="/gyik">Összes kérdés →</a>
+          </div>
+        </dialog>
+      );
+    })}
+  </div>
+)}
+
+<script>
+  document.querySelectorAll<HTMLAnchorElement>("[data-gyik-open]").forEach((link) => {
+    const dialog = document.getElementById(link.dataset.gyikOpen ?? "");
+    if (!(dialog instanceof HTMLDialogElement)) return;
+    link.addEventListener("click", (event) => {
+      event.preventDefault();
+      dialog.showModal();
+    });
+    dialog.querySelector("[data-gyik-close]")?.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  });
+</script>
+
+<style is:global>
+  @layer components {
+    .gyors-info_wrap {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .gyors-info_title,
+    .gyors-info_cells,
+    .gyors-info_faq {
+      grid-column: 1 / -1;
+    }
+
+    .gyors-info_title {
+      padding-bottom: var(--space-5);
+      @media (width >= 64rem) {
+        padding-bottom: var(--space-7);
+      }
+    }
+
+    .gyors-info_cells {
+      display: grid;
+      grid-template-columns: subgrid;
+      border-top: var(--border-width) solid currentcolor;
+      border-bottom: var(--border-width) solid var(--border);
+    }
+
+    .gyors-info_cell {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--space-4);
+      row-gap: 0.25rem;
+      padding-block: var(--space-4) var(--space-5);
+      & + & {
+        border-top: var(--border-width) solid var(--border);
+      }
+      @media (width >= 64rem) {
+        grid-column: span 3;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: auto auto auto auto 1fr;
+        min-height: 14.375rem;
+        padding-block: 1.25rem;
+        & + & {
+          border-top: 0;
+          border-inline-start: var(--border-width) solid var(--border);
+          margin-inline-start: calc(var(--site-gutter) / -2);
+          padding-inline-start: calc(1rem);
+        }
+      }
+    }
+
+    .gyors-info_label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      grid-column: 1;
+      .gyors-info_nr {
+        color: var(--text-2);
+        margin-inline-end: 0.25rem;
+      }
+    }
+
+    .gyors-info_value {
+      grid-column: 1;
+      @media (width >= 64rem) {
+        margin-top: var(--space-6);
+      }
+    }
+
+    .gyors-info_sub {
+      display: none;
+      color: var(--text-2);
+      @media (width >= 64rem) {
+        display: block;
+        margin-top: var(--space-3);
+      }
+    }
+
+    .gyors-info_logos {
+      grid-column: 1;
+      display: flex;
+      gap: 0.375rem;
+      margin-top: var(--space-2);
+    }
+
+    .gyors-info_logo {
+      width: 1.75rem;
+      height: 1.125rem;
+      border: var(--border-width) solid color-mix(in lab, currentcolor 50%, transparent);
+    }
+
+    .gyors-info_link {
+      text-decoration: none;
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      .gyors-info_link_text {
+        display: none;
+      }
+      @media (width >= 64rem) {
+        grid-row: 5;
+        align-self: end;
+        margin-top: var(--space-6);
+        text-decoration-line: underline;
+        text-decoration-thickness: var(--border-width);
+        text-underline-offset: 0.25em;
+        &::after {
+          content: none;
+        }
+        .gyors-info_link_text {
+          display: inline;
+        }
+        .gyors-info_link_short {
+          display: none;
+        }
+      }
+    }
+
+    .gyors-info_arrow {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      align-self: center;
+      @media (width >= 64rem) {
+        display: none;
+      }
+    }
+
+    .gyors-info_faq {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: var(--space-4);
+      padding-top: var(--space-7);
+      @media (width >= 64rem) {
+        display: grid;
+        grid-template-columns: subgrid;
+        align-items: baseline;
+        padding-top: var(--space-7);
+      }
+    }
+
+    .gyors-info_faq_title {
+      @media (width >= 64rem) {
+        grid-column: 1 / span 3;
+      }
+    }
+
+    .gyors-info_faq_list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      @media (width >= 64rem) {
+        grid-column: 4 / span 8;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .gyors-info_faq_link {
+      text-decoration-color: color-mix(in lab, currentcolor 40%, transparent);
+    }
+
+    .gyors-info_faq_all {
+      margin-top: var(--space-3);
+      @media (width >= 64rem) {
+        grid-column: 12;
+        justify-self: end;
+        margin-top: 0;
+        white-space: nowrap;
+      }
+    }
+
+    .gyors-info_dialog {
+      width: 100%;
+      max-width: 100%;
+      max-height: 85svh;
+      margin: auto auto 0;
+      padding: 0;
+      border: 0;
+      background-color: var(--background);
+      color: var(--text);
+      &::backdrop {
+        background-color: color-mix(in lab, var(--dark-900) 40%, transparent);
+      }
+      @media (width >= 48rem) {
+        width: min(39.9375rem, calc(100% - var(--site-margin) * 2));
+        margin: auto;
+      }
+    }
+
+    .gyors-info_dialog_inner {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      padding: var(--space-6) var(--site-margin) var(--space-7);
+      @media (width >= 48rem) {
+        padding: var(--space-7);
+      }
+    }
+
+    .gyors-info_dialog_head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .gyors-info_dialog_close {
+      color: inherit;
+      text-decoration: underline;
+      text-decoration-thickness: var(--border-width);
+      text-underline-offset: 0.25em;
+    }
+
+    .gyors-info_dialog_a {
+      max-width: 65ch;
+    }
+
+    .gyors-info_dialog_all {
+      align-self: start;
+      padding-top: var(--space-5);
+      border-top: var(--border-width) solid var(--border);
+      width: 100%;
+    }
+  }
+</style>

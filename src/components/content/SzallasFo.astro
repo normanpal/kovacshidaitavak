@@ -1,0 +1,296 @@
+---
+import Button from "@/components/Button.astro";
+import Icon from "@/components/media/Icon.astro";
+import vendeghaz from "@/assets/icons/ikon-vendeghaz.svg";
+import sator from "@/assets/icons/ikon-sator.svg";
+import lakokocsi from "@/assets/icons/ikon-lakokocsi.svg";
+import { arlista, ft, beallitasok, telHref } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+
+const beall = await beallitasok();
+const arak = (await arlista()).filter((t) => t.csoport === "szallas");
+const ikonok: Record<string, typeof vendeghaz> = { vendeghaz, sator, lakokocsi };
+const tipusok = arak.map((t) => ({
+  ikon: ikonok[t.azonosito ?? ""] ?? vendeghaz,
+  nev: t.tetel,
+  leiras: t.megjegyzes ?? "",
+  ar: `${ft(t.ar)} / ${t.egyseg}`,
+}));
+
+const kepek = [
+  "Vendégház – nappali",
+  "Sátorhely a Szödönyi-tónál",
+  "Lakókocsi-hely árammal",
+  "Vizesblokk",
+  "Este a parton",
+];
+const ketJegy = (n: number) => String(n).padStart(2, "0");
+---
+
+{render && (
+  <div class:list={["szallas-fo_wrap", className]} data-szallas>
+    <div class="szallas-fo_head">
+      <p class="szallas-fo_eyebrow text-style-eyebrow">Szállás</p>
+      <div class="szallas-fo_intro">
+        <h2 class="text-style-h2">Vízpart, amihez visszatérsz.</h2>
+        <p class="szallas-fo_lead text-style-large">
+          Maradj több napra: vendégház, sátorhely vagy lakókocsi árammal, mind a part közelében. Foglalni telefonon tudsz, a halőrháznál.
+        </p>
+      </div>
+    </div>
+
+    <div class="szallas-fo_bar">
+      <p class="text-style-eyebrow">
+        <span data-szallas-count>01</span> / {ketJegy(kepek.length)}
+        <span class="szallas-fo_hint">Görgesd oldalra</span>
+      </p>
+      <div class="szallas-fo_arrows">
+        <button class="szallas-fo_arrow text-style-h4" type="button" aria-label="Előző kép" data-szallas-prev>←</button>
+        <button class="szallas-fo_arrow text-style-h4" type="button" aria-label="Következő kép" data-szallas-next>→</button>
+      </div>
+    </div>
+
+    <ul class="szallas-fo_strip" role="list" tabindex="0" aria-label="Szállás fotók" data-szallas-strip>
+      {kepek.map((felirat) => (
+        <li class="szallas-fo_slide">
+          <figure>
+            <div class="szallas-fo_image placeholder text-style-eyebrow" aria-hidden="true">Fotó</div>
+            <figcaption class="szallas-fo_caption text-style-small">{felirat}</figcaption>
+          </figure>
+        </li>
+      ))}
+    </ul>
+
+    <ul class="szallas-fo_types" role="list">
+      {tipusok.map((tipus) => (
+        <li class="szallas-fo_type">
+          <span class="szallas-fo_icon">
+            <Icon src={tipus.ikon} variant="large" />
+          </span>
+          <div class="szallas-fo_type_body">
+            <h3 class="text-style-h4">{tipus.nev}</h3>
+            <p class="szallas-fo_type_text">{tipus.leiras}</p>
+            <p class="szallas-fo_price text-style-ui">{tipus.ar}</p>
+          </div>
+        </li>
+      ))}
+    </ul>
+
+    <div class="szallas-fo_actions">
+      <Button element="link" href={telHref(beall.telefon)}>Érdeklődés: hívás</Button>
+      <a class="text-style-ui link" href="/szallas">Szállás részletesen →</a>
+    </div>
+  </div>
+)}
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-szallas]").forEach((root) => {
+    const strip = root.querySelector<HTMLElement>("[data-szallas-strip]");
+    const count = root.querySelector<HTMLElement>("[data-szallas-count]");
+    const slides = strip ? [...strip.children] as HTMLElement[] : [];
+    if (!strip || !slides.length) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const current = () => {
+      const left = strip.scrollLeft;
+      let index = 0;
+      slides.forEach((slide, i) => {
+        if (slide.offsetLeft - slides[0].offsetLeft <= left + 4) index = i;
+      });
+      return index;
+    };
+    const go = (step: number) => {
+      const target = slides[Math.min(slides.length - 1, Math.max(0, current() + step))];
+      strip.scrollTo({
+        left: target.offsetLeft - slides[0].offsetLeft,
+        behavior: reduce.matches ? "auto" : "smooth",
+      });
+    };
+    root.querySelector("[data-szallas-prev]")?.addEventListener("click", () => go(-1));
+    root.querySelector("[data-szallas-next]")?.addEventListener("click", () => go(1));
+    strip.addEventListener(
+      "scroll",
+      () => {
+        if (count) count.textContent = String(current() + 1).padStart(2, "0");
+      },
+      { passive: true },
+    );
+  });
+</script>
+
+<style is:global>
+  @layer components {
+    .szallas-fo_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .szallas-fo_head {
+      display: grid;
+      row-gap: var(--space-4);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .szallas-fo_eyebrow {
+      @media (width >= 48rem) {
+        grid-column: 1 / span 3;
+        padding-top: 1.125rem;
+      }
+    }
+
+    .szallas-fo_intro {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      @media (width >= 48rem) {
+        grid-column: 4 / span 9;
+      }
+    }
+
+    .szallas-fo_lead {
+      max-width: 45ch;
+    }
+
+    .szallas-fo_bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: var(--space-7);
+      margin-bottom: var(--space-4);
+      @media (width >= 48rem) {
+        margin-top: var(--section-space-small);
+      }
+    }
+
+    .szallas-fo_hint {
+      margin-inline-start: 1rem;
+      color: var(--text-2);
+    }
+
+    .szallas-fo_arrows {
+      display: none;
+      gap: var(--space-3);
+      @media (width >= 48rem) {
+        display: flex;
+      }
+    }
+
+    .szallas-fo_arrow {
+      color: inherit;
+      padding-inline: 0.25rem;
+      @media (hover: hover) {
+        &:hover {
+          color: var(--brand-500);
+        }
+      }
+    }
+
+    .szallas-fo_strip {
+      display: flex;
+      gap: var(--site-gutter);
+      margin-inline-end: calc(50% - 50vw);
+      padding-inline-end: var(--site-margin);
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scrollbar-width: none;
+      overscroll-behavior-x: contain;
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+
+    .szallas-fo_slide {
+      flex: none;
+      width: clamp(17.5rem, 12rem + 23.47vw, 33.125rem);
+      scroll-snap-align: start;
+    }
+
+    .szallas-fo_image {
+      aspect-ratio: 4 / 5;
+    }
+
+    .szallas-fo_caption {
+      margin-top: var(--space-3);
+      color: var(--text-2);
+    }
+
+    .szallas-fo_types {
+      display: grid;
+      margin-top: var(--section-space-small);
+      border-top: var(--border-width) solid currentcolor;
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        margin-top: var(--section-space-medium);
+      }
+    }
+
+    .szallas-fo_type {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      column-gap: var(--space-5);
+      padding-block: var(--space-5);
+      border-bottom: var(--border-width) solid var(--border);
+      @media (width >= 48rem) {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: var(--space-5);
+        padding-block: 1.625rem 2rem;
+        &:nth-child(n + 2) {
+          border-inline-start: var(--border-width) solid var(--border);
+          margin-inline-start: calc(var(--site-gutter) / -2);
+          padding-inline-start: calc(var(--site-gutter) / 2);
+        }
+      }
+    }
+
+    .szallas-fo_icon {
+      display: block;
+      font-size: 0.8125rem;
+      color: var(--brand-500);
+      @media (width >= 48rem) {
+        font-size: 1.3125rem;
+      }
+    }
+
+    .szallas-fo_type_body {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .szallas-fo_type_text {
+      color: var(--text-2);
+    }
+
+    .szallas-fo_price {
+      margin-top: var(--space-2);
+    }
+
+    .szallas-fo_actions {
+      display: grid;
+      justify-items: stretch;
+      gap: var(--space-6);
+      margin-top: var(--space-8);
+      & > a:last-child {
+        justify-self: start;
+      }
+      @media (width >= 48rem) {
+        display: flex;
+        align-items: center;
+        gap: var(--space-7);
+        margin-top: var(--section-space-small);
+      }
+    }
+  }
+</style>

@@ -1,293 +1,828 @@
 ---
 import Icon from "@/components/media/Icon.astro";
-import NavLink from "@/components/global/NavLink.astro";
-import logo from "@/assets/logo/logo.svg";
+import logo from "@/assets/logo/bcm-felirat.svg";
 import { SITE_NAME } from "@/consts.ts";
+import {
+  beallitasok,
+  telHref,
+  napijegyTol,
+  arlista,
+  ft,
+  telepitesek,
+  parseYmd,
+  datumPontos,
+  blogBejegyzesek,
+  KATEGORIAK,
+  szam,
+} from "@/utils/bcm.ts";
+import NyitvaJelzes from "@/components/global/NyitvaJelzes.astro";
 
 interface Props {
   /** Set to `false` to omit the component. */
   render?: boolean;
-  /** Fix the nav over the page. */
-  overlap?: boolean;
 }
 
-const { render = true, overlap = false } = Astro.props;
+const { render = true } = Astro.props;
+
+const beall = await beallitasok();
+const tel = telHref(beall.telefon);
+const napijegy = await napijegyTol();
+const arak = await arlista();
+const ejszakai = arak.find((t) => t.csoport === "ejszakai");
+const utolso = (await telepitesek())[0];
+const bejegyzesek = await blogBejegyzesek();
+const kategoriak = Object.entries(KATEGORIAK)
+  .map(([slug, nev]) => ({
+    slug,
+    nev,
+    db: bejegyzesek.filter((b) => b.data.kategoria === slug).length,
+  }))
+  .filter((k) => k.db > 0);
+
+type Sub = { href: string; label: string; note: string; preview?: string };
+type Item = {
+  label: string;
+  href?: string;
+  panel?: "mega" | "drop";
+  intro?: string;
+  items?: Sub[];
+};
+
+const menu: Item[] = [
+  {
+    label: "Horgászat",
+    panel: "mega",
+    intro: "Három tó, egy rend. Minden, ami a parton kell – egy helyen.",
+    items: [
+      { href: "/tavak", label: "Tavak", note: "Szödönyi · Kertalja · Új-tó", preview: "Tavak · Szödönyi-, Kertalja- és Új-tó" },
+      {
+        href: "/arak",
+        label: "Jegyek és árak",
+        note: `Napijegy ${napijegy}`,
+        preview: `Jegyek és árak · napijegy ${napijegy} · 24 órás ${ft(ejszakai?.ar)}`,
+      },
+      { href: "/horgaszrend", label: "Horgászrend", note: "Mit, mikor, mivel", preview: "Horgászrend · módszerek, darabszám, méretkorlát" },
+      { href: "/hazirend", label: "Házirend", note: "Part, sátor, hulladék", preview: "Házirend · part, sátor, hulladék, csend" },
+      {
+        href: "/telepitesek",
+        label: "Telepítések",
+        note: utolso ? `Utolsó: ${datumPontos(parseYmd(utolso.data.datum))}` : "Telepítések",
+        preview: "Telepítések · a legutóbbi telepítés fotói",
+      },
+    ],
+  },
+  { label: "Szállás", href: "/szallas" },
+  { label: "Versenyek", href: "/versenyek" },
+  {
+    label: "Blog",
+    panel: "drop",
+    items: [
+      { href: "/blog", label: "Összes bejegyzés", note: "Hírek és galéria" },
+      ...kategoriak.map((k) => ({
+        href: `/blog/kategoria/${k.slug}`,
+        label: k.nev,
+        note: `${szam(k.db, 0)} bejegyzés`,
+      })),
+    ],
+  },
+  {
+    label: "Kapcsolat",
+    panel: "drop",
+    items: [
+      { href: "/kapcsolat", label: "Kapcsolat", note: "Halőrház, nyitvatartás, útvonal" },
+      { href: "/egyesulet", label: "Egyesület", note: "Vezetőség, történet" },
+      { href: "/gyik", label: "GYIK", note: "Gyakori kérdések" },
+    ],
+  },
+];
+
+const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
+const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+const nr = (i: number) => String(i + 1).padStart(2, "0");
 ---
 
 {render && (
-  <header class:list={["nav_wrap", overlap && "overlap"]}>
-    <div class="nav_inner">
-      <a class="nav_logo" href="/" aria-label={SITE_NAME}>
-        <Icon src={logo} variant="full-width" />
-      </a>
-      <button
-        class="nav_toggle"
-        type="button"
-        aria-label="Menu"
-        aria-expanded="false"
-        aria-controls="nav-menu"
-      >
-        <span class="nav_toggle_icon" />
-      </button>
-      <nav class="nav_menu" id="nav-menu" aria-label="Main">
-        <div class="nav_menu_inner">
-          <ul class="nav_links">
-            <NavLink href="/">Home</NavLink>
-            <NavLink href="/example-components">Example Components</NavLink>
+  <header class="nav_wrap" data-nav>
+    <div class="nav_info theme-brand">
+      <div class="nav_info_inner text-style-eyebrow">
+        <NyitvaJelzes class="col-span-lg-4" />
+        <p class="nav_info_price">Napijegy {napijegy}</p>
+        <p class="nav_info_phone">Halőrház {beall.telefon}</p>
+        <a class="nav_info_call link" href={tel}>Hívás →</a>
+      </div>
+    </div>
+
+    <div class="nav_bar">
+      <div class="nav_bar_inner">
+        <a class="nav_logo" href="/" aria-label={`${SITE_NAME} – főoldal`}>
+          <Icon src={logo} variant="full-width" />
+        </a>
+        <button
+          class="nav_toggle text-style-ui"
+          type="button"
+          aria-expanded="false"
+          aria-controls="nav-menu"
+          data-nav-toggle
+        >
+          <span class="nav_toggle_open">Menü</span>
+          <span class="nav_toggle_close">Bezárás</span>
+        </button>
+
+        <nav class="nav_menu" id="nav-menu" aria-label="Főmenü">
+          <ul class="nav_list" role="list">
+            {menu.map((item, i) => (
+              <li class:list={["nav_item", item.panel && `has-${item.panel}`]}>
+                {item.href ? (
+                  <a
+                    class="nav_cell"
+                    href={item.href}
+                    aria-current={isCurrent(item.href) ? "page" : undefined}
+                  >
+                    <span class="nav_cell_nr text-style-eyebrow">{nr(i)}</span>
+                    <span class="nav_cell_label">{item.label}</span>
+                    <span class="nav_cell_mark" aria-hidden="true">→</span>
+                  </a>
+                ) : (
+                  <button
+                    class="nav_cell"
+                    type="button"
+                    aria-expanded="false"
+                    aria-controls={`nav-panel-${i}`}
+                    data-nav-panel-toggle
+                  >
+                    <span class="nav_cell_nr text-style-eyebrow">{nr(i)}</span>
+                    <span class="nav_cell_label">{item.label}</span>
+                    <span class="nav_cell_mark" aria-hidden="true">
+                      <span class="nav_cell_plus">+</span>
+                      <span class="nav_cell_minus">−</span>
+                    </span>
+                  </button>
+                )}
+
+                {item.items && (
+                  <div
+                    class:list={["nav_panel", item.panel]}
+                    id={`nav-panel-${i}`}
+                    data-nav-panel
+                  >
+                    <div class="nav_panel_inner">
+                      {item.intro && (
+                        <div class="nav_mega_intro">
+                          <p class="text-style-eyebrow">{item.label}</p>
+                          <p class="nav_mega_intro_text">{item.intro}</p>
+                        </div>
+                      )}
+                      <ul class="nav_sub" role="list">
+                        {item.items.map((sub, j) => (
+                          <li>
+                            <a
+                              class="nav_sub_link"
+                              href={sub.href}
+                              aria-current={isCurrent(sub.href) ? "page" : undefined}
+                              data-preview={sub.preview}
+                            >
+                              <span class="nav_sub_nr text-style-eyebrow">{nr(j)}</span>
+                              <span class="nav_sub_label">
+                                {sub.label}
+                                <span class="nav_sub_arrow" aria-hidden="true"> →</span>
+                              </span>
+                              <span class="nav_sub_note text-style-eyebrow">{sub.note}</span>
+                              <span class="nav_sub_mark" aria-hidden="true">→</span>
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                      {item.panel === "mega" && (
+                        <Fragment>
+                          <div class="nav_mega_foot text-style-eyebrow">
+                            <NyitvaJelzes />
+                            <a class="link" href="/arak">Minden ár egy oldalon →</a>
+                          </div>
+                          <figure class="nav_mega_preview">
+                            <div class="nav_mega_image placeholder text-style-eyebrow" aria-hidden="true">
+                              Fotó · a rámutatott ponthoz
+                            </div>
+                            <figcaption class="nav_mega_caption text-style-small" data-nav-preview>
+                              {item.items[1]?.preview}
+                            </figcaption>
+                          </figure>
+                        </Fragment>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </li>
+            ))}
           </ul>
-        </div>
-      </nav>
+
+          <div class="nav_sheet_foot">
+            <NyitvaJelzes class="text-style-eyebrow" />
+            <p class="text-style-ui">Halőrház {beall.telefon}</p>
+            <a class="nav_sheet_call text-style-ui" href={tel}>Hívás</a>
+          </div>
+        </nav>
+      </div>
     </div>
   </header>
+  <div class="nav_overlay" data-nav-overlay hidden />
 )}
 
-{/* No-JS fallback */}
-<noscript>
-  <style>
-    .nav_toggle {
-      display: none;
-    }
-    .nav_menu {
-      grid-template-rows: 1fr;
-      visibility: visible;
-    }
-    .nav_menu_inner {
-      opacity: 1;
-    }
-  </style>
-</noscript>
-
 <script>
-  const nav = document.querySelector<HTMLElement>(".nav_wrap");
-  const toggle = nav?.querySelector<HTMLButtonElement>(".nav_toggle");
+  const nav = document.querySelector<HTMLElement>("[data-nav]");
+  const toggle = nav?.querySelector<HTMLButtonElement>("[data-nav-toggle]");
+  const overlay = document.querySelector<HTMLElement>("[data-nav-overlay]");
+  const desktop = window.matchMedia("(width >= 64rem)");
 
   if (nav && toggle) {
-    const setOpen = (open: boolean) => {
-      nav.classList.toggle("open", open);
+    const panelButtons = [
+      ...nav.querySelectorAll<HTMLButtonElement>("[data-nav-panel-toggle]"),
+    ];
+
+    const closePanels = (except?: HTMLButtonElement) => {
+      panelButtons.forEach((button) => {
+        if (button !== except) button.setAttribute("aria-expanded", "false");
+      });
+      syncOverlay();
+    };
+
+    const syncOverlay = () => {
+      const megaOpen = nav.querySelector(
+        ".has-mega > [aria-expanded='true']",
+      );
+      if (overlay) overlay.hidden = !(desktop.matches && megaOpen);
+    };
+
+    const setSheet = (open: boolean) => {
+      nav.classList.toggle("is-open", open);
       toggle.setAttribute("aria-expanded", String(open));
+      document.documentElement.classList.toggle("nav-sheet-open", open);
+      if (!open) closePanels();
     };
 
     toggle.addEventListener("click", () => {
-      setOpen(toggle.getAttribute("aria-expanded") !== "true");
+      setSheet(toggle.getAttribute("aria-expanded") !== "true");
     });
 
-    nav.querySelectorAll("a").forEach((link) => {
-      link.addEventListener("click", () => setOpen(false));
+    panelButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        const open = button.getAttribute("aria-expanded") !== "true";
+        if (desktop.matches) closePanels(button);
+        button.setAttribute("aria-expanded", String(open));
+        syncOverlay();
+      });
+    });
+
+    nav.querySelectorAll<HTMLAnchorElement>("[data-preview]").forEach((link) => {
+      const caption = link
+        .closest("[data-nav-panel]")
+        ?.querySelector<HTMLElement>("[data-nav-preview]");
+      const show = () => {
+        if (caption && link.dataset.preview) caption.textContent = link.dataset.preview;
+      };
+      link.addEventListener("mouseenter", show);
+      link.addEventListener("focus", show);
     });
 
     document.addEventListener("keydown", (event) => {
-      if (event.key === "Escape" && nav.classList.contains("open")) {
-        setOpen(false);
+      if (event.key !== "Escape") return;
+      const open = panelButtons.find(
+        (button) => button.getAttribute("aria-expanded") === "true",
+      );
+      if (open && desktop.matches) {
+        closePanels();
+        open.focus();
+      } else if (nav.classList.contains("is-open")) {
+        setSheet(false);
         toggle.focus();
       }
     });
 
     document.addEventListener("click", (event) => {
       const target = event.target;
-      if (!nav.classList.contains("open") || !(target instanceof Node)) return;
-      if (!nav.contains(target)) setOpen(false);
+      if (!(target instanceof Node) || !desktop.matches) return;
+      if (!nav.contains(target)) closePanels();
     });
 
-    window
-      .matchMedia("(width >= 48rem)")
-      .addEventListener("change", (event) => {
-        if (event.matches) setOpen(false);
-      });
+    nav.addEventListener("focusout", (event) => {
+      const next = event.relatedTarget;
+      if (desktop.matches && next instanceof Node && !nav.contains(next)) closePanels();
+    });
+
+    desktop.addEventListener("change", () => {
+      setSheet(false);
+      closePanels();
+    });
+
+    const onScroll = () =>
+      nav.classList.toggle("is-scrolled", window.scrollY > 0);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
   }
 </script>
 
 <style is:global>
   @layer components {
     .nav_wrap {
+      --_bar-height: 3.5rem;
+      --_info-height: 2rem;
       position: sticky;
-      top: 0;
+      top: calc(var(--_info-height) * -1);
       z-index: 100;
-      display: flex;
-      justify-content: center;
-      padding-inline: var(--site-margin);
       background-color: var(--background);
       color: var(--text);
-      border-bottom: var(--border-width) solid var(--border);
-
-      &.overlap {
-        position: fixed;
-        inset-inline: 0;
+      @media (width >= 64rem) {
+        --_bar-height: var(--nav-height);
+        --_info-height: 2.625rem;
+        top: 0;
+        &.is-scrolled {
+          --_bar-height: 3.5rem;
+        }
       }
     }
 
-    .nav_inner {
-      width: 100%;
+    .nav_info {
+      height: var(--_info-height);
+      display: flex;
+      align-items: center;
+    }
+
+    .nav_info_inner,
+    .nav_bar_inner {
+      width: var(--site-width);
       max-width: var(--max-width-main);
+      margin-inline: auto;
+    }
+
+    .nav_info_inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0 var(--space-6);
+      gap: var(--space-4);
+      white-space: nowrap;
+      @media (width >= 64rem) {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
     }
 
-    /* Bar height */
-    .nav_logo,
-    .nav_toggle {
-      min-height: var(--nav-height);
+    .nav_info_price,
+    .nav_info_phone {
+      display: none;
+      @media (width >= 64rem) {
+        display: block;
+        padding-inline-start: 1rem;
+      }
+    }
+
+    .nav_info_price {
+      grid-column: 5 / span 2;
+    }
+    .nav_info_phone {
+      grid-column: 7 / span 4;
+    }
+    .nav_info_call {
+      grid-column: 11 / span 2;
+      justify-self: end;
+    }
+
+    .nav_bar {
+      border-bottom: var(--border-width) solid var(--border);
+      background-color: var(--background);
+    }
+
+    .nav_bar_inner {
+      height: var(--_bar-height);
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      @media (width >= 64rem) {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
     }
 
     .nav_logo {
+      grid-column: 1 / span 2;
+      color: var(--brand-500);
       display: flex;
       align-items: center;
-      width: 6.5rem;
-      transition: opacity var(--hover-duration) var(--hover-ease);
-      @media (hover: hover) {
-        &:hover {
-          opacity: 0.6;
+      align-self: center;
+      width: 6.1716rem;
+      @media (width >= 64rem) {
+        width: 7.8333rem;
+        .nav_wrap.is-scrolled & {
+          width: 6.1716rem;
         }
       }
     }
 
     .nav_toggle {
-      --_icon-width: 1.5rem;
-      --_bar-gap: 0.5rem;
-      display: inline-flex;
+      position: relative;
+      display: flex;
       align-items: center;
       justify-content: center;
-      min-width: 2.75rem;
-      margin-right: calc((2.75rem - var(--_icon-width)) / -2);
+      width: 6.5rem;
+      margin-inline-end: calc(var(--site-margin) * -1);
+      border-inline-start: var(--border-width) solid var(--border);
       color: inherit;
-      border-radius: var(--radius-small);
-      transition: opacity var(--hover-duration) var(--hover-ease);
-      @media (hover: hover) {
-        &:hover {
-          opacity: 0.6;
+      @media (width >= 64rem) {
+        display: none;
+      }
+      .nav_toggle_close {
+        display: none;
+      }
+      &[aria-expanded="true"] {
+        .nav_toggle_open {
+          display: none;
         }
-      }
-    }
-
-    .nav_toggle_icon {
-      position: relative;
-      display: block;
-      width: var(--_icon-width);
-      height: calc(var(--_bar-gap) + var(--border-width));
-      &::before,
-      &::after {
-        content: "";
-        position: absolute;
-        inset-inline: 0;
-        height: var(--border-width);
-        background-color: currentcolor;
-        transition: transform var(--open-duration) var(--open-ease);
-      }
-      &::before {
-        top: 0;
-      }
-      &::after {
-        top: var(--_bar-gap);
-      }
-    }
-
-    .nav_wrap.open .nav_toggle_icon {
-      &::before {
-        transform: translateY(calc(var(--_bar-gap) / 2)) rotate(45deg);
-      }
-      &::after {
-        transform: translateY(calc(var(--_bar-gap) / -2)) rotate(-45deg);
+        .nav_toggle_close {
+          display: inline;
+        }
       }
     }
 
     .nav_menu {
-      position: absolute;
-      top: 100%;
-      inset-inline: 0;
-      display: grid;
-      grid-template-rows: 0fr;
-      visibility: hidden;
-      max-height: calc(100svh - var(--nav-height));
-      overflow-x: clip;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      background-color: var(--background);
-      border-bottom: var(--border-width) solid var(--border);
-      transition:
-        grid-template-rows var(--open-duration) var(--open-ease),
-        visibility var(--open-duration) var(--open-ease);
-    }
-
-    .nav_menu_inner {
-      overflow: hidden;
-      opacity: 0;
-      transition: opacity var(--open-duration) var(--open-ease);
-    }
-
-    .nav_wrap.open .nav_menu {
-      grid-template-rows: 1fr;
-      visibility: visible;
-    }
-
-    .nav_wrap.open .nav_menu_inner {
-      opacity: 1;
-      overflow-y: auto;
-    }
-
-    .nav_links {
-      display: flex;
-      flex-direction: column;
-      padding: var(--space-2) var(--site-margin) var(--space-4);
-      font-size: var(--text-main);
-      font-weight: var(--primary-medium);
-      & > li + li {
-        border-top: var(--border-width) solid var(--border);
+      display: none;
+      @media (width >= 64rem) {
+        display: contents;
       }
     }
 
-    .nav_link {
-      display: block;
-      padding-block: var(--space-3);
-      color: color-mix(in lab, currentcolor 60%, transparent);
-      text-decoration: none;
-      text-underline-offset: 0.4em;
-      text-decoration-thickness: var(--border-width);
-      transition: color var(--hover-duration) var(--hover-ease);
-      &[aria-current="page"] {
-        color: var(--text);
+    .nav_list {
+      @media (width >= 64rem) {
+        display: contents;
       }
-      @media (hover: hover) {
-        &:hover {
-          color: var(--text);
+    }
+
+    .nav_item {
+      @media (width >= 64rem) {
+        position: relative;
+        grid-column: span 2;
+        &:first-child {
+          grid-column: 3 / span 2;
+        }
+        &.has-mega {
+          position: static;
         }
       }
     }
 
-    @media (width >= 48rem) {
-      .nav_toggle {
+    .nav_cell {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 2rem minmax(0, 1fr) auto;
+      align-items: center;
+      min-height: 3.5rem;
+      padding-inline: var(--site-margin);
+      border-bottom: var(--border-width) solid var(--border);
+      color: inherit;
+      text-decoration: none;
+      transition:
+        background-color var(--hover-duration) var(--hover-ease),
+        color var(--hover-duration) var(--hover-ease);
+      .nav_cell_nr {
+        color: var(--text-2);
+      }
+      .nav_cell_label {
+        font-size: var(--h3);
+        font-weight: var(--primary-semibold);
+        line-height: var(--line-height-medium);
+        letter-spacing: var(--letter-spacing-tight);
+      }
+      .nav_cell_minus {
         display: none;
       }
-
-      .nav_menu {
-        position: static;
-        display: block;
-        visibility: visible;
-        background-color: transparent;
+      &[aria-expanded="true"] {
+        .nav_cell_label {
+          color: var(--brand-500);
+        }
+        .nav_cell_plus {
+          display: none;
+        }
+        .nav_cell_minus {
+          display: inline;
+        }
+      }
+      @media (width >= 64rem) {
+        height: 100%;
+        min-height: 0;
+        width: calc(100% + var(--site-gutter));
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        align-items: start;
+        padding: 1rem 1rem 1.125rem;
         border-bottom: 0;
+        border-inline-start: var(--border-width) solid var(--border);
+        .nav_item:last-child & {
+          width: 100%;
+        }
+        .nav_cell_label {
+          font-size: var(--text-main);
+          font-weight: var(--primary-medium);
+          line-height: var(--line-height-large);
+          letter-spacing: var(--letter-spacing-normal);
+        }
+        &:is(button) .nav_cell_label::after {
+          content: " +";
+        }
+        .nav_cell_mark {
+          display: none;
+        }
+        &[aria-expanded="true"] .nav_cell_label::after {
+          content: " −";
+        }
+        &[aria-expanded="true"] {
+          background-color: var(--brand-500);
+          border-color: var(--brand-500);
+          color: var(--brand-text);
+          .nav_cell_label,
+          .nav_cell_nr {
+            color: inherit;
+          }
+        }
+        &[aria-current="page"] .nav_cell_label {
+          text-decoration: underline;
+          text-decoration-thickness: var(--border-width);
+          text-underline-offset: 0.25em;
+        }
+        @media (hover: hover) {
+          &:hover:not([aria-expanded="true"]) .nav_cell_label {
+            color: var(--brand-500);
+          }
+        }
+        .nav_wrap.is-scrolled & {
+          justify-content: center;
+          padding-block: 0;
+          .nav_cell_nr {
+            display: none;
+          }
+        }
       }
+    }
 
-      .nav_menu_inner {
-        overflow: visible;
-        opacity: 1;
+    .nav_panel {
+      display: none;
+      .nav_cell[aria-expanded="true"] + & {
+        display: block;
       }
-
-      .nav_links {
-        flex-direction: row;
-        flex-wrap: wrap;
-        align-items: center;
-        padding: 0;
-        gap: var(--space-4);
-        font-size: var(--text-small);
-        & > li + li {
+      @media (width >= 64rem) {
+        position: absolute;
+        top: 100%;
+        background-color: var(--background);
+        &.mega {
+          inset-inline: 0;
+          border-bottom: var(--border-width) solid var(--border);
+        }
+        &.drop {
+          inset-inline: 0;
+          border: var(--border-width) solid var(--border);
           border-top: 0;
         }
       }
+    }
 
-      .nav_link {
-        padding-block: 0;
-        &[aria-current="page"] {
-          text-decoration: underline;
+    .nav_panel.mega .nav_panel_inner {
+      @media (width >= 64rem) {
+        width: var(--site-width);
+        max-width: var(--max-width-main);
+        margin-inline: auto;
+        padding-block: var(--space-8) var(--space-8);
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        row-gap: var(--space-7);
+      }
+    }
+
+    .nav_mega_intro,
+    .nav_mega_foot,
+    .nav_mega_preview,
+    .nav_sub_nr,
+    .nav_sub_arrow {
+      display: none;
+    }
+
+    .nav_sub {
+      display: flex;
+      flex-direction: column;
+      padding-inline: calc(var(--site-margin) + 2rem) var(--site-margin);
+      border-bottom: var(--border-width) solid var(--border);
+    }
+
+    .nav_sub_link {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--space-3);
+      row-gap: 0.375rem;
+      padding-block: 0.625rem;
+      border-bottom: var(--border-width) solid var(--border);
+      color: inherit;
+      text-decoration: none;
+      li:last-child > & {
+        border-bottom: 0;
+      }
+      .nav_sub_label {
+        grid-column: 1;
+        font-weight: var(--primary-medium);
+        line-height: var(--line-height-large);
+      }
+      .nav_sub_note {
+        grid-column: 1;
+        color: var(--text-2);
+      }
+      .nav_sub_mark {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        align-self: center;
+        font-weight: var(--primary-medium);
+      }
+      &[aria-current="page"] .nav_sub_label {
+        color: var(--brand-500);
+      }
+    }
+
+    @media (width >= 64rem) {
+      .nav_mega_intro {
+        display: block;
+        grid-column: 1 / span 2;
+        .nav_mega_intro_text {
+          margin-top: var(--space-3);
+          color: var(--text-2);
+        }
+      }
+
+      .nav_panel.mega {
+        .nav_sub {
+          grid-column: 3 / span 6;
+          padding: 0;
+        }
+        .nav_sub_link {
+          grid-template-columns: 3.875rem minmax(0, 1fr) auto;
+          align-items: center;
+          min-height: 5.25rem;
+          padding: 0.875rem 0 1rem 1rem;
+          border-bottom: 0;
+          border-top: var(--border-width) solid var(--border);
+          .nav_sub_nr {
+            display: block;
+            align-self: start;
+            color: var(--text-2);
+          }
+          .nav_sub_label {
+            grid-column: 2;
+            font-size: var(--h3);
+            font-weight: var(--primary-semibold);
+            line-height: var(--line-height-medium);
+            letter-spacing: var(--letter-spacing-tight);
+            transition: color var(--hover-duration) var(--hover-ease);
+          }
+          .nav_sub_note {
+            grid-column: 3;
+            text-align: end;
+          }
+          .nav_sub_mark {
+            display: none;
+          }
+          &:is(:hover, :focus-visible) {
+            border-top-color: var(--text);
+            .nav_sub_label {
+              color: var(--brand-500);
+            }
+            .nav_sub_arrow {
+              display: inline;
+            }
+          }
+        }
+      }
+
+      .nav_mega_foot {
+        grid-column: 3 / span 6;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--space-4);
+        padding-inline-start: 1rem;
+        margin-top: calc(var(--space-2) * -1);
+      }
+
+      .nav_mega_preview {
+        display: block;
+        grid-column: 9 / span 4;
+        grid-row: 1 / span 2;
+        .nav_mega_image {
+          aspect-ratio: 417 / 378;
+        }
+        .nav_mega_caption {
+          margin-top: var(--space-3);
+          color: var(--text-2);
+        }
+      }
+
+      .nav_panel.drop {
+        .nav_sub {
+          padding: 0;
+          border-bottom: 0;
+        }
+        .nav_sub_link {
+          display: block;
+          padding: 0.875rem 1rem;
+          .nav_sub_arrow {
+            display: inline;
+          }
+          .nav_sub_label {
+            display: block;
+          }
+          .nav_sub_note {
+            display: block;
+            margin-top: 0.25rem;
+          }
+          .nav_sub_mark {
+            display: none;
+          }
+          @media (hover: hover) {
+            &:hover .nav_sub_label {
+              color: var(--brand-500);
+            }
+          }
+        }
+      }
+    }
+
+    .nav_sheet_foot {
+      display: none;
+    }
+
+    .nav_overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background-color: color-mix(in lab, var(--dark-900) 40%, transparent);
+    }
+
+    @media (width < 64rem) {
+      .nav-sheet-open {
+        overflow: hidden;
+      }
+
+      .nav_wrap.is-open {
+        position: fixed;
+        inset: 0;
+        top: 0;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        display: flex;
+        flex-direction: column;
+        .nav_info {
+          display: none;
+        }
+        .nav_bar {
+          flex-grow: 1;
+          display: flex;
+          flex-direction: column;
+          border-bottom: 0;
+        }
+        .nav_bar_inner {
+          height: auto;
+          flex-grow: 1;
+          flex-wrap: wrap;
+          align-content: start;
+          width: 100%;
+          padding-inline-start: var(--site-margin);
+        }
+        .nav_logo,
+        .nav_toggle {
+          height: var(--_bar-height);
+        }
+        .nav_toggle {
+          margin-inline-end: 0;
+        }
+        .nav_menu {
+          flex: 1 0 100%;
+          display: flex;
+          flex-direction: column;
+          justify-content: space-between;
+          margin-inline-start: calc(var(--site-margin) * -1);
+          border-top: var(--border-width) solid var(--border);
+          min-height: calc(100svh - var(--_bar-height));
+        }
+        .nav_sheet_foot {
+          display: flex;
+          flex-direction: column;
+          gap: var(--space-3);
+          padding: var(--space-8) var(--site-margin) var(--site-margin);
+        }
+        .nav_sheet_call {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          min-height: 3.5rem;
+          margin-top: var(--space-2);
+          background-color: var(--button-background);
+          color: var(--button-text);
+          text-decoration: none;
         }
       }
     }

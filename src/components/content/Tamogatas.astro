@@ -1,0 +1,103 @@
+---
+import Button from "@/components/Button.astro";
+import { beallitasok } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+
+const { adoszam } = await beallitasok();
+---
+
+{render && (
+  <div class:list={["tamogatas_wrap", className]}>
+    <p class="tamogatas_eyebrow text-style-eyebrow">Támogatás</p>
+    <div class="tamogatas_text">
+      <h2 class="text-style-h3">Adód 1%-ával a vizeket támogatod.</h2>
+      <p class="tamogatas_lead">A felajánlás a telepítésekre és a part rendben tartására megy. Köszönjük.</p>
+    </div>
+    <div class="tamogatas_number">
+      <p class="tamogatas_label text-style-eyebrow">Adószám</p>
+      <p class="text-style-h4 tabular-nums">{adoszam}</p>
+      <Button emphasis="secondary" class="margin-top-3" data-copy={adoszam}>Adószám másolása</Button>
+      <p class="sr-only" role="status" data-copy-status></p>
+    </div>
+  </div>
+)}
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((button) => {
+    const label = button.querySelector<HTMLElement>(".button_text");
+    const status = button.parentElement?.querySelector<HTMLElement>("[data-copy-status]");
+    const original = label?.textContent ?? "";
+    button.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(button.dataset.copy ?? "");
+        if (label) label.textContent = "Másolva";
+        if (status) status.textContent = "Az adószám a vágólapra került.";
+        setTimeout(() => {
+          if (label) label.textContent = original;
+        }, 2000);
+      } catch {
+        if (status) status.textContent = "A másolás nem sikerült.";
+      }
+    });
+  });
+</script>
+
+<style is:global>
+  @layer components {
+    .tamogatas_wrap {
+      width: 100%;
+      display: grid;
+      row-gap: var(--space-4);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .tamogatas_eyebrow {
+      @media (width >= 48rem) {
+        grid-column: 1 / span 3;
+        padding-top: 1.125rem;
+      }
+    }
+
+    .tamogatas_text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      @media (width >= 48rem) {
+        grid-column: 4 / span 6;
+        gap: var(--space-5);
+      }
+    }
+
+    .tamogatas_lead {
+      color: var(--text-2);
+      max-width: 52ch;
+    }
+
+    .tamogatas_number {
+      display: grid;
+      justify-items: stretch;
+      gap: var(--space-3);
+      margin-top: var(--space-4);
+      @media (width >= 48rem) {
+        grid-column: 10 / span 3;
+        justify-items: start;
+        margin-top: 1.125rem;
+      }
+    }
+
+    .tamogatas_label {
+      color: var(--text-2);
+    }
+  }
+</style>

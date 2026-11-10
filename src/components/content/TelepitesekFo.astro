@@ -1,0 +1,279 @@
+---
+import { getEntry } from "astro:content";
+import {
+  telepitesek,
+  telepitesCim,
+  telepitesLeiras,
+  telepitesKg,
+  kovetkezoTelepites,
+  tavak,
+  parseYmd,
+  datumHosszu,
+  hetNapja,
+  napKulonbseg,
+  nagybetu,
+  most,
+  szam,
+} from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+
+const ma = most().datum;
+const lista = await telepitesek();
+const utolso = lista[0];
+
+let adat:
+  | {
+      ev: number;
+      datum: string;
+      napok: number;
+      datumSzoveg: string;
+      cim: string;
+      leiras: string;
+      megjegyzes?: string;
+      fotoLink: string;
+      fotoFelirat: string;
+      kovetkezo?: string;
+      kovetkezoMegjegyzes?: string;
+      idenDb: number;
+      idenKg: number;
+      idenLeiras: string;
+    }
+  | undefined;
+
+if (utolso) {
+  const d = parseYmd(utolso.data.datum);
+  const to = await getEntry(utolso.data.to);
+  const iden = lista.filter((t) => parseYmd(t.data.datum).y === ma.y);
+  const fajok = [...new Set(iden.flatMap((t) => t.data.tetelek.map((x) => x.halfaj)))];
+  const idenTavak = new Set(iden.map((t) => t.data.to.id));
+  const osszesTo = await tavak();
+  const tavakSzoveg =
+    idenTavak.size === osszesTo.length
+      ? "mindhárom tóba"
+      : osszesTo
+          .filter((t) => idenTavak.has(t.id))
+          .map((t) => `${t.data.nev}ba`)
+          .join(", ");
+  const blog = utolso.data.blogbejegyzes;
+  adat = {
+    ev: d.y,
+    datum: utolso.data.datum,
+    napok: napKulonbseg(d, ma),
+    datumSzoveg: `${datumHosszu(d)}, ${hetNapja(d)}`,
+    cim: telepitesCim(utolso),
+    leiras: await telepitesLeiras(utolso),
+    megjegyzes: utolso.data.megjegyzes,
+    fotoLink: blog ? `/blog/${blog.id}` : "/telepitesek",
+    fotoFelirat: utolso.data.fotoFelirat ?? `Telepítés, ${to?.data.nev ?? ""}`,
+    kovetkezo: utolso.data.kovetkezo ? kovetkezoTelepites(utolso.data.kovetkezo) : undefined,
+    kovetkezoMegjegyzes: utolso.data.kovetkezoMegjegyzes,
+    idenDb: iden.length,
+    idenKg: iden.reduce((s, t) => s + telepitesKg(t), 0),
+    idenLeiras: fajok.length ? `${nagybetu(fajok.join(", "))} – ${tavakSzoveg}.` : "",
+  };
+}
+
+const szamSzoveg = (napok: number) =>
+  napok <= 0 ? { szam: "Ma", egyseg: "" } : napok === 1 ? { szam: "Tegnap", egyseg: "" } : { szam: String(napok), egyseg: "napja" };
+---
+
+{render && adat && (
+  <div class:list={["telepitesek-fo_wrap", className]}>
+    <div class="telepitesek-fo_head">
+      <p class="telepitesek-fo_eyebrow text-style-eyebrow">Telepítések {adat.ev}</p>
+      <h2 class="telepitesek-fo_title text-style-h2">Legutóbbi telepítés</h2>
+      <a class="telepitesek-fo_all telepitesek-fo_all-top text-style-eyebrow link" href="/telepitesek">Összes telepítés →</a>
+    </div>
+
+    <div class="telepitesek-fo_when">
+      <p class="telepitesek-fo_ago" data-napja={adat.datum}>
+        <span class="text-style-number-xl" data-napja-szam>{szamSzoveg(adat.napok).szam}</span>
+        <span class="text-style-h3" data-napja-egyseg>{szamSzoveg(adat.napok).egyseg}</span>
+      </p>
+      <p class="text-style-eyebrow">{adat.datumSzoveg}</p>
+    </div>
+
+    <div class="telepitesek-fo_what">
+      <h3 class="text-style-h3">{adat.cim}</h3>
+      <p class="text-style-large">{adat.leiras}</p>
+      {adat.megjegyzes && <p class="telepitesek-fo_note">{adat.megjegyzes}</p>}
+      <a class="telepitesek-fo_photos text-style-ui link" href={adat.fotoLink}>A telepítés fotói →</a>
+    </div>
+
+    <figure class="telepitesek-fo_figure">
+      <div class="telepitesek-fo_image placeholder text-style-eyebrow" aria-hidden="true">Fotó · telepítés</div>
+      <figcaption class="telepitesek-fo_caption text-style-small">{adat.fotoFelirat}</figcaption>
+    </figure>
+
+    <dl class="telepitesek-fo_rows">
+      {adat.kovetkezo && (
+        <div class="telepitesek-fo_row">
+          <dt class="text-style-eyebrow">Következő telepítés</dt>
+          <dd class="text-style-h4">{adat.kovetkezo}</dd>
+          {adat.kovetkezoMegjegyzes && <dd class="telepitesek-fo_row_note">{adat.kovetkezoMegjegyzes}</dd>}
+        </div>
+      )}
+      <div class="telepitesek-fo_row">
+        <dt class="text-style-eyebrow">Idén eddig</dt>
+        <dd class="text-style-h4 tabular-nums">{adat.idenDb} telepítés · {szam(adat.idenKg, 0)} kg</dd>
+        {adat.idenLeiras && <dd class="telepitesek-fo_row_note">{adat.idenLeiras}</dd>}
+      </div>
+    </dl>
+
+    <a class="telepitesek-fo_all telepitesek-fo_all-bottom text-style-ui link" href="/telepitesek">Összes telepítés →</a>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .telepitesek-fo_wrap {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-7);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        row-gap: var(--space-6);
+      }
+    }
+
+    .telepitesek-fo_head {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      row-gap: var(--space-3);
+      align-items: baseline;
+      padding-bottom: var(--space-6);
+      border-bottom: var(--border-width) solid currentcolor;
+      @media (width >= 48rem) {
+        padding-bottom: var(--space-7);
+      }
+    }
+
+    .telepitesek-fo_eyebrow {
+      @media (width >= 48rem) {
+        grid-column: 1 / span 3;
+      }
+    }
+
+    .telepitesek-fo_title {
+      @media (width >= 48rem) {
+        grid-column: 4 / span 7;
+      }
+    }
+
+    .telepitesek-fo_all-top {
+      display: none;
+      @media (width >= 48rem) {
+        display: inline;
+        grid-column: 11 / span 2;
+        justify-self: end;
+        white-space: nowrap;
+      }
+    }
+
+    .telepitesek-fo_all-bottom {
+      justify-self: start;
+      @media (width >= 48rem) {
+        display: none;
+      }
+    }
+
+    .telepitesek-fo_when {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      @media (width >= 48rem) {
+        grid-column: 1 / span 4;
+      }
+    }
+
+    .telepitesek-fo_ago {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-4);
+      margin-inline-start: -0.035em;
+    }
+
+    .telepitesek-fo_what {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: var(--space-3);
+      @media (width >= 48rem) {
+        grid-column: 5 / span 4;
+      }
+    }
+
+    .telepitesek-fo_note {
+      color: var(--text-2);
+      margin-top: var(--space-2);
+    }
+
+    .telepitesek-fo_photos {
+      margin-top: var(--space-5);
+    }
+
+    .telepitesek-fo_figure {
+      @media (width >= 48rem) {
+        grid-column: 9 / span 4;
+      }
+    }
+
+    .telepitesek-fo_image {
+      aspect-ratio: 4 / 3;
+    }
+
+    .telepitesek-fo_caption {
+      margin-top: var(--space-3);
+      color: var(--text-2);
+    }
+
+    .telepitesek-fo_rows {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      margin-top: var(--space-8);
+      border-top: var(--border-width) solid var(--border);
+    }
+
+    .telepitesek-fo_row {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      row-gap: 0.25rem;
+      align-items: baseline;
+      padding-block: var(--space-4);
+      border-bottom: var(--border-width) solid var(--border);
+      dt {
+        margin-bottom: 0.25rem;
+      }
+      @media (width >= 48rem) {
+        padding-block: 1.875rem;
+        dt {
+          grid-column: 1 / span 4;
+          margin-bottom: 0;
+        }
+        dd:nth-of-type(1) {
+          grid-column: 5 / span 4;
+        }
+        dd:nth-of-type(2) {
+          grid-column: 9 / span 4;
+        }
+      }
+    }
+
+    .telepitesek-fo_row_note {
+      color: var(--text-2);
+    }
+  }
+</style>

@@ -1,0 +1,139 @@
+---
+import { getCollection } from "astro:content";
+import { parseYmd, datumPontos } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+
+const sorrend = ["horgaszrend", "hazirend", "alapszabaly"];
+const oldalak = (await getCollection("oldalak", (o) => sorrend.includes(o.id))).sort(
+  (a, b) => sorrend.indexOf(a.id) - sorrend.indexOf(b.id),
+);
+const nr = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+{render && oldalak.length > 0 && (
+  <div class:list={["szabalyzatok_wrap", className]}>
+    <div class="szabalyzatok_head">
+      <p class="szabalyzatok_eyebrow text-style-eyebrow">Szabályzatok</p>
+      <div class="szabalyzatok_intro">
+        <h2 class="text-style-h2">Tiszteld a vizeket.</h2>
+        <p class="text-style-large">Három dokumentum, amire a rend épül. Olvasd el, mielőtt kipakolsz.</p>
+      </div>
+    </div>
+
+    <ul class="szabalyzatok_list" role="list">
+      {oldalak.map((oldal, i) => (
+        <li class="szabalyzatok_item">
+          <p class="szabalyzatok_nr text-style-eyebrow">{nr(i)}</p>
+          <h3 class="szabalyzatok_title text-style-h3">
+            <span class="szabalyzatok_title_nr">{nr(i)} · </span>{oldal.data.cim}
+          </h3>
+          <p>{oldal.data.leiras}</p>
+          <p class="szabalyzatok_date text-style-eyebrow">
+            Módosítva: {datumPontos(parseYmd(oldal.data.modositva))}
+          </p>
+          <a class="szabalyzatok_link text-style-ui link" href={`/${oldal.id}`}>
+            Elolvasom<span class="sr-only">: {oldal.data.cim}</span> →
+          </a>
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .szabalyzatok_wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-7);
+      @media (width >= 48rem) {
+        gap: var(--space-8);
+      }
+    }
+
+    .szabalyzatok_head {
+      display: grid;
+      row-gap: var(--space-4);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .szabalyzatok_eyebrow {
+      @media (width >= 48rem) {
+        grid-column: 1 / span 3;
+        padding-top: 1.125rem;
+      }
+    }
+
+    .szabalyzatok_intro {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      @media (width >= 48rem) {
+        grid-column: 4 / span 6;
+      }
+    }
+
+    .szabalyzatok_list {
+      display: grid;
+      gap: var(--space-7);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .szabalyzatok_item {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: var(--space-3);
+      padding-top: var(--space-5);
+      border-top: var(--border-width) solid var(--border);
+    }
+
+    .szabalyzatok_nr {
+      display: none;
+      color: var(--text-2);
+      @media (width >= 48rem) {
+        display: block;
+      }
+    }
+
+    .szabalyzatok_title {
+      font-size: var(--h4);
+      line-height: var(--line-height-large);
+      @media (width >= 48rem) {
+        font-size: var(--h3);
+        line-height: var(--line-height-medium);
+        margin-top: 0.25rem;
+      }
+    }
+
+    .szabalyzatok_title_nr {
+      @media (width >= 48rem) {
+        display: none;
+      }
+    }
+
+    .szabalyzatok_date {
+      margin-top: var(--space-2);
+      color: var(--text-2);
+    }
+
+    .szabalyzatok_link {
+      margin-top: var(--space-3);
+    }
+  }
+</style>

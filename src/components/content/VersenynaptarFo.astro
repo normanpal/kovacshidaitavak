@@ -1,0 +1,523 @@
+---
+import { getEntry } from "astro:content";
+import Button from "@/components/Button.astro";
+import Eyebrow from "@/components/typography/Eyebrow.astro";
+import {
+  beallitasok,
+  telHref,
+  versenyek,
+  versenyAllapot,
+  versenyIdotartam,
+  versenyNapok,
+  parseYmd,
+  napKulonbseg,
+  hetNapja,
+  nagybetu,
+  HONAPOK,
+  HONAPOK_ROVID,
+  most,
+  szam,
+} from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+
+const ma = most();
+const beall = await beallitasok();
+const osszes = await versenyek();
+const jovo = osszes.filter((v) => versenyAllapot(v, ma) !== "lezart");
+const kovetkezo = jovo[0];
+const utana = jovo.slice(1, 5);
+
+const toNev = async (v: (typeof osszes)[number]) => (await getEntry(v.data.to))?.data.nev ?? "";
+const ics = (id: string) => `/versenyek/${id}.ics`;
+
+let fo:
+  | {
+      id: string;
+      ev: number;
+      nev: string;
+      to: string;
+      kezdoNap: number;
+      vegNap?: number;
+      honapNapok: string;
+      idotartam: string;
+      megNap: number;
+      kezdesDatum: string;
+    }
+  | undefined;
+
+if (kovetkezo) {
+  const k = parseYmd(kovetkezo.data.kezdes);
+  const w = parseYmd(kovetkezo.data.vege);
+  const egyNap = k.y === w.y && k.m === w.m && k.d === w.d;
+  fo = {
+    id: kovetkezo.id,
+    ev: k.y,
+    nev: kovetkezo.data.nev,
+    to: await toNev(kovetkezo),
+    kezdoNap: k.d,
+    vegNap: egyNap ? undefined : w.d,
+    honapNapok: `${nagybetu(HONAPOK[k.m - 1])}${k.m !== w.m ? `–${HONAPOK[w.m - 1]}` : ""} · ${hetNapja(k)}${egyNap ? "" : `–${hetNapja(w)}`}`,
+    idotartam: versenyIdotartam(kovetkezo),
+    megNap: napKulonbseg(ma.datum, k),
+    kezdesDatum: kovetkezo.data.kezdes.slice(0, 10),
+  };
+}
+
+const sorok = await Promise.all(
+  utana.map(async (v) => {
+    const k = parseYmd(v.data.kezdes);
+    const idotartam = versenyIdotartam(v);
+    return {
+      id: v.id,
+      nap: String(k.d).padStart(2, "0"),
+      honap: HONAPOK_ROVID[k.m - 1],
+      nev: v.data.nev,
+      to: await toNev(v),
+      idotartam,
+      hossz: idotartam.split(" · ")[0],
+    };
+  }),
+);
+
+/* Empty state: the season that just ended. */
+const lezartEv = ma.datum.y;
+const szezon = osszes.filter((v) => parseYmd(v.data.kezdes).y === lezartEv);
+const kgList = szezon.map((v) => v.data.fogottKg).filter((x): x is number => x != null);
+const halList = szezon.map((v) => v.data.legnagyobbHal).filter((x): x is number => x != null);
+const statok = [
+  { cim: "Versenyek", ertek: szam(szezon.length, 0) },
+  { cim: "Versenynapok", ertek: szam(szezon.reduce((s, v) => s + versenyNapok(v), 0), 0) },
+  kgList.length ? { cim: "Összes fogás", ertek: `${szam(kgList.reduce((s, x) => s + x, 0))} kg` } : undefined,
+  halList.length ? { cim: "Legnagyobb hal", ertek: `${szam(Math.max(...halList))} kg` } : undefined,
+].filter((s): s is { cim: string; ertek: string } => Boolean(s));
+const beszamolok = (
+  await Promise.all(
+    szezon
+      .filter((v) => v.data.beszamolo)
+      .map(async (v) => ({ nev: v.data.nev, bejegyzes: v.data.beszamolo ? await getEntry(v.data.beszamolo) : undefined })),
+  )
+).filter((b) => b.bejegyzes);
+
+const nr = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+{render && fo && (
+  <div class:list={["versenynaptar_wrap", className]}>
+    <div class="versenynaptar_head">
+      <p class="text-style-eyebrow">Versenynaptár {fo.ev}</p>
+      <h2 class="versenynaptar_title text-style-h2">Következő verseny</h2>
+      <p class="versenynaptar_days text-style-number-xl" aria-label={`${fo.honapNapok}, ${fo.kezdoNap}${fo.vegNap ? `–${fo.vegNap}` : ""}.`}>
+        <span>{fo.kezdoNap}</span>{fo.vegNap && <span class="versenynaptar_days_end">–{fo.vegNap}</span>}
+      </p>
+      <p class="versenynaptar_month text-style-eyebrow">{fo.honapNapok}</p>
+      <a class="versenynaptar_all text-style-eyebrow link" href="/versenyek">Teljes versenynaptár →</a>
+    </div>
+
+    <div class="versenynaptar_main">
+      <Eyebrow variant="signal" tag="p">
+        <span data-meg-nap={fo.kezdesDatum}>Még {fo.megNap} nap</span>
+      </Eyebrow>
+      <h3 class="versenynaptar_name text-style-h3">{fo.nev}</h3>
+      <dl class="versenynaptar_facts">
+        <div class="versenynaptar_fact">
+          <dt class="text-style-eyebrow">Tó</dt>
+          <dd class="text-style-ui">{fo.to}</dd>
+        </div>
+        <div class="versenynaptar_fact">
+          <dt class="text-style-eyebrow">Időtartam</dt>
+          <dd class="text-style-ui">{fo.idotartam}</dd>
+        </div>
+      </dl>
+      <div class="versenynaptar_actions">
+        <Button element="link" href={telHref(beall.telefon)}>Nevezés: hívás</Button>
+        <a class="text-style-eyebrow link" href={ics(fo.id)} download>+ Naptárba</a>
+      </div>
+    </div>
+
+    {sorok.length > 0 && (
+      <div class="versenynaptar_next">
+        <p class="text-style-eyebrow">Utána jön</p>
+        <div class="versenynaptar_table" role="table" aria-label="A következő versenyek">
+          <div class="versenynaptar_row is-head text-style-eyebrow" role="row">
+            <span role="columnheader">Dátum</span>
+            <span role="columnheader">Verseny</span>
+            <span role="columnheader">Tó</span>
+            <span role="columnheader">Időtartam</span>
+            <span role="columnheader">Naptár</span>
+          </div>
+          {sorok.map((sor) => (
+            <div class="versenynaptar_row" role="row">
+              <span class="versenynaptar_date" role="cell">
+                <span class="text-style-h3 tabular-nums">{sor.nap}</span>
+                <span class="versenynaptar_date_month text-style-eyebrow">{sor.honap}</span>
+              </span>
+              <span class="versenynaptar_cell_name" role="cell">
+                <a class="versenynaptar_row_link text-style-h5" href={`/versenyek#${sor.id}`}>{sor.nev}</a>
+                <span class="versenynaptar_meta text-style-small">{sor.to} · {sor.hossz}</span>
+              </span>
+              <span class="versenynaptar_cell_lake text-style-ui" role="cell">{sor.to}</span>
+              <span class="versenynaptar_cell_time text-style-ui" role="cell">{sor.idotartam}</span>
+              <span class="versenynaptar_cell_ics" role="cell">
+                <a class="text-style-eyebrow link" href={ics(sor.id)} download>+ Naptárba</a>
+              </span>
+              <span class="versenynaptar_arrow text-style-ui" aria-hidden="true">→</span>
+            </div>
+          ))}
+        </div>
+        <a class="versenynaptar_more text-style-ui link" href="/versenyek">
+          <span class="versenynaptar_more_long">Teljes versenynaptár és eredmények →</span>
+          <span class="versenynaptar_more_short text-style-eyebrow">Teljes versenynaptár →</span>
+        </a>
+      </div>
+    )}
+  </div>
+)}
+
+{render && !fo && (
+  <div class:list={["versenynaptar_wrap is-empty", className]}>
+    <div class="versenynaptar_emptyhead">
+      <p class="text-style-eyebrow">Versenynaptár {lezartEv}</p>
+      <h2 class="text-style-h2">A szezon véget ért</h2>
+      <a class="text-style-eyebrow link" href="/versenyek">Eredmények {lezartEv} →</a>
+    </div>
+    <div class="versenynaptar_head">
+      <p class="text-style-number-xl">{lezartEv + 1}</p>
+      <p class="text-style-eyebrow">A következő szezon</p>
+    </div>
+    <div class="versenynaptar_main">
+      <p class="text-style-h5">Köszönjük, hogy idén is velünk versenyeztél.</p>
+      <p>A {lezartEv + 1}-es versenynaptár hamarosan megjelenik. Addig is napijeggyel várunk a parton.</p>
+      <div class="versenynaptar_actions">
+        <Button element="link" href="/versenyek">Eredmények {lezartEv}</Button>
+        {beall.facebook && <Button element="link" href={beall.facebook} emphasis="secondary">Facebook</Button>}
+      </div>
+    </div>
+    {statok.length > 0 && (
+      <div class="versenynaptar_stats">
+        <p class="text-style-eyebrow">A szezon számokban</p>
+        <ul class="versenynaptar_stats_list" role="list">
+          {statok.map((stat, i) => (
+            <li class="versenynaptar_stat">
+              <p class="text-style-eyebrow"><span class="versenynaptar_stat_nr">{nr(i)}</span> {stat.cim}</p>
+              <p class="text-style-h3 tabular-nums">{stat.ertek}</p>
+            </li>
+          ))}
+        </ul>
+        {beszamolok.length > 0 && (
+          <ul class="versenynaptar_reports" role="list">
+            {beszamolok.map((b) => (
+              <li><a class="text-style-ui link" href={`/blog/${b.bejegyzes!.id}`}>{b.nev}: beszámoló →</a></li>
+            ))}
+          </ul>
+        )}
+      </div>
+    )}
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .versenynaptar_wrap {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-7);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        row-gap: var(--section-space-small);
+      }
+    }
+
+    .versenynaptar_head {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      @media (width >= 48rem) {
+        grid-column: 1 / span 6;
+      }
+    }
+
+    .versenynaptar_title {
+      margin-top: var(--space-3);
+    }
+
+    .versenynaptar_days {
+      margin-top: var(--space-7);
+      margin-inline-start: -0.035em;
+    }
+
+    .versenynaptar_days_end {
+      color: color-mix(in lab, currentcolor 25%, transparent);
+    }
+
+    .versenynaptar_month {
+      margin-top: var(--space-5);
+    }
+
+    .versenynaptar_all {
+      display: none;
+      @media (width >= 48rem) {
+        display: inline;
+        margin-top: var(--space-8);
+      }
+    }
+
+    .versenynaptar_main {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: var(--space-5);
+      @media (width >= 48rem) {
+        grid-column: 7 / span 6;
+        padding-top: var(--space-2);
+      }
+    }
+
+    .versenynaptar_name {
+      margin-top: var(--space-2);
+    }
+
+    .versenynaptar_facts {
+      width: 100%;
+      margin-top: var(--space-2);
+      border-top: var(--border-width) solid var(--border);
+    }
+
+    .versenynaptar_fact {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      align-items: baseline;
+      gap: var(--space-4);
+      padding-block: 0.875rem;
+      border-bottom: var(--border-width) solid var(--border);
+      dt {
+        color: var(--text-2);
+      }
+    }
+
+    .versenynaptar_actions {
+      width: 100%;
+      display: grid;
+      justify-items: stretch;
+      gap: var(--space-6);
+      margin-top: var(--space-4);
+      @media (width >= 48rem) {
+        display: flex;
+        align-items: center;
+        gap: var(--space-5);
+      }
+    }
+
+    .versenynaptar_next {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: var(--space-4);
+      @media (width >= 48rem) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .versenynaptar_table {
+      width: 100%;
+      border-bottom: var(--border-width) solid var(--border);
+    }
+
+    .versenynaptar_row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 3.125rem minmax(0, 1fr) auto;
+      column-gap: var(--space-4);
+      padding-block: var(--space-4) var(--space-5);
+      border-top: var(--border-width) solid var(--border);
+      &.is-head {
+        display: none;
+      }
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        align-items: center;
+        min-height: 5.25rem;
+        padding-block: 0;
+        &.is-head {
+          display: grid;
+          min-height: 0;
+          padding-block: 0 0.75rem;
+          border-top: 0;
+          color: color-mix(in lab, currentcolor 50%, transparent);
+          & > :nth-child(1) {
+            grid-column: 1 / span 2;
+          }
+          & > :nth-child(2) {
+            grid-column: 3 / span 4;
+          }
+          & > :nth-child(3) {
+            grid-column: 7 / span 2;
+          }
+          & > :nth-child(4) {
+            grid-column: 9 / span 2;
+          }
+          & > :nth-child(5) {
+            grid-column: 11;
+          }
+        }
+      }
+    }
+
+    .versenynaptar_date {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      @media (width >= 48rem) {
+        grid-column: 1 / span 2;
+        flex-direction: row;
+        align-items: baseline;
+        gap: 1.25rem;
+      }
+    }
+
+    .versenynaptar_date_month {
+      color: var(--text-2);
+    }
+
+    .versenynaptar_cell_name {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: 0.375rem;
+      @media (width >= 48rem) {
+        grid-column: 3 / span 4;
+      }
+    }
+
+    .versenynaptar_row_link {
+      text-decoration: none;
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      @media (hover: hover) {
+        &:hover {
+          color: var(--brand-500);
+        }
+      }
+    }
+
+    .versenynaptar_meta {
+      color: var(--text-2);
+      @media (width >= 48rem) {
+        display: none;
+      }
+    }
+
+    .versenynaptar_cell_lake,
+    .versenynaptar_cell_time {
+      display: none;
+      @media (width >= 48rem) {
+        display: block;
+      }
+    }
+    .versenynaptar_cell_lake {
+      grid-column: 7 / span 2;
+    }
+    .versenynaptar_cell_time {
+      grid-column: 9 / span 2;
+    }
+
+    .versenynaptar_cell_ics {
+      position: relative;
+      z-index: 1;
+      grid-column: 2;
+      grid-row: 2;
+      margin-top: var(--space-2);
+      @media (width >= 48rem) {
+        grid-column: 11;
+        grid-row: auto;
+        margin-top: 0;
+        white-space: nowrap;
+      }
+    }
+
+    .versenynaptar_arrow {
+      grid-column: 3;
+      grid-row: 1;
+      @media (width >= 48rem) {
+        grid-column: 12;
+        justify-self: end;
+      }
+    }
+
+    .versenynaptar_more {
+      margin-top: var(--space-6);
+      .versenynaptar_more_long {
+        display: none;
+      }
+      @media (width >= 48rem) {
+        margin-inline-start: calc((100% - 11 * var(--site-gutter)) / 12 * 2 + var(--site-gutter) * 2);
+        .versenynaptar_more_long {
+          display: inline;
+        }
+        .versenynaptar_more_short {
+          display: none;
+        }
+      }
+    }
+
+    .versenynaptar_emptyhead {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: var(--space-3);
+      padding-bottom: var(--space-7);
+      border-bottom: var(--border-width) solid var(--border);
+      @media (width >= 48rem) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .versenynaptar_stats {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      @media (width >= 48rem) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .versenynaptar_stats_list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--site-gutter);
+      border-top: var(--border-width) solid var(--border);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .versenynaptar_stat {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding-top: var(--space-4);
+      .versenynaptar_stat_nr {
+        color: var(--text-2);
+      }
+    }
+
+    .versenynaptar_reports {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+  }
+</style>

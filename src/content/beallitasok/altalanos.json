@@ -1,0 +1,18 @@
+{
+  "telefon": "+36 20 394 8516",
+  "email": "halor@kovacshidaitavak.hu",
+  "cim": "7847 Kovácshida, külterület 0112 hrsz",
+  "telepules": "Kovácshida",
+  "megkozelites": "Kovácshida, az Ormánságban – Harkánytól 4 km, Pécs felől kb. 40 perc.",
+  "parkolas": "parkoló a bejáratnál",
+  "terkepUrl": "https://www.google.com/maps/dir/?api=1&destination=Kov%C3%A1cshida%2C%20horg%C3%A1szt%C3%B3",
+  "adoszam": "19944544-1-02",
+  "fizetes": "Bankkártya · OTP SZÉP-kártya",
+  "facebook": "https://www.facebook.com/",
+  "nyitvatartas": [
+    { "nev": "Tavasz", "kezdet": "03-01", "veg": "04-30", "nyit": "06:00", "zar": "18:00" },
+    { "nev": "Nyár", "kezdet": "05-01", "veg": "08-31", "nyit": "06:00", "zar": "20:00" },
+    { "nev": "Ősz", "kezdet": "09-01", "veg": "10-31", "nyit": "07:00", "zar": "18:00" },
+    { "nev": "Tél", "kezdet": "11-01", "veg": "02-29", "nyit": "07:00", "zar": "16:00" }
+  ]
+}

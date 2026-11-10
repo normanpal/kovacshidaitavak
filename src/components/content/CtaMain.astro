@@ -1,0 +1,390 @@
+---
+import {
+  beallitasok,
+  telHref,
+  napijegyTol,
+  aktualisSzezon,
+  szezonAktiv,
+  szezonIdo,
+  szezonIdoszak,
+  szezonIdoszakRovid,
+  most,
+} from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+
+const beall = await beallitasok();
+const ma = most().datum;
+const mai = aktualisSzezon(beall.nyitvatartas, ma);
+const nyitvaData = JSON.stringify(
+  beall.nyitvatartas.map(({ kezdet, veg, nyit, zar }) => [kezdet, veg, nyit, zar]),
+);
+
+const akciok = [
+  {
+    cim: "Hívás",
+    ertek: beall.telefon,
+    href: telHref(beall.telefon),
+    kiemelt: true,
+  },
+  {
+    cim: "Útvonal",
+    ertek: beall.telepules,
+    al: "Harkánytól 4 km · Google Térkép",
+    href: beall.terkepUrl,
+    kulso: true,
+  },
+  {
+    cim: "Jegyek és árak",
+    ertek: await napijegyTol(),
+    al: "Napijegy · bankkártya, OTP SZÉP-kártya",
+    href: "/arak",
+  },
+];
+
+const fontos = [
+  ["Szállás", "/szallas"],
+  ["Versenyek", "/versenyek"],
+  ["GYIK", "/gyik"],
+  ["Kapcsolat", "/kapcsolat"],
+];
+const nr = (i: number) => String(i + 1).padStart(2, "0");
+---
+
+{render && (
+  <div class:list={["cta-main_wrap", className]}>
+    <div class="cta-main_intro">
+      <h2 class="text-style-h1">Mikor jössz?</h2>
+      <p class="cta-main_lead text-style-large">
+        Napijegyet a halőrháznál veszel. Szállásért, versenyért vagy bármilyen kérdéssel hívd a halőrházat – szívesen segítünk.
+      </p>
+    </div>
+
+    <div class="cta-main_seasons" id="nyitvatartas">
+      <p class="text-style-eyebrow">Szezonok · halőrház nyitvatartás</p>
+      <ul class="cta-main_season_list" role="list">
+        {beall.nyitvatartas.map((szezon) => (
+          <li
+            class="cta-main_season"
+            data-szezon={`${szezon.kezdet}/${szezon.veg}`}
+            data-aktiv={szezonAktiv(szezon, ma) ? "" : undefined}
+          >
+            <span class="cta-main_season_name">
+              <span class="signal-square" aria-hidden="true" />
+              <span class="text-style-h6">{szezon.nev}</span>
+              <span class="cta-main_now text-style-eyebrow">Most</span>
+            </span>
+            <span class="cta-main_season_period">
+              <span class="cta-main_long">{szezonIdoszak(szezon)}</span>
+              <span class="cta-main_short">{szezonIdoszakRovid(szezon)}</span>
+            </span>
+            <span class="cta-main_season_time text-style-ui tabular-nums">{szezonIdo(szezon)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <ul class="cta-main_actions" role="list">
+      {akciok.map((akcio, i) => (
+        <li class:list={["cta-main_action", akcio.kiemelt && "is-primary"]}>
+          <p class="cta-main_action_label text-style-eyebrow">{nr(i)} · {akcio.cim}</p>
+          <a
+            class="cta-main_action_link text-style-h3"
+            href={akcio.href}
+            rel={akcio.kulso ? "noopener" : undefined}
+          >
+            {akcio.ertek}
+          </a>
+          <p class="cta-main_action_text">
+            {akcio.kiemelt ? (
+              <Fragment>Halőrház · ma <span data-nyitva-ido={nyitvaData}>{mai ? szezonIdo(mai) : "zárva"}</span></Fragment>
+            ) : (
+              akcio.al
+            )}
+          </p>
+          <span class="cta-main_action_arrow text-style-h4" aria-hidden="true">→</span>
+        </li>
+      ))}
+    </ul>
+
+    <div class="cta-main_route">
+      <p class="cta-main_route_label text-style-eyebrow">Megközelítés</p>
+      <p class="cta-main_route_text text-style-large">{beall.megkozelites} {beall.cim}</p>
+      <a class="cta-main_map" href={beall.terkepUrl} rel="noopener" aria-label="Térkép: útvonaltervezés a Google Térképen">
+        <span class="cta-main_map_image placeholder text-style-eyebrow">Térkép · statikus kép</span>
+      </a>
+      <p class="cta-main_map_caption text-style-small">Kattintásra a Google Térkép nyílik meg, útvonaltervezéssel.</p>
+      <a class="cta-main_map_link text-style-ui link" href={beall.terkepUrl} rel="noopener">Útvonaltervezés →</a>
+    </div>
+
+    <nav class="cta-main_pages" aria-label="Fontos oldalak">
+      <p class="text-style-eyebrow">Fontos oldalak</p>
+      <ul class="cta-main_page_list" role="list">
+        {fontos.map(([nev, href]) => (
+          <li><a class="text-style-ui link" href={href}>{nev} →</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .cta-main_wrap {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-8);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        row-gap: var(--space-8);
+      }
+    }
+
+    .cta-main_long {
+      display: none;
+      @media (width >= 48rem) {
+        display: inline;
+      }
+    }
+    .cta-main_short {
+      @media (width >= 48rem) {
+        display: none;
+      }
+    }
+
+    .cta-main_intro {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      @media (width >= 48rem) {
+        grid-column: 1 / span 5;
+        gap: var(--space-6);
+      }
+    }
+
+    .cta-main_seasons {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      @media (width >= 48rem) {
+        grid-column: 7 / span 6;
+        padding-top: 1.125rem;
+      }
+    }
+
+    .cta-main_season_list {
+      border-top: var(--border-width) solid var(--border);
+    }
+
+    .cta-main_season {
+      display: grid;
+      grid-template-columns: 5rem minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: var(--space-3);
+      padding-block: 0.875rem;
+      border-bottom: var(--border-width) solid var(--border);
+      .signal-square,
+      .cta-main_now {
+        display: none;
+      }
+      &[data-aktiv] {
+        .signal-square {
+          display: inline-block;
+          width: 0.625rem;
+        }
+        .cta-main_now {
+          @media (width >= 48rem) {
+            display: inline;
+          }
+        }
+      }
+      @media (width >= 48rem) {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+      }
+    }
+
+    .cta-main_season_name {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .cta-main_now {
+      margin-inline-start: 0.25rem;
+    }
+
+    .cta-main_season_period {
+      color: var(--text-2);
+    }
+
+    .cta-main_actions {
+      display: grid;
+      gap: var(--space-3);
+      margin-top: var(--space-4);
+      @media (width >= 48rem) {
+        grid-column: 1 / -1;
+        grid-template-columns: subgrid;
+        gap: var(--site-gutter);
+      }
+    }
+
+    .cta-main_action {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      min-height: 7.5rem;
+      padding: var(--space-5) var(--space-5) var(--space-4);
+      border: var(--border-width) solid currentcolor;
+      transition:
+        background-color var(--hover-duration) var(--hover-ease),
+        color var(--hover-duration) var(--hover-ease);
+      &.is-primary {
+        background-color: var(--brand-text);
+        color: var(--brand-500);
+        border-color: var(--brand-text);
+      }
+      @media (width >= 48rem) {
+        grid-column: span 4;
+        min-height: 13.75rem;
+        padding: 1.625rem;
+      }
+      @media (hover: hover) {
+        &:hover {
+          background-color: var(--light-100);
+          color: var(--dark-900);
+          border-color: var(--light-100);
+        }
+      }
+      &:focus-within {
+        outline: var(--focus-width) solid var(--text);
+        outline-offset: var(--focus-offset);
+      }
+    }
+
+    .cta-main_action_label {
+      color: color-mix(in lab, currentcolor 70%, transparent);
+      .is-primary & {
+        color: inherit;
+      }
+    }
+
+    .cta-main_action_link {
+      text-decoration: none;
+      margin-top: var(--space-2);
+      &:focus-visible {
+        outline: 0;
+      }
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+    }
+
+    .cta-main_action_text {
+      color: color-mix(in lab, currentcolor 70%, transparent);
+      .is-primary & {
+        color: color-mix(in lab, currentcolor 85%, transparent);
+      }
+    }
+
+    .cta-main_action_arrow {
+      margin-top: auto;
+      align-self: end;
+    }
+
+    .cta-main_route {
+      display: grid;
+      grid-template-columns: subgrid;
+      row-gap: var(--space-4);
+      margin-top: var(--space-6);
+      @media (width >= 48rem) {
+        grid-column: 1 / -1;
+        row-gap: var(--space-6);
+      }
+    }
+
+    .cta-main_route_label {
+      @media (width >= 48rem) {
+        grid-column: 1 / span 3;
+        padding-top: 0.5rem;
+      }
+    }
+
+    .cta-main_route_text {
+      @media (width >= 48rem) {
+        grid-column: 4 / span 6;
+      }
+    }
+
+    .cta-main_map {
+      display: block;
+      width: 100vw;
+      margin-inline-start: calc(50% - 50vw);
+      @media (width >= 48rem) {
+        grid-column: 1 / -1;
+        width: auto;
+        margin-inline-start: 0;
+      }
+    }
+
+    .cta-main_map_image {
+      aspect-ratio: 375 / 225;
+      @media (width >= 48rem) {
+        aspect-ratio: 1304 / 420;
+      }
+    }
+
+    .cta-main_map_caption {
+      display: none;
+      color: var(--text-2);
+      @media (width >= 48rem) {
+        display: block;
+        grid-column: 1 / span 9;
+        margin-top: calc(var(--space-4) * -1);
+      }
+    }
+
+    .cta-main_map_link {
+      justify-self: start;
+      @media (width >= 48rem) {
+        grid-column: 10 / span 3;
+        justify-self: end;
+        margin-top: calc(var(--space-4) * -1);
+      }
+    }
+
+    .cta-main_pages {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      margin-top: var(--space-4);
+      @media (width >= 48rem) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .cta-main_page_list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      padding-top: var(--space-4);
+      border-top: var(--border-width) solid var(--border);
+      @media (width >= 48rem) {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: var(--space-7);
+      }
+    }
+  }
+</style>

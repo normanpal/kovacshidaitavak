@@ -1,7 +1,10 @@
 ---
 import Icon from "@/components/media/Icon.astro";
-import logo from "@/assets/logo/logo.svg";
-import { SITE_NAME } from "@/consts.ts";
+import Button from "@/components/Button.astro";
+import logo from "@/assets/logo/bcm-felirat.svg";
+import K4 from "@/assets/graphics/k4-savos-sarok.svg";
+import NyitvaJelzes from "@/components/global/NyitvaJelzes.astro";
+import { beallitasok, telHref, szezonIdo, most } from "@/utils/bcm.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -9,115 +12,336 @@ interface Props {
 }
 
 const { render = true } = Astro.props;
+
+const beall = await beallitasok();
+const tel = telHref(beall.telefon);
+const ev = most().datum.y;
+
+const oszlopok = [
+  {
+    cim: "Horgászat",
+    linkek: [
+      ["Tavak", "/tavak"],
+      ["Jegyek és árak", "/arak"],
+      ["Telepítések", "/telepitesek"],
+      ["Versenyek", "/versenyek"],
+    ],
+  },
+  {
+    cim: "Látogatás",
+    linkek: [
+      ["Szállás", "/szallas"],
+      ["Blog", "/blog"],
+      ["Galéria", "/blog/kategoria/galeria"],
+      ["Kapcsolat", "/kapcsolat"],
+      ["GYIK", "/gyik"],
+    ],
+  },
+  {
+    cim: "Információk",
+    linkek: [
+      ["Horgászrend", "/horgaszrend"],
+      ["Házirend", "/hazirend"],
+      ["Alapszabály", "/alapszabaly"],
+    ],
+  },
+];
 ---
 
 {render && (
-  <footer class="footer_wrap">
+  <footer class="footer_wrap theme-brand">
+    <K4 class="footer_k4" aria-hidden="true" />
     <div class="footer_inner">
       <div class="footer_top">
-        <a class="footer_logo" href="/" aria-label={SITE_NAME}>
-          <Icon src={logo} variant="full-width" />
-        </a>
-        <nav aria-label="Footer">
-          <ul class="footer_links">
-            <li>
-              <a class="footer_link" href="/">
-                Home
-              </a>
-            </li>
-            <li>
-              <a class="footer_link" href="/example-components">
-                Example Components
-              </a>
-            </li>
-          </ul>
-        </nav>
+        <div class="footer_claim">
+          <p class="footer_eyebrow text-style-eyebrow">BCM Kovácshida Horgásztavak</p>
+          <p class="footer_tagline text-style-h2">Komoly horgászat. Valódi vizek.</p>
+        </div>
+        <div class="footer_call">
+          <NyitvaJelzes class="text-style-eyebrow" />
+          <a class="footer_phone text-style-h4" href={tel}>{beall.telefon}</a>
+          <Button element="link" href={tel}>Hívás</Button>
+        </div>
       </div>
-      <div class="footer_bottom">
-        <p class="footer_copyright text-style-small">
-          &copy; <span id="year">{new Date().getFullYear()}</span>&#160;
-          {SITE_NAME}
+
+      <div class="footer_columns">
+        <div class="footer_col footer_contact">
+          <p class="footer_eyebrow text-style-eyebrow">Elérhetőségek</p>
+          <ul class="footer_list" role="list">
+            <li class="footer_phone_line">Halőrház · {beall.telefon}</li>
+            <li><a class="footer_link" href={`mailto:${beall.email}`}>{beall.email}</a></li>
+            <li>{beall.cim}</li>
+            <li><a class="footer_link" href={beall.terkepUrl} rel="noopener">Útvonaltervezés →</a></li>
+            {beall.facebook && (
+              <li><a class="footer_link" href={beall.facebook} rel="noopener">Facebook →</a></li>
+            )}
+            {beall.instagram && (
+              <li><a class="footer_link" href={beall.instagram} rel="noopener">Instagram →</a></li>
+            )}
+            <li><a class="footer_link" href="/egyesulet">Egyesület és vezetőség →</a></li>
+          </ul>
+        </div>
+
+        {oszlopok.map((oszlop) => (
+          <nav class="footer_col" aria-label={oszlop.cim}>
+            <p class="footer_eyebrow text-style-eyebrow">{oszlop.cim}</p>
+            <ul class="footer_list" role="list">
+              {oszlop.linkek.map(([nev, href]) => (
+                <li><a class="footer_link" href={href}>{nev}</a></li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+
+        <div class="footer_col footer_hours">
+          <p class="footer_eyebrow text-style-eyebrow">Nyitvatartás</p>
+          <ul class="footer_hours_list" role="list">
+            {beall.nyitvatartas.map((szezon) => (
+              <li class="footer_hours_row">
+                <span>{szezon.nev}</span>
+                <span class="footer_hours_time tabular-nums">{szezonIdo(szezon)}</span>
+              </li>
+            ))}
+          </ul>
+          <a class="footer_link footer_hours_link" href="/kapcsolat">Szezonok és rendkívüli zárás →</a>
+        </div>
+      </div>
+
+      <div class="footer_legal text-style-small">
+        <p class="footer_copyright">
+          Copyright © BCM Kovácshida Horgászegyesület 1977–<span data-ev>{ev}</span>. Minden jog fenntartva.
+        </p>
+        <ul class="footer_legal_links" role="list">
+          <li><a class="footer_legal_link" href="/adatvedelem">Adatvédelem</a></li>
+          <li><a class="footer_legal_link" href="/impresszum">Impresszum</a></li>
+        </ul>
+        <p class="footer_disclaimer">
+          Az egyesület csak ezen honlapján közölt adatokért vállal felelősséget. Ez a weboldal nem gyűjt személyes információt.
         </p>
       </div>
+
+      <a class="footer_logo" href="/" aria-label="BCM – vissza a főoldalra">
+        <Icon src={logo} variant="full-width" />
+      </a>
     </div>
   </footer>
 )}
 
-<script>
-  const year = document.querySelector<HTMLSpanElement>("#year");
-
-  if (year) {
-    year.textContent = new Date().getFullYear().toString();
-  }
-</script>
-
 <style is:global>
   @layer components {
     .footer_wrap {
-      display: flex;
-      justify-content: center;
-      padding-block: var(--section-space-small);
-      padding-inline: var(--site-margin);
+      position: relative;
+      overflow: clip;
+      container-type: inline-size;
+      padding-block: var(--section-space-medium) var(--section-space-small);
       background-color: var(--background);
       color: var(--text);
-      border-top: var(--border-width) solid var(--border);
+    }
+
+    .footer_k4 {
+      position: absolute;
+      height: auto;
+      inset-inline-start: 38.2cqw;
+      bottom: -35.4cqw;
+      width: 123.6cqw;
+      max-width: none;
+      opacity: 0.06;
+      pointer-events: none;
     }
 
     .footer_inner {
-      width: 100%;
+      position: relative;
+      width: var(--site-width);
       max-width: var(--max-width-main);
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-6);
+      margin-inline: auto;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: var(--site-gutter);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+      }
+    }
+
+    .footer_top,
+    .footer_columns,
+    .footer_legal,
+    .footer_logo {
+      grid-column: 1 / -1;
     }
 
     .footer_top {
+      display: grid;
+      grid-template-columns: subgrid;
+      row-gap: var(--space-7);
+      padding-bottom: var(--space-8);
+      border-bottom: var(--border-width) solid var(--border);
+    }
+
+    .footer_claim {
+      grid-column: 1 / -1;
+      @media (width >= 48rem) {
+        grid-column: 1 / span 7;
+      }
+    }
+
+    .footer_eyebrow {
+      color: var(--text-2);
+    }
+
+    .footer_tagline {
+      margin-top: var(--space-4);
+    }
+
+    .footer_call {
+      grid-column: 1 / -1;
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
+      flex-direction: column;
+      align-items: stretch;
+      gap: var(--space-3);
+      @media (width >= 48rem) {
+        grid-column: 9 / span 4;
+        align-items: start;
+      }
+      .signal-square {
+        width: 0.625rem;
+      }
+    }
+
+    .footer_phone {
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .footer_columns {
+      display: grid;
+      grid-template-columns: subgrid;
+      row-gap: var(--space-7);
+      padding-block: var(--space-8);
+      border-bottom: var(--border-width) solid var(--border);
+    }
+
+    .footer_col {
+      grid-column: span 2;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      @media (width >= 48rem) {
+        grid-column: span 2;
+      }
+    }
+
+    .footer_contact {
+      grid-column: 1 / -1;
+      @media (width >= 48rem) {
+        grid-column: 1 / span 3;
+      }
+    }
+
+    .footer_hours {
+      @media (width >= 48rem) {
+        grid-column: 10 / span 3;
+      }
+    }
+
+    .footer_list {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: 0.75rem;
+      line-height: var(--line-height-large);
+    }
+
+    .footer_phone_line {
+      display: none;
+      @media (width >= 48rem) {
+        display: block;
+      }
+    }
+
+    .footer_link {
+      font-weight: var(--primary-medium);
+      text-decoration-line: underline;
+      text-decoration-thickness: var(--border-width);
+      text-underline-offset: 0.25em;
+      @media (hover: hover) {
+        &:hover {
+          text-decoration-thickness: var(--focus-width);
+        }
+      }
+    }
+
+    .footer_hours_list {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .footer_hours_row {
+      display: flex;
       justify-content: space-between;
-      gap: var(--space-4) var(--space-6);
+      gap: var(--space-3);
+      padding-block: 0.25rem;
+      @media (width >= 48rem) {
+        padding-block: 0.25rem 0.375rem;
+        border-bottom: var(--border-width) solid
+          color-mix(in lab, currentcolor 15%, transparent);
+      }
+    }
+
+    .footer_hours_time {
+      font-weight: var(--primary-medium);
+    }
+
+    .footer_hours_link {
+      align-self: start;
+    }
+
+    .footer_legal {
+      display: grid;
+      grid-template-columns: subgrid;
+      row-gap: var(--space-2);
+      padding-top: var(--space-5);
+      .footer_copyright {
+        grid-column: 1 / -1;
+        color: color-mix(in lab, currentcolor 85%, transparent);
+        @media (width >= 48rem) {
+          grid-column: 1 / span 9;
+        }
+      }
+      .footer_disclaimer {
+        grid-column: 1 / -1;
+        color: color-mix(in lab, currentcolor 60%, transparent);
+        @media (width >= 48rem) {
+          grid-row: 2;
+          grid-column: 1 / span 9;
+        }
+      }
+    }
+
+    .footer_legal_links {
+      grid-column: 1 / -1;
+      order: 1;
+      display: flex;
+      gap: var(--space-4);
+      color: color-mix(in lab, currentcolor 85%, transparent);
+      @media (width >= 48rem) {
+        grid-row: 1;
+        grid-column: 10 / span 3;
+        justify-content: end;
+      }
+    }
+
+    .footer_legal_link {
+      text-decoration: none;
+      @media (hover: hover) {
+        &:hover {
+          text-decoration: underline;
+        }
+      }
     }
 
     .footer_logo {
       display: block;
-      width: 7.5rem;
-      max-width: 100%;
-      transition: opacity var(--hover-duration) var(--hover-ease);
-      @media (hover: hover) {
-        &:hover {
-          opacity: 0.6;
-        }
-      }
-    }
-
-    .footer_links {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: var(--space-4);
-      font-size: var(--text-small);
-      font-weight: var(--primary-medium);
-    }
-
-    .footer_link {
-      color: var(--text-2);
-      text-decoration: none;
-      transition: color var(--hover-duration) var(--hover-ease);
-      @media (hover: hover) {
-        &:hover {
-          color: var(--text);
-        }
-      }
-    }
-
-    .footer_bottom {
-      padding-top: var(--space-4);
-      border-top: var(--border-width) solid var(--border);
-    }
-
-    .footer_copyright {
-      color: var(--text-2);
+      margin-top: var(--space-8);
     }
   }
 </style>

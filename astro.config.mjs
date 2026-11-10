@@ -11,18 +11,18 @@ export default defineConfig({
       filter: (page) => !isNoindexRoute(new URL(page).pathname),
     }),
   ],
+  trailingSlash: "never",
   fonts: [
     {
-      name: "Inter",
-      cssVariable: "--font-inter",
+      name: "Archivo",
+      cssVariable: "--font-archivo",
       provider: fontProviders.local(),
+      fallbacks: ["system-ui", "sans-serif"],
       options: {
         variants: [
-          {
-            weight: 400,
-            style: "normal",
-            src: ["./src/assets/fonts/inter-regular.woff2"],
-          },
+          { weight: 400, style: "normal", src: ["./src/assets/fonts/archivo-regular.ttf"] },
+          { weight: 500, style: "normal", src: ["./src/assets/fonts/archivo-medium.ttf"] },
+          { weight: 600, style: "normal", src: ["./src/assets/fonts/archivo-semibold.ttf"] },
         ],
       },
     },
