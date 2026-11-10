@@ -21,10 +21,12 @@
 - **Alapszabály (8.):** bekerült a Horgászat menübe a Telepítések elé (megamenü és mobilmenü közös tömbből). A lábléc marad (Információk: Horgászrend, Házirend, Alapszabály).
 - **Egy lenyíló (9.):** nyitáskor a többi bezárul desktopon és mobilon is. Esc: előbb a nyitott lenyílót zárja (fókusz vissza a gombra), utána a mobilmenüt. Kívül kattintás desktopon zár.
 
+### Javítások 3. kör – kész (2026. 11. 10., 375 és 1440 px-en ellenőrizve)
+- **Kattintható hírsáv (6.):** a hero „Verseny” / „Telepítés” sora teljes szélességében link (`.hero-main_news_link::after { inset: 0 }`), a fókuszkeret a teljes soron (`:has(:focus-visible)`), hoverkor az aláhúzás színt vált. Mobilon a „→” `aria-hidden`, a link neve `sr-only` szöveg.
+- **Safari-adószám (7.):** `<meta name="format-detection" content="telephone=no">` a `BaseHead`-ben; a `tel:` linkek változatlanok. Valódi iPhone-on még nincs kipróbálva.
+
 ## Lezárás előtt: javítások (Norman, 2026. 11. 10.)
-A lista még bővül. Az 1–5., 8. és 9. pont kész (lásd fent).
-6. **Telepítés és verseny alsó sávja:** az egész sáv legyen kattintható, ne csak a nyíl (kiterjesztett link: `a::after { inset: 0 }`, a fókuszkeret a teljes sávon).
-7. **Safari:** az adószámot telefonszámnak ismeri fel és linkké alakítja. Megoldás: `<meta name="format-detection" content="telephone=no">`, a valódi telefonszámok maradnak `tel:` linkek.
+A lista még bővül. Az 1–9. pont kész (lásd fent).
 10. **Animációk:** a korábbi döntés (csak gomb- és linkszínváltás) felülírva – a kör és a lista még egyeztetés alatt, **addig ne építsd**. `prefers-reduced-motion` esetén kikapcsol; csak CSS / Lumos, külső animációs könyvtár nélkül.
 
 ## Hátra (a javítások után)

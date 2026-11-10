@@ -134,7 +134,10 @@ if (telepites && telepitesDatum && napKulonbseg(telepitesDatum, ma.datum) <= FRI
             </p>
             <a class="hero-main_news_link" href={sor.link}>
               <span class="hero-main_long link text-style-eyebrow">{sor.linkSzoveg} →</span>
-              <span class="hero-main_short text-style-ui" aria-label={sor.linkSzoveg}>→</span>
+              <span class="hero-main_short text-style-ui">
+                <span aria-hidden="true">→</span>
+                <span class="sr-only">{sor.linkSzoveg}</span>
+              </span>
             </a>
           </li>
         ))}
@@ -258,6 +261,15 @@ if (telepites && telepitesDatum && napKulonbseg(telepitesDatum, ma.datum) <= FRI
       &[hidden] {
         display: none;
       }
+      &:has(.hero-main_news_link:focus-visible) {
+        outline: var(--focus-width) solid var(--focus-color, var(--text));
+        outline-offset: var(--focus-offset-inner);
+      }
+      @media (hover: hover) {
+        &:hover .link {
+          text-decoration-color: var(--link-border-hover);
+        }
+      }
     }
 
     .hero-main_news_label {
@@ -295,6 +307,15 @@ if (telepites && telepitesDatum && napKulonbseg(telepitesDatum, ma.datum) <= FRI
       flex: none;
       margin-inline-end: var(--_inset);
       text-decoration: none;
+      /* Stretched link: the whole bar is the hit area. */
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      &:focus-visible {
+        outline: 0;
+      }
     }
 
     .hero-main_caption {
