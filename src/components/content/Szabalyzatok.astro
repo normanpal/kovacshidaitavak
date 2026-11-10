@@ -98,9 +98,12 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       display: flex;
       flex-direction: column;
       align-items: start;
-      gap: var(--space-3);
       padding-top: var(--space-5);
       border-top: var(--border-width) solid var(--border);
+      /* Visible gaps match Figma once text-box trim is accounted for. */
+      & > * + * {
+        margin-top: var(--space-5);
+      }
     }
 
     .szabalyzatok_nr {
@@ -114,10 +117,15 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
     .szabalyzatok_title {
       font-size: var(--h4);
       line-height: var(--line-height-large);
+      .szabalyzatok_item > & {
+        margin-top: 0;
+      }
       @media (width >= 48rem) {
         font-size: var(--h3);
         line-height: var(--line-height-medium);
-        margin-top: 0.25rem;
+        .szabalyzatok_item > & {
+          margin-top: var(--space-4);
+        }
       }
     }
 
@@ -128,12 +136,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
     }
 
     .szabalyzatok_date {
-      margin-top: var(--space-2);
       color: var(--text-2);
-    }
-
-    .szabalyzatok_link {
-      margin-top: var(--space-3);
     }
   }
 </style>

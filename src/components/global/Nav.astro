@@ -545,8 +545,8 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
         }
         &[aria-current="page"] .nav_cell_label {
           text-decoration: underline;
-          text-decoration-thickness: var(--border-width);
-          text-underline-offset: 0.25em;
+          text-decoration-thickness: var(--link-underline-thickness);
+          text-underline-offset: var(--link-underline-offset);
         }
         @media (hover: hover) {
           &:hover:not([aria-expanded="true"]) .nav_cell_label {

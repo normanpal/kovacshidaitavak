@@ -39,6 +39,10 @@
   --focus-offset: 0.1827rem;
   --focus-offset-inner: calc(var(--focus-width) * -1);
 
+  /* Link underline */
+  --link-underline-thickness: 0.05em;
+  --link-underline-offset: 0.15em;
+
   /* Hover motion */
   --hover-duration: 200ms;
   --hover-ease: ease;

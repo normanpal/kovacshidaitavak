@@ -11,12 +11,13 @@
 - Nincs vízszintes görgetés 320 / 375 / 1440 px-en; a szakaszmagasságok desktopon ±100 px-en belül egyeznek a Figmával.
 - Előnézet: https://kovacshidaitavak.norman-pal0320.workers.dev/
 
+### Javítások 1. kör – kész (2026. 11. 10., 375 és 1440 px-en ellenőrizve)
+- **Térközök (1.):** a `text-box: trim-both cap alphabetic` miatt a látható távolság = Figma-doboztávolság + a két szöveg vágása. Ez alapján a legközelebbi `--space-*` tokenre állítva (eltérés ≤ 4,5 px): `BlogFo` (kiemelt kártya margók, lista `gap`), `TelepitesekFo` (`_what` `gap`, sorok `row-gap` és padding), `TavakFo` (tény `gap`, tó-szöveg és adat margó), `MiertNalunk` (szolgáltatás `gap`, ikon margó), `SzallasFo` (`_type_body` `gap`, ár margó), `Szabalyzatok` (elemek közti margó), `CtaMain` (akció-szöveg margó).
+- **BCM logó (2.):** `src/assets/logo/bcm-felirat.svg` viewBox `0 -0.5 125.332 34` (nav és lábléc).
+- **Aláhúzás (3–4.):** új tokenek a `base.css`-ben: `--link-underline-thickness: 0.05em`, `--link-underline-offset: 0.15em`. A `.link` és minden saját aláhúzás (Blog „Tovább”, GYIK, lábléc, nav aktív címke, hero szünet) ezeket használja. Hoverkor a vastagság nem változik, csak a szín.
+
 ## Lezárás előtt: javítások (Norman, 2026. 11. 10.)
-A lista még bővül.
-1. **Térközök a szövegblokkokban:** a cím, a kenyérszöveg és a link túl közel van egymáshoz (pl. Blog kártya: cím → szöveg → „Elolvasom”; Telepítések: a legutóbbi telepítés sorai). Sortávot és a blokkok közti térközt is ellenőrizni a Figmához és a tokenekhez (`--space-*`) képest, az egész oldalon.
-2. **Nagy BCM logó desktopon (alapállapot, nem görgetett):** a „C” alsó és felső íve le van vágva. Gyanú: az SVG viewBoxa vagy a tartó magassága / `overflow` vágja. A C a betűmagasságon picit túllóg (Figmában 343,3 a 343-as kereten).
-3. **Aláhúzás távolsága:** egyes linkeknél túl messze van a szövegtől (GYIK-kérdések, lábléc linkjei). Egységesen a `.link` mintában: `text-underline-offset` kisebbre.
-4. **Aláhúzás vastagsága:** legyen picit vékonyabb (`text-decoration-thickness`), mindenhol azonos.
+A lista még bővül. Az 1–4. pont kész (lásd fent).
 5. **Mobil: a hírsáv eltűnik, ha megnyílik a menü.** Maradjon látható (a menülap alatta kezdődjön, vagy a sáv legyen felette).
 6. **Telepítés és verseny alsó sávja:** az egész sáv legyen kattintható, ne csak a nyíl (kiterjesztett link: `a::after { inset: 0 }`, a fókuszkeret a teljes sávon).
 7. **Safari:** az adószámot telefonszámnak ismeri fel és linkké alakítja. Megoldás: `<meta name="format-detection" content="telephone=no">`, a valódi telefonszámok maradnak `tel:` linkek.

@@ -222,14 +222,13 @@
 .link,
 a:not([class]) {
   text-decoration-line: underline;
-  text-decoration-thickness: var(--border-width);
-  text-underline-offset: 0.25em;
+  text-decoration-thickness: var(--link-underline-thickness);
+  text-underline-offset: var(--link-underline-offset);
   text-decoration-color: currentcolor;
   transition: text-decoration-color var(--hover-duration) var(--hover-ease);
   @media (hover: hover) {
     &:hover {
       text-decoration-color: var(--link-border-hover);
-      text-decoration-thickness: var(--focus-width);
     }
   }
 }

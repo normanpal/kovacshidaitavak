@@ -189,7 +189,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
     .miert_service {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: var(--space-3);
       padding-block: var(--space-5);
       padding-inline-end: var(--space-3);
       border-bottom: var(--border-width) solid var(--border);
@@ -213,7 +213,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
 
     .miert_icon {
       display: block;
-      margin-bottom: var(--space-4);
+      margin-bottom: var(--space-2);
       font-size: 1.03125rem;
       color: var(--brand-500);
       @media (width >= 48rem) {
