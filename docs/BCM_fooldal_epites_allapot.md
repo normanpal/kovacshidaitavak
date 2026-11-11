@@ -38,10 +38,10 @@ A lista még bővül. Az 1–9. pont kész (lásd fent).
     - Az oldal tetején látszik.
     - Lefelé görgetéskor felcsúszik és eltűnik a nav fölött (ahogy most mobilon).
     - Felfelé görgetéskor bárhol az oldalon újra megjelenik.
-    - Nyitott mobilmenüben csak akkor látszik, ha zárt menünél is látszana (a menü nyitása nem hozza elő és nem tünteti el).
+    - Nyitott mobilmenüben csak akkor látszik, ha zárt menünél is látszana (a menü nyitása nem hozza elő és nem tünteti el). (Jóváhagyva: Norman, 2026. 11. 11.)
     - Az animáció a 10. pont szerint 200 ms; `prefers-reduced-motion` esetén azonnali váltás.
 12. **Hero „Videó megállítása”:** a látható szöveg kikerül, csak az ikon marad. Az akadálymentes név maradjon (`aria-label`, állapot szerint „Videó megállítása” / „Videó indítása”), a kattintható terület legalább 44 × 44 px.
-13. **Tavaink H2 újrafogalmazása** (most: „50 éve Baranya legnépszerűbb nagyhalas horgásztava”) – túlzó és pontatlan (a jubileum 2027-ben van, és három tóról van szó). Az új szöveget Norman választja ki a claude.ai-beszélgetésben, utána ide kerül. **Addig ne írd át.**
+13. **Tavaink H2:** „50 éve Baranya legnépszerűbb nagyhalas horgásztava” helyett **„Három tó, 1977 óta.”** (döntés: Norman, 2026. 11. 11.). `TavakFo.astro`, a záró pont maradjon.
 
 ## Hátra (a javítások után)
 - `noindex` a workers.dev előnézetre (`X-Robots-Tag` vagy `robots.txt`); élesen nem.
