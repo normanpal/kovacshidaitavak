@@ -25,9 +25,23 @@
 - **Kattintható hírsáv (6.):** a hero „Verseny” / „Telepítés” sora teljes szélességében link (`.hero-main_news_link::after { inset: 0 }`), a fókuszkeret a teljes soron (`:has(:focus-visible)`), hoverkor az aláhúzás színt vált. Mobilon a „→” `aria-hidden`, a link neve `sr-only` szöveg.
 - **Safari-adószám (7.):** `<meta name="format-detection" content="telephone=no">` a `BaseHead`-ben; a `tel:` linkek változatlanok. Valódi iPhone-on még nincs kipróbálva.
 
-## Lezárás előtt: javítások (Norman, 2026. 11. 10.)
+## Lezárás előtt: javítások (Norman, 2026. 11. 10–11.)
 A lista még bővül. Az 1–9. pont kész (lásd fent).
-10. **Animációk:** a korábbi döntés (csak gomb- és linkszínváltás) felülírva – a kör és a lista még egyeztetés alatt, **addig ne építsd**. `prefers-reduced-motion` esetén kikapcsol; csak CSS / Lumos, külső animációs könyvtár nélkül.
+
+10. **Animációk** (döntés: Norman, 2026. 11. 11.; a korábbi „csak színváltás” szabály felülírva). Minden 200 ms, `prefers-reduced-motion` esetén kikapcsol; csak CSS (a nav-hoz a meglévő görgetésfigyelő script), külső könyvtár nélkül.
+    - Nyíl (`→` linkek, kártyák): hoverre/fókuszra 0,25em-et jobbra mozdul.
+    - Lenyíló „+”: nyitáskor 45°-ot fordul („×”), záráskor vissza.
+    - Mobilmenü és GYIK modal (`<dialog>`): be- és kiúszás / áttűnés.
+    - Nav magassága: a görgetéskori 88 → 56 px váltás animált (a logó mérete is).
+    - **Nincs:** görgetésre beúszó szakaszok, számfelpörgetés, parallax.
+11. **Info-sor (nav feletti sáv) – új viselkedés, desktopon és mobilon azonosan** (a korábbi 5. pontot pontosítja):
+    - Az oldal tetején látszik.
+    - Lefelé görgetéskor felcsúszik és eltűnik a nav fölött (ahogy most mobilon).
+    - Felfelé görgetéskor bárhol az oldalon újra megjelenik.
+    - Nyitott mobilmenüben csak akkor látszik, ha zárt menünél is látszana (a menü nyitása nem hozza elő és nem tünteti el).
+    - Az animáció a 10. pont szerint 200 ms; `prefers-reduced-motion` esetén azonnali váltás.
+12. **Hero „Videó megállítása”:** a látható szöveg kikerül, csak az ikon marad. Az akadálymentes név maradjon (`aria-label`, állapot szerint „Videó megállítása” / „Videó indítása”), a kattintható terület legalább 44 × 44 px.
+13. **Tavaink H2 újrafogalmazása** (most: „50 éve Baranya legnépszerűbb nagyhalas horgásztava”) – túlzó és pontatlan (a jubileum 2027-ben van, és három tóról van szó). Az új szöveget Norman választja ki a claude.ai-beszélgetésben, utána ide kerül. **Addig ne írd át.**
 
 ## Hátra (a javítások után)
 - `noindex` a workers.dev előnézetre (`X-Robots-Tag` vagy `robots.txt`); élesen nem.
@@ -35,5 +49,6 @@ A lista még bővül. Az 1–9. pont kész (lásd fent).
 - Facebook-link: valódi oldal URL-je.
 - 768 / 1024 px ellenőrzés, billentyűzetes bejárás, `prefers-reduced-motion`.
 - A Lumos skillek közül a `lumos-import-figma` csak útmutatóként volt használva (a `convert.mjs` nem futott); a `lumos-audit-props` még nem futott.
-- Valódi videó → `HeroMain video="/…"`; kártyalogók, térképkép, fotók.
+- **Hero videó optimalizálása:** a `public/video/bcm_hero.mp4` 23,8 MiB, 8,8 Mbit/s (1920 × 1080, 22,6 mp) – túl nehéz egy háttérvideóhoz. Cél: 2–2,5 Mbit/s, kb. 6–7 MB, ugyanazzal a fájlnévvel; mellé `poster` állókép az első kockából (`public/video/bcm_hero.jpg`), és a `HeroMain` kapjon `poster` propot. A tömörítést a claude.ai-oldal elvégezheti.
+- Kártyalogók, térképkép, fotók.
 - Nem megtervezett: Blog lenyíló, megamenü 6. pont (Alapszabály) – Figmában.
