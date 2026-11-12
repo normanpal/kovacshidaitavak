@@ -148,13 +148,12 @@ if (telepites && telepitesDatum && napKulonbseg(telepitesDatum, ma.datum) <= FRI
       <p class="hero-main_caption_text text-style-small">{caption}</p>
       {video && (
         <button
-          class="hero-main_pause text-style-eyebrow"
+          class="hero-main_pause"
           type="button"
-          aria-pressed="false"
+          aria-label="Videó megállítása"
           data-hero-pause
         >
           <span class="hero-main_pause_mark" aria-hidden="true" />
-          <span class="hero-main_pause_label">Videó megállítása</span>
         </button>
       )}
     </div>
@@ -186,10 +185,10 @@ if (telepites && telepitesDatum && napKulonbseg(telepitesDatum, ma.datum) <= FRI
   const video = document.querySelector<HTMLVideoElement>("[data-hero-video]");
   const pause = document.querySelector<HTMLButtonElement>("[data-hero-pause]");
   if (video && pause) {
-    const label = pause.querySelector<HTMLElement>(".hero-main_pause_label");
+    // The label names the action, so no aria-pressed (it would contradict the changing label).
     const set = (paused: boolean) => {
-      pause.setAttribute("aria-pressed", String(paused));
-      if (label) label.textContent = paused ? "Videó indítása" : "Videó megállítása";
+      pause.toggleAttribute("data-paused", paused);
+      pause.setAttribute("aria-label", paused ? "Videó indítása" : "Videó megállítása");
     };
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       video.pause();
@@ -334,21 +333,24 @@ if (telepites && telepitesDatum && napKulonbseg(telepitesDatum, ma.datum) <= FRI
       color: var(--text-2);
     }
 
+    /* 44 × 44 px hit area; negative margins keep the 42 px row and park the icon on the grid edge. */
     .hero-main_pause {
+      flex: none;
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
+      justify-content: center;
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-block: calc((2.625rem - 2.75rem) / 2);
+      margin-inline-end: calc((2.75rem - 0.5rem) / -2);
       color: inherit;
-      text-decoration: underline;
-      text-decoration-thickness: var(--link-underline-thickness);
-      text-underline-offset: var(--link-underline-offset);
     }
 
     .hero-main_pause_mark {
       width: 0.5rem;
       height: 0.625rem;
       border-inline: 0.1875rem solid currentcolor;
-      [aria-pressed="true"] > & {
+      [data-paused] > & {
         border-inline: 0;
         border-inline-start: 0.5rem solid currentcolor;
         border-block: 0.3125rem solid transparent;

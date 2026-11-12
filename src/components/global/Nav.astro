@@ -314,8 +314,29 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       closePanels();
     });
 
-    const onScroll = () =>
-      nav.classList.toggle("is-scrolled", window.scrollY > 0);
+    // Info row: hide on the way down, show again on the way up. "Up" counts from the
+    // turning point and needs UP_THRESHOLD px, so the 32 px scroll-anchoring jump when
+    // the bar shrinks (88 → 56) does not read as scrolling up; slow touch scrolls add up.
+    const UP_THRESHOLD = 48;
+    const info = nav.querySelector<HTMLElement>(".nav_info");
+    let turnY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      nav.classList.toggle("is-scrolled", y > 0);
+      // Frozen while the mobile sheet is open (the page behind it does not scroll).
+      if (nav.classList.contains("is-open")) return;
+      const infoHeight = info?.offsetHeight ?? 0;
+      if (y <= infoHeight) {
+        nav.classList.remove("is-info-hidden");
+        turnY = y;
+      } else if (y > turnY) {
+        nav.classList.add("is-info-hidden");
+        turnY = y;
+      } else if (turnY - y >= UP_THRESHOLD) {
+        nav.classList.remove("is-info-hidden");
+        turnY = y;
+      }
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
   }
@@ -327,14 +348,19 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       --_bar-height: 3.5rem;
       --_info-height: 2rem;
       position: sticky;
-      top: calc(var(--_info-height) * -1);
+      top: 0;
       z-index: 100;
       background-color: var(--background);
       color: var(--text);
+      transition: top 200ms var(--hover-ease);
+      /* Scrolling down tucks the info row above the viewport; scrolling up brings it back. */
+      /* :where() keeps this at .nav_wrap.is-info-hidden weight, so the open sheet's top: 0 still wins. */
+      &.is-info-hidden:not(:where(:has(.nav_info :focus-visible))) {
+        top: calc(var(--_info-height) * -1);
+      }
       @media (width >= 64rem) {
         --_bar-height: var(--nav-height);
         --_info-height: 2.625rem;
-        top: 0;
         &.is-scrolled {
           --_bar-height: 3.5rem;
         }
@@ -808,6 +834,15 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
           margin-inline-start: calc(var(--site-margin) * -1);
           border-top: var(--border-width) solid var(--border);
           min-height: calc(100svh - var(--_bar-height) - var(--_info-height));
+        }
+        /* The sheet keeps whatever the closed nav showed: no info row if it was tucked away. */
+        &.is-info-hidden {
+          .nav_info {
+            display: none;
+          }
+          .nav_menu {
+            min-height: calc(100svh - var(--_bar-height));
+          }
         }
         .nav_sheet_foot {
           display: flex;

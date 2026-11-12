@@ -35,8 +35,12 @@
 - **Következő verseny cella (15.):** a Gyors infó 4. cellája az Útvonal helyett (`GyorsInfo.astro`; az útvonal a CTA-ban marad). Érték a kezdőnap („Május 12.”), részlet: név + „5 nap · május 12–16. · tó”, narancs „Még N nap” címke (`Eyebrow signal` + `data-meg-nap`), link „Versenynaptár →” → `/versenyek`. „Most zajlik” és „Még nincs kiírva” állapot.
 - Minden még véget nem ért versenyhez két időablak (következő / folyamatban), a végén „nincs kiírva”; a `datumok.ts` meglévő `data-latszik-tol/ig` logikája választ, így ritka build mellett is jó állapot látszik; JS nélkül a build idejű változat. Új segéd: `versenyHonapNapok` (`bcm.ts`, nem törő szóközzel).
 
+### Javítások 10–18 · 3. kör – kész (2026. 11. 12., 375 és 1440 px-en, valódi görgetéssel ellenőrizve)
+- **Info-sor (11.):** desktopon és mobilon azonosan: az oldal tetején látszik, lefelé görgetve felcsúszik (`.is-info-hidden` → `top: -info`), felfelé görgetve bárhol visszajön; 200 ms, `prefers-reduced-motion` esetén azonnali (base.css). A felfelé irány a fordulóponttól 48 px után számít, így a nav 88 → 56 px-es zsugorodásakor fellépő 32 px-es görgetéshorgony-ugrás nem hozza vissza. Nyitott mobilmenüben az állapot nem változik (rejtett sorral a lap 100svh − sáv). Tab-fókusz a sorban előhozza (`:has(:focus-visible)`).
+- **Videógomb (12.):** csak ikon, 44 × 44 px; `aria-label` állapot szerint „Videó megállítása” / „Videó indítása”, `aria-pressed` helyett `data-paused` (a változó felirat mellett ellentmondásos lenne). A felirat-sor magassága nem nőtt.
+
 ## Lezárás előtt: javítások (Norman, 2026. 11. 10–11.)
-A lista még bővül. Az 1–9. és 13–17. pont kész (lásd fent).
+A lista még bővül. Az 1–9. és 11–17. pont kész (lásd fent).
 
 10. **Animációk** (döntés: Norman, 2026. 11. 11.; a korábbi „csak színváltás” szabály felülírva). Minden 200 ms, `prefers-reduced-motion` esetén kikapcsol; csak CSS (a nav-hoz a meglévő görgetésfigyelő script), külső könyvtár nélkül.
     - Nyíl (`→` linkek, kártyák): hoverre/fókuszra 0,25em-et jobbra mozdul.
@@ -44,14 +48,6 @@ A lista még bővül. Az 1–9. és 13–17. pont kész (lásd fent).
     - Mobilmenü és GYIK modal (`<dialog>`): be- és kiúszás / áttűnés.
     - Nav magassága: a görgetéskori 88 → 56 px váltás animált (a logó mérete is).
     - **Nincs:** görgetésre beúszó szakaszok, számfelpörgetés, parallax.
-11. **Info-sor (nav feletti sáv) – új viselkedés, desktopon és mobilon azonosan** (a korábbi 5. pontot pontosítja):
-    - Az oldal tetején látszik.
-    - Lefelé görgetéskor felcsúszik és eltűnik a nav fölött (ahogy most mobilon).
-    - Felfelé görgetéskor bárhol az oldalon újra megjelenik.
-    - Nyitott mobilmenüben csak akkor látszik, ha zárt menünél is látszana (a menü nyitása nem hozza elő és nem tünteti el). (Jóváhagyva: Norman, 2026. 11. 11.)
-    - Az animáció a 10. pont szerint 200 ms; `prefers-reduced-motion` esetén azonnali váltás.
-12. **Hero „Videó megállítása”:** a látható szöveg kikerül, csak az ikon marad. Az akadálymentes név maradjon (`aria-label`, állapot szerint „Videó megállítása” / „Videó indítása”), a kattintható terület legalább 44 × 44 px.
-
 ### Főoldal-átrendezés és további javítások (Norman, 2026. 11. 12.)
 18. **Szállás vízszintes görgetője desktopon egérrel is húzható** (most csak a gombokkal): `pointerType === "mouse"` esetén húzás = görgetés, kurzor `grab` / `grabbing`; húzás után a kártyára ne kattintson rá; a scroll-snap a húzás alatt ki, elengedéskor vissza. A gombok, a billentyűzet és az érintéses görgetés maradnak. Előbb nézd meg, van-e erre a Lumosban kész minta / komponens.
 
