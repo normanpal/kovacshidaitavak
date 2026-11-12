@@ -278,6 +278,17 @@ export function versenyDatumRovid(v: Verseny) {
   return `${HONAPOK_ROVID[k.m - 1]} ${k.d}. – ${HONAPOK_ROVID[w.m - 1]} ${w.d}.`;
 }
 
+/** "május 12–16.", "május 12." or "május 31. – június 2." (no year; month and day never split) */
+export function versenyHonapNapok(v: Verseny) {
+  const k = parseYmd(v.data.kezdes);
+  const w = parseYmd(v.data.vege);
+  const nap = (m: number, d: string) => `${HONAPOK[m - 1]} ${d}`;
+  if (k.m === w.m) {
+    return k.d === w.d ? nap(k.m, `${k.d}.`) : nap(k.m, `${k.d}–${w.d}.`);
+  }
+  return `${nap(k.m, `${k.d}.`)} – ${nap(w.m, `${w.d}.`)}`;
+}
+
 export function versenyDatumHosszu(v: Verseny) {
   const k = parseYmd(v.data.kezdes);
   const w = parseYmd(v.data.vege);

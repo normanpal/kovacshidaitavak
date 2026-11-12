@@ -13,8 +13,15 @@ import {
   most,
   HONAPOK,
   kiemeltKerdesek,
+  versenyek,
+  versenyAllapot,
+  versenyIdotartam,
+  versenyHonapNapok,
+  napKulonbseg,
+  ymdToString,
 } from "@/utils/bcm.ts";
 import { getEntry } from "astro:content";
+import Eyebrow from "@/components/typography/Eyebrow.astro";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -48,14 +55,76 @@ const valaszok = gyikModal
   ? await Promise.all(kerdesek.map(async (k) => ({ id: k.id, Content: (await renderEntry(k)).Content })))
   : [];
 
+/*
+ * Következő verseny: every competition that has not ended gets two time windows
+ * ("next" until it starts, "running" while it runs), then "nothing announced".
+ * datumok.ts shows the window that contains now (data-latszik-tol/ig), so the
+ * cell stays right on a static build that is not rebuilt for months.
+ */
+type Valtozat = {
+  tol: string;
+  ig: string;
+  ertek: string;
+  al: string[];
+  megNap?: { datum: string; napok: number };
+};
+
+const percel = (value: string, delta: number) => {
+  const [d, t] = value.split("T");
+  const [y, m, day] = d.split("-").map(Number);
+  const [h, min] = t.split(":").map(Number);
+  const x = new Date(Date.UTC(y, m - 1, day, h, min + delta));
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${x.getUTCFullYear()}-${pad(x.getUTCMonth() + 1)}-${pad(x.getUTCDate())}T${pad(x.getUTCHours())}:${pad(x.getUTCMinutes())}`;
+};
+
+const most_ = most();
+const hatralevo = (await versenyek()).filter((v) => versenyAllapot(v, most_) !== "lezart");
+const versenyValtozatok: Valtozat[] = [];
+let elozoVege = "2000-01-01T00:00";
+for (const v of hatralevo) {
+  const k = parseYmd(v.data.kezdes);
+  const to = await getEntry(v.data.to);
+  versenyValtozatok.push(
+    {
+      tol: percel(elozoVege, 1),
+      ig: percel(v.data.kezdes, -1),
+      ertek: nagybetu(datumHosszu(k, false)),
+      al: [
+        v.data.nev,
+        [versenyIdotartam(v).split(" · ")[0], versenyHonapNapok(v), to?.data.nev].filter(Boolean).join(" · "),
+      ],
+      megNap: { datum: v.data.kezdes.slice(0, 10), napok: napKulonbseg(ma, k) },
+    },
+    {
+      tol: v.data.kezdes,
+      ig: v.data.vege,
+      ertek: "Most zajlik",
+      al: [`${v.data.nev} · ${versenyHonapNapok(v)}`],
+    },
+  );
+  elozoVege = v.data.vege;
+}
+versenyValtozatok.push({
+  tol: percel(elozoVege, 1),
+  ig: "9999-12-31T23:59",
+  ertek: "Még nincs kiírva",
+  al: ["A következő szezon versenyei hamarosan."],
+});
+const mostStamp = `${ymdToString(ma)}T${most_.ido}`;
+const latszik = (v: Valtozat) => mostStamp >= v.tol && mostStamp <= v.ig;
+const megNapSzoveg = (napok: number) =>
+  napok <= 0 ? "Ma kezdődik" : napok === 1 ? "Holnap" : `Még ${napok} nap`;
+
 type Cella = {
   cim: string;
   jelzes?: boolean;
-  ertek: string;
+  ertek?: string;
   ertekData?: Record<string, string>;
-  al: string;
+  al?: string;
   alData?: Record<string, string>;
   logok?: boolean;
+  valtozatok?: Valtozat[];
   link: string;
   linkSzoveg: string;
   kulso?: boolean;
@@ -90,12 +159,10 @@ const cellak: Cella[] = [
     linkSzoveg: "Jegyek és árak",
   },
   {
-    cim: "Útvonal",
-    ertek: beall.telepules,
-    al: `${beall.cim} · ${beall.parkolas}`,
-    link: beall.terkepUrl,
-    linkSzoveg: "Útvonaltervezés",
-    kulso: true,
+    cim: "Következő verseny",
+    valtozatok: versenyValtozatok,
+    link: "/versenyek",
+    linkSzoveg: "Versenynaptár",
   },
 ];
 
@@ -114,8 +181,28 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
             {cella.jelzes && <span class="signal-square" aria-hidden="true" />}
             <span>{cella.cim}</span>
           </p>
-          <p class="gyors-info_value text-style-h3 tabular-nums" {...(cella.ertekData ?? {})}>{cella.ertek}</p>
+          {cella.ertek && (
+            <p class="gyors-info_value text-style-h3 tabular-nums" {...(cella.ertekData ?? {})}>{cella.ertek}</p>
+          )}
           {cella.al && <p class="gyors-info_sub" {...(cella.alData ?? {})}>{cella.al}</p>}
+          {cella.valtozatok?.map((v) => (
+            <div
+              class="gyors-info_variant"
+              data-latszik-tol={v.tol}
+              data-latszik-ig={v.ig}
+              hidden={!latszik(v)}
+            >
+              <p class="gyors-info_value text-style-h3 tabular-nums">{v.ertek}</p>
+              <p class="gyors-info_sub">
+                {v.al.map((sor) => <span class="gyors-info_sub_line">{sor}</span>)}
+              </p>
+              {v.megNap && (
+                <Eyebrow variant="signal" class="gyors-info_badge">
+                  <span data-meg-nap={v.megNap.datum}>{megNapSzoveg(v.megNap.napok)}</span>
+                </Eyebrow>
+              )}
+            </div>
+          ))}
           {cella.logok && (
             <ul class="gyors-info_logos" role="list" aria-label="Elfogadott kártyák (helykitöltő)">
               {Array.from({ length: 7 },() => <li class="gyors-info_logo" />)}
@@ -272,6 +359,23 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
         display: block;
         margin-top: var(--space-3);
       }
+    }
+
+    .gyors-info_variant {
+      display: contents;
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    .gyors-info_sub_line {
+      display: block;
+    }
+
+    .gyors-info_badge {
+      grid-column: 1;
+      justify-self: start;
+      margin-top: var(--space-2);
     }
 
     .gyors-info_logos {

@@ -31,8 +31,12 @@
 - **Kártyalogók (16.):** 7 helykitöltő, mobilon és desktopon is egy sorban; szűkebb helyen `flex-wrap`-pel szabályosan tör.
 - **Listarések (17.):** közös ok: desktopon a cellák csak balra tolódtak a hasábköz közepéig, jobbra nem → 13 px rés, megszakadó alsó vonal. Javítás: `&:not(:last-child)` jobbra is kitol (`TavakFo` tények és tavak, `MiertNalunk`, `SzallasFo`); rés 0, a vonal folytonos, a szöveg nem mozdult. A minta egysoros listára épül (CSS-megjegyzés jelzi).
 
+### Javítások 10–18 · 2. kör – kész (2026. 11. 12., 375 és 1440 px-en ellenőrizve)
+- **Következő verseny cella (15.):** a Gyors infó 4. cellája az Útvonal helyett (`GyorsInfo.astro`; az útvonal a CTA-ban marad). Érték a kezdőnap („Május 12.”), részlet: név + „5 nap · május 12–16. · tó”, narancs „Még N nap” címke (`Eyebrow signal` + `data-meg-nap`), link „Versenynaptár →” → `/versenyek`. „Most zajlik” és „Még nincs kiírva” állapot.
+- Minden még véget nem ért versenyhez két időablak (következő / folyamatban), a végén „nincs kiírva”; a `datumok.ts` meglévő `data-latszik-tol/ig` logikája választ, így ritka build mellett is jó állapot látszik; JS nélkül a build idejű változat. Új segéd: `versenyHonapNapok` (`bcm.ts`, nem törő szóközzel).
+
 ## Lezárás előtt: javítások (Norman, 2026. 11. 10–11.)
-A lista még bővül. Az 1–9., 13., 14., 16. és 17. pont kész (lásd fent).
+A lista még bővül. Az 1–9. és 13–17. pont kész (lásd fent).
 
 10. **Animációk** (döntés: Norman, 2026. 11. 11.; a korábbi „csak színváltás” szabály felülírva). Minden 200 ms, `prefers-reduced-motion` esetén kikapcsol; csak CSS (a nav-hoz a meglévő görgetésfigyelő script), külső könyvtár nélkül.
     - Nyíl (`→` linkek, kártyák): hoverre/fókuszra 0,25em-et jobbra mozdul.
@@ -49,13 +53,6 @@ A lista még bővül. Az 1–9., 13., 14., 16. és 17. pont kész (lásd fent).
 12. **Hero „Videó megállítása”:** a látható szöveg kikerül, csak az ikon marad. Az akadálymentes név maradjon (`aria-label`, állapot szerint „Videó megállítása” / „Videó indítása”), a kattintható terület legalább 44 × 44 px.
 
 ### Főoldal-átrendezés és további javítások (Norman, 2026. 11. 12.)
-15. **Gyors infó – Útvonal helyett „Következő verseny” cella** (a 4. cella):
-    - címke: „Következő verseny”; érték (H3, mint a többi cellában): a kezdőnap, pl. „Május 12.”;
-    - alatta 1–2 sor részlet: a verseny neve, a napok (pl. „5 nap · május 12–16.”), a tó; és a „még N nap” narancs címkén (a meglévő dátumscripttel);
-    - link: „Versenynaptár →” → `/versenyek`;
-    - adat a `versenyek` gyűjteményből: a legközelebbi, még nem véget ért verseny. Ha épp tart: érték „Most zajlik”, alatta a név és „május 12–16.”. Ha nincs kiírt verseny: érték „Még nincs kiírva”, alatta „A következő szezon versenyei hamarosan.”, link ugyanaz;
-    - az állapotot (következő / folyamatban / lezárt) a meglévő `data-` dátumos script dönti el, ugyanúgy, mint a hírsávnál; JS nélkül a dátum látszik;
-    - az útvonal továbbra is a CTA (megközelítés) szakaszban van, onnan nem tűnik el.
 18. **Szállás vízszintes görgetője desktopon egérrel is húzható** (most csak a gombokkal): `pointerType === "mouse"` esetén húzás = görgetés, kurzor `grab` / `grabbing`; húzás után a kártyára ne kattintson rá; a scroll-snap a húzás alatt ki, elengedéskor vissza. A gombok, a billentyűzet és az érintéses görgetés maradnak. Előbb nézd meg, van-e erre a Lumosban kész minta / komponens.
 
 ## Hátra (a javítások után)
