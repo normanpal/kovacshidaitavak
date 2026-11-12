@@ -41,7 +41,27 @@ A lista még bővül. Az 1–9. pont kész (lásd fent).
     - Nyitott mobilmenüben csak akkor látszik, ha zárt menünél is látszana (a menü nyitása nem hozza elő és nem tünteti el). (Jóváhagyva: Norman, 2026. 11. 11.)
     - Az animáció a 10. pont szerint 200 ms; `prefers-reduced-motion` esetén azonnali váltás.
 12. **Hero „Videó megállítása”:** a látható szöveg kikerül, csak az ikon marad. Az akadálymentes név maradjon (`aria-label`, állapot szerint „Videó megállítása” / „Videó indítása”), a kattintható terület legalább 44 × 44 px.
-13. **Tavaink H2:** „50 éve Baranya legnépszerűbb nagyhalas horgásztava” helyett **„Három tó, 1977 óta.”** (döntés: Norman, 2026. 11. 11.). `TavakFo.astro`, a záró pont maradjon.
+13. **Tavaink H2:** „50 éve Baranya legnépszerűbb nagyhalas horgásztava” helyett **„Nagyhalas horgásztavak, 1977 óta.”** (döntés: Norman, 2026. 11. 12.; a 11. 11-i „Három tó, 1977 óta.” helyett). `TavakFo.astro`, a záró pont maradjon.
+
+### Főoldal-átrendezés és további javítások (Norman, 2026. 11. 12.)
+14. **Szakaszok le a főoldalról, a komponensek maradnak:** `VersenynaptarFo`, `TelepitesekFo`, `Szabalyzatok` kikerül az `index.astro`-ból (import is), de a fájlok nem törlődnek – a Versenyek / Telepítések aloldalak szakaszai lesznek, a Szabályzatok máshol kerülhet elő. Az új sorrend: Hero → Gyors infó → Tavaink → Miért nálunk → Szállás → CTA → Blog → Támogatás → lábléc. Ellenőrizni:
+    - ami eddig ezekre a szakaszokra mutatott (hírsáv, horgonyok, „Teljes versenynaptár”, „Telepítések” linkek), az a `/versenyek` és `/telepitesek` oldalra mutasson (horgony helyett);
+    - két erdőzöld (`theme="brand"`) szakasz ne kerüljön egymás mellé;
+    - a `datumok.ts` ne dobjon hibát, ha a hiányzó szakaszok elemeit nem találja.
+15. **Gyors infó – Útvonal helyett „Következő verseny” cella** (a 4. cella):
+    - címke: „Következő verseny”; érték (H3, mint a többi cellában): a kezdőnap, pl. „Május 12.”;
+    - alatta 1–2 sor részlet: a verseny neve, a napok (pl. „5 nap · május 12–16.”), a tó; és a „még N nap” narancs címkén (a meglévő dátumscripttel);
+    - link: „Versenynaptár →” → `/versenyek`;
+    - adat a `versenyek` gyűjteményből: a legközelebbi, még nem véget ért verseny. Ha épp tart: érték „Most zajlik”, alatta a név és „május 12–16.”. Ha nincs kiírt verseny: érték „Még nincs kiírva”, alatta „A következő szezon versenyei hamarosan.”, link ugyanaz;
+    - az állapotot (következő / folyamatban / lezárt) a meglévő `data-` dátumos script dönti el, ugyanúgy, mint a hírsávnál; JS nélkül a dátum látszik;
+    - az útvonal továbbra is a CTA (megközelítés) szakaszban van, onnan nem tűnik el.
+16. **Gyors infó, Napijegy cella: 7 kártyalogó-helykitöltő** (most 6; `GyorsInfo.astro`, `length: 6` → 7). Mobilon is férjen ki törés nélkül, vagy törjön szabályosan két sorba.
+17. **Felesleges rés a listák soraiban → 0** – a soros adatlistákban a sorok/cellák között kb. 20 px üres köz van. Javítani nullára, a sorokat csak a vonal válassza el (dupla vonal ne legyen):
+    - Tavaink: a tavak adatai (terület, mélység stb.);
+    - Miért nálunk › „Ami a parton vár” lista;
+    - Szállás: a fotók alatti 3 hasábos rács.
+    Valószínűleg közös ok (`gap` a vonalas listán) → egy helyen javítani, ha közös a minta.
+18. **Szállás vízszintes görgetője desktopon egérrel is húzható** (most csak a gombokkal): `pointerType === "mouse"` esetén húzás = görgetés, kurzor `grab` / `grabbing`; húzás után a kártyára ne kattintson rá; a scroll-snap a húzás alatt ki, elengedéskor vissza. A gombok, a billentyűzet és az érintéses görgetés maradnak. Előbb nézd meg, van-e erre a Lumosban kész minta / komponens.
 
 ## Hátra (a javítások után)
 - `noindex` a workers.dev előnézetre (`X-Robots-Tag` vagy `robots.txt`); élesen nem.
