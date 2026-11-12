@@ -25,7 +25,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
   <div class:list={["tavak-fo_wrap", className]}>
     <p class="tavak-fo_eyebrow text-style-eyebrow">Tavaink</p>
     <div class="tavak-fo_intro">
-      <h2 class="text-style-h1">50 éve Baranya legnépszerűbb nagyhalas horgásztava</h2>
+      <h2 class="text-style-h1">Nagyhalas horgásztavak, 1977 óta.</h2>
       <p class="tavak-fo_lead text-style-large">
         Kovácshidán, az Ormánságban, Harkánytól 4 km-re. A három tó szinte kört formáz, és közöttük igazi vadregényes helyeket találsz.
       </p>
@@ -135,6 +135,11 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
           margin-inline-start: calc(var(--site-gutter) / -2);
           padding-inline-start: calc(var(--site-gutter) / 2);
         }
+        /* Egysoros listára épül: ha a lista több sorba tör, a sor végi cellát kell kivenni. */
+        &:not(:last-child) {
+          margin-inline-end: calc(var(--site-gutter) / -2);
+          padding-inline-end: calc(var(--site-gutter) / 2);
+        }
       }
     }
 
@@ -188,6 +193,11 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
           border-inline-start: var(--border-width) solid var(--border);
           margin-inline-start: calc(var(--site-gutter) / -2);
           padding-inline-start: calc(var(--site-gutter) / 2);
+        }
+        /* Egysoros listára épül: ha a lista több sorba tör, a sor végi cellát kell kivenni. */
+        &:not(:last-child) {
+          margin-inline-end: calc(var(--site-gutter) / -2);
+          padding-inline-end: calc(var(--site-gutter) / 2);
         }
       }
     }

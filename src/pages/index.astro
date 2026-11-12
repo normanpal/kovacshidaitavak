@@ -3,14 +3,11 @@ import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
 import HeroMain from "@/components/section/HeroMain.astro";
 import GyorsInfo from "@/components/content/GyorsInfo.astro";
-import VersenynaptarFo from "@/components/content/VersenynaptarFo.astro";
-import TelepitesekFo from "@/components/content/TelepitesekFo.astro";
 import TavakFo from "@/components/content/TavakFo.astro";
 import MiertNalunk from "@/components/content/MiertNalunk.astro";
 import SzallasFo from "@/components/content/SzallasFo.astro";
 import CtaMain from "@/components/content/CtaMain.astro";
 import BlogFo from "@/components/content/BlogFo.astro";
-import Szabalyzatok from "@/components/content/Szabalyzatok.astro";
 import Tamogatas from "@/components/content/Tamogatas.astro";
 ---
 
@@ -23,47 +20,32 @@ import Tamogatas from "@/components/content/Tamogatas.astro";
     <GyorsInfo gyikModal />
   </Section>
 
-  {/* 03 Versenynaptár */}
-  <Section aria-label="Versenynaptár">
-    <VersenynaptarFo />
-  </Section>
-
-  {/* 04 Telepítések */}
-  <Section theme="brand" aria-label="Telepítések">
-    <TelepitesekFo />
-  </Section>
-
-  {/* 05 Tavaink */}
+  {/* 03 Tavaink */}
   <Section aria-label="Tavaink">
     <TavakFo />
   </Section>
 
-  {/* 06 Miért nálunk */}
+  {/* 04 Miért nálunk */}
   <Section aria-label="Miért nálunk">
     <MiertNalunk />
   </Section>
 
-  {/* 07 Szállás */}
+  {/* 05 Szállás */}
   <Section aria-label="Szállás">
     <SzallasFo />
   </Section>
 
-  {/* 08 CTA */}
+  {/* 06 CTA */}
   <Section theme="brand" aria-label="Mikor jössz?">
     <CtaMain />
   </Section>
 
-  {/* 09 Blog */}
+  {/* 07 Blog */}
   <Section aria-label="Blog">
     <BlogFo />
   </Section>
 
-  {/* 10 Szabályzatok */}
-  <Section aria-label="Szabályzatok">
-    <Szabalyzatok />
-  </Section>
-
-  {/* 11 Támogatás */}
+  {/* 08 Támogatás */}
   <Section paddingTop="small" paddingBottom="small" class="background-3" aria-label="Támogatás">
     <Tamogatas />
   </Section>

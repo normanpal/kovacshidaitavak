@@ -251,6 +251,11 @@ const ketJegy = (n: number) => String(n).padStart(2, "0");
           margin-inline-start: calc(var(--site-gutter) / -2);
           padding-inline-start: calc(var(--site-gutter) / 2);
         }
+        /* Egysoros listára épül: ha a lista több sorba tör, a sor végi cellát kell kivenni. */
+        &:not(:last-child) {
+          margin-inline-end: calc(var(--site-gutter) / -2);
+          padding-inline-end: calc(var(--site-gutter) / 2);
+        }
       }
     }
 

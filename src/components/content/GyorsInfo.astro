@@ -118,7 +118,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
           {cella.al && <p class="gyors-info_sub" {...(cella.alData ?? {})}>{cella.al}</p>}
           {cella.logok && (
             <ul class="gyors-info_logos" role="list" aria-label="Elfogadott kártyák (helykitöltő)">
-              {Array.from({ length: 6 }, () => <li class="gyors-info_logo" />)}
+              {Array.from({ length: 7 },() => <li class="gyors-info_logo" />)}
             </ul>
           )}
           <a
@@ -277,6 +277,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
     .gyors-info_logos {
       grid-column: 1;
       display: flex;
+      flex-wrap: wrap;
       gap: 0.375rem;
       margin-top: var(--space-2);
     }
