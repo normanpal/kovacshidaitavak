@@ -109,7 +109,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
               akcio.al
             )}
           </p>
-          <span class="cta-main_action_arrow text-style-h4" aria-hidden="true">→</span>
+          <span class="cta-main_action_arrow text-style-h4 arrow" aria-hidden="true">→</span>
         </li>
       ))}
     </ul>
@@ -121,14 +121,14 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
         <span class="cta-main_map_image placeholder text-style-eyebrow">Térkép · statikus kép</span>
       </a>
       <p class="cta-main_map_caption text-style-small">Kattintásra a Google Térkép nyílik meg, útvonaltervezéssel.</p>
-      <a class="cta-main_map_link text-style-ui link" href={beall.terkepUrl} rel="noopener">Útvonaltervezés →</a>
+      <a class="cta-main_map_link text-style-ui link" href={beall.terkepUrl} rel="noopener">Útvonaltervezés <span class="arrow" aria-hidden="true">→</span></a>
     </div>
 
     <nav class="cta-main_pages" aria-label="Fontos oldalak">
       <p class="text-style-eyebrow">Fontos oldalak</p>
       <ul class="cta-main_page_list" role="list">
         {fontos.map(([nev, href]) => (
-          <li><a class="text-style-ui link" href={href}>{nev} →</a></li>
+          <li><a class="text-style-ui link" href={href}>{nev} <span class="arrow" aria-hidden="true">→</span></a></li>
         ))}
       </ul>
     </nav>

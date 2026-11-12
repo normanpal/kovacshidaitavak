@@ -35,7 +35,7 @@ const datum = (value: string, mindig = false) => {
         <a class="blog-fo_link" href={`/blog/${kiemelt.id}`}>{kiemelt.data.cim}</a>
       </h3>
       <p class="blog-fo_excerpt text-style-large">{kiemelt.data.kivonat}</p>
-      <span class="blog-fo_more text-style-ui" aria-hidden="true">Tovább →</span>
+      <span class="blog-fo_more text-style-ui" aria-hidden="true">Tovább <span class="arrow" aria-hidden="true">→</span></span>
     </article>
 
     <ul class="blog-fo_list" role="list">
@@ -55,8 +55,8 @@ const datum = (value: string, mindig = false) => {
     </ul>
 
     <div class="blog-fo_footer">
-      <a class="text-style-ui link" href="/blog">Minden bejegyzés →</a>
-      <a class="blog-fo_gallery text-style-ui link" href="/blog/kategoria/galeria">Galéria →</a>
+      <a class="text-style-ui link" href="/blog">Minden bejegyzés <span class="arrow" aria-hidden="true">→</span></a>
+      <a class="blog-fo_gallery text-style-ui link" href="/blog/kategoria/galeria">Galéria <span class="arrow" aria-hidden="true">→</span></a>
     </div>
   </div>
 )}
@@ -144,6 +144,16 @@ const datum = (value: string, mindig = false) => {
     .blog-fo_excerpt {
       max-width: 52ch;
       margin-top: var(--space-6);
+    }
+
+    /* The "Tovább" arrow sits beside the stretched title link, not inside it. */
+    .blog-fo_featured:has(.blog-fo_link:focus-visible) .arrow {
+      left: 0.25em;
+    }
+    @media (hover: hover) {
+      .blog-fo_featured:has(.blog-fo_link:hover) .arrow {
+        left: 0.25em;
+      }
     }
 
     .blog-fo_more {

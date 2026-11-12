@@ -39,17 +39,19 @@
 - **Info-sor (11.):** desktopon és mobilon azonosan: az oldal tetején látszik, lefelé görgetve felcsúszik (`.is-info-hidden` → `top: -info`), felfelé görgetve bárhol visszajön; 200 ms, `prefers-reduced-motion` esetén azonnali (base.css). A felfelé irány a fordulóponttól 48 px után számít, így a nav 88 → 56 px-es zsugorodásakor fellépő 32 px-es görgetéshorgony-ugrás nem hozza vissza. Nyitott mobilmenüben az állapot nem változik (rejtett sorral a lap 100svh − sáv). Tab-fókusz a sorban előhozza (`:has(:focus-visible)`).
 - **Videógomb (12.):** csak ikon, 44 × 44 px; `aria-label` állapot szerint „Videó megállítása” / „Videó indítása”, `aria-pressed` helyett `data-paused` (a változó felirat mellett ellentmondásos lenne). A felirat-sor magassága nem nőtt.
 
-## Lezárás előtt: javítások (Norman, 2026. 11. 10–11.)
-A lista még bővül. Az 1–9. és 11–17. pont kész (lásd fent).
+### Javítások 10–18 · 4. kör – kész (2026. 11. 12., 375 és 1440 px-en, headless Edge-ben valódi egér/görgetés eseményekkel ellenőrizve)
+- **Animációk (10.):** mind 200 ms (`--open-duration` / `--hover-duration`), `prefers-reduced-motion` esetén a `base.css` kikapcsolja; csak CSS + a meglévő nav-script.
+    - Nyíl: minden „→” saját `<span class="arrow" aria-hidden="true">` (34 helyen; a képernyőolvasó nem olvassa fel), hoverre/fókuszra 0,25em-et jobbra (`patterns.css`, `left`, így az aláhúzás megmarad); kártyáknál a testvér link is mozgatja (`:has()`), a Blog kiemelt kártyájánál külön szabály. A Szállás ←/→ gombjai kimaradtak.
+    - Lenyíló „+”: egyetlen „+” elem, nyitva 45° („×”), mobilon és desktopon (a „−” és az `::after` kikerült).
+    - Mobilmenü: lefelé kinyíló lap (`clip-path`) + menü-áttűnés; záráskor `is-closing`, az `is-open` csak az animáció végén kerül le.
+    - GYIK modal: áttűnés + beúszás (mobilon alulról), háttér-áttűnés; `@starting-style` + `allow-discrete`, régebbi böngészőben animáció nélkül.
+    - Nav 88 → 56 px: `@property --_bar-height` (initial-value `0px` – `rem`-mel a böngésző eldobja), a logó szélessége is átmenettel.
+- **Szállás-görgető húzása (18.):** a Lumos `Slider.astro` húzásmintája a `SzallasFo` scriptjében: csak egér, 6 px küszöb, `grab`/`grabbing`, húzás alatt snap ki, elengedéskor a legközelebbi képre áll, húzás után nincs kép-kattintás (sima kattintás átmegy); gombok, billentyűzet, érintés változatlan.
 
-10. **Animációk** (döntés: Norman, 2026. 11. 11.; a korábbi „csak színváltás” szabály felülírva). Minden 200 ms, `prefers-reduced-motion` esetén kikapcsol; csak CSS (a nav-hoz a meglévő görgetésfigyelő script), külső könyvtár nélkül.
-    - Nyíl (`→` linkek, kártyák): hoverre/fókuszra 0,25em-et jobbra mozdul.
-    - Lenyíló „+”: nyitáskor 45°-ot fordul („×”), záráskor vissza.
-    - Mobilmenü és GYIK modal (`<dialog>`): be- és kiúszás / áttűnés.
-    - Nav magassága: a görgetéskori 88 → 56 px váltás animált (a logó mérete is).
-    - **Nincs:** görgetésre beúszó szakaszok, számfelpörgetés, parallax.
-### Főoldal-átrendezés és további javítások (Norman, 2026. 11. 12.)
-18. **Szállás vízszintes görgetője desktopon egérrel is húzható** (most csak a gombokkal): `pointerType === "mouse"` esetén húzás = görgetés, kurzor `grab` / `grabbing`; húzás után a kártyára ne kattintson rá; a scroll-snap a húzás alatt ki, elengedéskor vissza. A gombok, a billentyűzet és az érintéses görgetés maradnak. Előbb nézd meg, van-e erre a Lumosban kész minta / komponens.
+## Lezárás előtt: javítások (Norman, 2026. 11. 10–11.)
+Az 1–18. pont kész (lásd fent).
+
+*(Nincs nyitott pont.)*
 
 ## Hátra (a javítások után)
 - `noindex` a workers.dev előnézetre (`X-Robots-Tag` vagy `robots.txt`); élesen nem.

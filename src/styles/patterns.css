@@ -233,6 +233,27 @@ a:not([class]) {
   }
 }
 
+/* Arrow nudge: "→" moves 0.25em right when its link/button is hovered or focused, or
+   when the card it sits in (a sibling stretched link) is. Relative left, not transform:
+   it works on inline text and keeps the link underline. Reduced motion: base.css. */
+.arrow {
+  position: relative;
+  left: 0;
+  transition: left var(--hover-duration) var(--hover-ease);
+}
+
+:is(a, button):focus-visible .arrow,
+:has(:is(a, button):focus-visible) > .arrow {
+  left: 0.25em;
+}
+
+@media (hover: hover) {
+  :is(a, button):hover .arrow,
+  :has(:is(a, button):hover) > .arrow {
+    left: 0.25em;
+  }
+}
+
 .signal-square {
   flex: none;
   display: inline-block;

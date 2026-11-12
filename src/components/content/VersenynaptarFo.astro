@@ -118,7 +118,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
         <span>{fo.kezdoNap}</span>{fo.vegNap && <span class="versenynaptar_days_end">–{fo.vegNap}</span>}
       </p>
       <p class="versenynaptar_month text-style-eyebrow">{fo.honapNapok}</p>
-      <a class="versenynaptar_all text-style-eyebrow link" href="/versenyek">Teljes versenynaptár →</a>
+      <a class="versenynaptar_all text-style-eyebrow link" href="/versenyek">Teljes versenynaptár <span class="arrow" aria-hidden="true">→</span></a>
     </div>
 
     <div class="versenynaptar_main">
@@ -168,13 +168,13 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
               <span class="versenynaptar_cell_ics" role="cell">
                 <a class="text-style-eyebrow link" href={ics(sor.id)} download>+ Naptárba</a>
               </span>
-              <span class="versenynaptar_arrow text-style-ui" aria-hidden="true">→</span>
+              <span class="versenynaptar_arrow text-style-ui arrow" aria-hidden="true">→</span>
             </div>
           ))}
         </div>
         <a class="versenynaptar_more text-style-ui link" href="/versenyek">
-          <span class="versenynaptar_more_long">Teljes versenynaptár és eredmények →</span>
-          <span class="versenynaptar_more_short text-style-eyebrow">Teljes versenynaptár →</span>
+          <span class="versenynaptar_more_long">Teljes versenynaptár és eredmények <span class="arrow" aria-hidden="true">→</span></span>
+          <span class="versenynaptar_more_short text-style-eyebrow">Teljes versenynaptár <span class="arrow" aria-hidden="true">→</span></span>
         </a>
       </div>
     )}
@@ -186,7 +186,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
     <div class="versenynaptar_emptyhead">
       <p class="text-style-eyebrow">Versenynaptár {lezartEv}</p>
       <h2 class="text-style-h2">A szezon véget ért</h2>
-      <a class="text-style-eyebrow link" href="/versenyek">Eredmények {lezartEv} →</a>
+      <a class="text-style-eyebrow link" href="/versenyek">Eredmények {lezartEv} <span class="arrow" aria-hidden="true">→</span></a>
     </div>
     <div class="versenynaptar_head">
       <p class="text-style-number-xl">{lezartEv + 1}</p>
@@ -214,7 +214,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
         {beszamolok.length > 0 && (
           <ul class="versenynaptar_reports" role="list">
             {beszamolok.map((b) => (
-              <li><a class="text-style-ui link" href={`/blog/${b.bejegyzes!.id}`}>{b.nev}: beszámoló →</a></li>
+              <li><a class="text-style-ui link" href={`/blog/${b.bejegyzes!.id}`}>{b.nev}: beszámoló <span class="arrow" aria-hidden="true">→</span></a></li>
             ))}
           </ul>
         )}

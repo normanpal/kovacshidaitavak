@@ -86,7 +86,7 @@ const ketJegy = (n: number) => String(n).padStart(2, "0");
 
     <div class="szallas-fo_actions">
       <Button element="link" href={telHref(beall.telefon)}>Érdeklődés: hívás</Button>
-      <a class="text-style-ui link" href="/szallas">Szállás részletesen →</a>
+      <a class="text-style-ui link" href="/szallas">Szállás részletesen <span class="arrow" aria-hidden="true">→</span></a>
     </div>
   </div>
 )}
@@ -121,6 +121,64 @@ const ketJegy = (n: number) => String(n).padStart(2, "0");
         if (count) count.textContent = String(current() + 1).padStart(2, "0");
       },
       { passive: true },
+    );
+
+    // 18.: mouse drag = scroll (pattern from Lumos Slider.astro). Touch, keyboard and the
+    // arrow buttons are untouched. Snap is off while dragging; on release the strip
+    // settles on the nearest photo and the click that ends a drag is swallowed.
+    const THRESHOLD = 6;
+    let origin = 0;
+    let from = 0;
+    let pressed = false;
+    let dragged = false;
+    const restore = () => {
+      if (!pressed) strip.classList.remove("is-dragging");
+    };
+    strip.addEventListener("pointerdown", (event) => {
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      if (strip.scrollWidth <= strip.clientWidth) return;
+      pressed = true;
+      dragged = false;
+      origin = event.clientX;
+      from = strip.scrollLeft;
+    });
+    strip.addEventListener("pointermove", (event) => {
+      if (!pressed) return;
+      const shift = event.clientX - origin;
+      if (!dragged) {
+        if (Math.abs(shift) < THRESHOLD) return;
+        dragged = true;
+        strip.setPointerCapture(event.pointerId);
+        strip.classList.add("is-dragging");
+      }
+      strip.scrollLeft = from - shift;
+    });
+    const release = () => {
+      if (!pressed) return;
+      pressed = false;
+      if (dragged) {
+        const left = strip.scrollLeft;
+        const nearest = slides.reduce((best, slide) => {
+          const x = slide.offsetLeft - slides[0].offsetLeft;
+          return Math.abs(x - left) < Math.abs(best - left) ? x : best;
+        }, 0);
+        strip.scrollTo({ left: nearest, behavior: reduce.matches ? "auto" : "smooth" });
+      }
+      strip.addEventListener("scrollend", restore, { once: true });
+      window.setTimeout(restore, 400);
+    };
+    strip.addEventListener("pointerup", release);
+    strip.addEventListener("pointercancel", release);
+    strip.addEventListener("dragstart", (event) => event.preventDefault());
+    strip.addEventListener(
+      "click",
+      (event) => {
+        if (!dragged) return;
+        event.preventDefault();
+        event.stopPropagation();
+        dragged = false;
+      },
+      true,
     );
   });
 </script>
@@ -207,6 +265,17 @@ const ketJegy = (n: number) => String(n).padStart(2, "0");
       overscroll-behavior-x: contain;
       &::-webkit-scrollbar {
         display: none;
+      }
+      @media (pointer: fine) {
+        cursor: grab;
+        &:active {
+          cursor: grabbing;
+        }
+      }
+      &.is-dragging {
+        cursor: grabbing;
+        scroll-snap-type: none;
+        user-select: none;
       }
     }
 

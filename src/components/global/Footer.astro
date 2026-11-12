@@ -71,14 +71,14 @@ const oszlopok = [
             <li class="footer_phone_line">Halőrház · {beall.telefon}</li>
             <li><a class="footer_link" href={`mailto:${beall.email}`}>{beall.email}</a></li>
             <li>{beall.cim}</li>
-            <li><a class="footer_link" href={beall.terkepUrl} rel="noopener">Útvonaltervezés →</a></li>
+            <li><a class="footer_link" href={beall.terkepUrl} rel="noopener">Útvonaltervezés <span class="arrow" aria-hidden="true">→</span></a></li>
             {beall.facebook && (
-              <li><a class="footer_link" href={beall.facebook} rel="noopener">Facebook →</a></li>
+              <li><a class="footer_link" href={beall.facebook} rel="noopener">Facebook <span class="arrow" aria-hidden="true">→</span></a></li>
             )}
             {beall.instagram && (
-              <li><a class="footer_link" href={beall.instagram} rel="noopener">Instagram →</a></li>
+              <li><a class="footer_link" href={beall.instagram} rel="noopener">Instagram <span class="arrow" aria-hidden="true">→</span></a></li>
             )}
-            <li><a class="footer_link" href="/egyesulet">Egyesület és vezetőség →</a></li>
+            <li><a class="footer_link" href="/egyesulet">Egyesület és vezetőség <span class="arrow" aria-hidden="true">→</span></a></li>
           </ul>
         </div>
 
@@ -103,7 +103,7 @@ const oszlopok = [
               </li>
             ))}
           </ul>
-          <a class="footer_link footer_hours_link" href="/kapcsolat">Szezonok és rendkívüli zárás →</a>
+          <a class="footer_link footer_hours_link" href="/kapcsolat">Szezonok és rendkívüli zárás <span class="arrow" aria-hidden="true">→</span></a>
         </div>
       </div>
 

@@ -213,10 +213,10 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
             href={cella.link}
             rel={cella.kulso ? "noopener" : undefined}
           >
-            <span class="gyors-info_link_text">{cella.linkSzoveg} →</span>
+            <span class="gyors-info_link_text">{cella.linkSzoveg} <span class="arrow" aria-hidden="true">→</span></span>
             <span class="sr-only gyors-info_link_short">{cella.cim}: {cella.linkSzoveg}</span>
           </a>
-          <span class="gyors-info_arrow text-style-h4" aria-hidden="true">→</span>
+          <span class="gyors-info_arrow text-style-h4 arrow" aria-hidden="true">→</span>
         </li>
       ))}
     </ul>
@@ -237,7 +237,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
             </li>
           ))}
         </ul>
-        <a class="gyors-info_faq_all text-style-eyebrow link" href="/gyik">Összes kérdés →</a>
+        <a class="gyors-info_faq_all text-style-eyebrow link" href="/gyik">Összes kérdés <span class="arrow" aria-hidden="true">→</span></a>
       </div>
     )}
 
@@ -254,7 +254,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
             </div>
             <h2 class="gyors-info_dialog_q text-style-h4" id={`gyik-${k.id}-q`}>{k.data.kerdes}</h2>
             <div class="gyors-info_dialog_a rich-text text">{Valasz && <Valasz />}</div>
-            <a class="gyors-info_dialog_all text-style-eyebrow link" href="/gyik">Összes kérdés →</a>
+            <a class="gyors-info_dialog_all text-style-eyebrow link" href="/gyik">Összes kérdés <span class="arrow" aria-hidden="true">→</span></a>
           </div>
         </dialog>
       );
@@ -491,6 +491,42 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       @media (width >= 48rem) {
         width: min(39.9375rem, calc(100% - var(--site-margin) * 2));
         margin: auto;
+      }
+      /* 10.: fade + slide (bottom sheet on mobile, small lift on desktop) in and out.
+         Browsers without @starting-style / allow-discrete simply open without motion. */
+      --_from: 0 100%;
+      opacity: 0;
+      translate: var(--_from);
+      transition:
+        opacity var(--open-duration) var(--open-ease),
+        translate var(--open-duration) var(--open-ease),
+        overlay var(--open-duration) allow-discrete,
+        display var(--open-duration) allow-discrete;
+      &::backdrop {
+        opacity: 0;
+        transition:
+          opacity var(--open-duration) var(--open-ease),
+          overlay var(--open-duration) allow-discrete,
+          display var(--open-duration) allow-discrete;
+      }
+      &[open] {
+        opacity: 1;
+        translate: 0 0;
+        &::backdrop {
+          opacity: 1;
+        }
+      }
+      @starting-style {
+        &[open] {
+          opacity: 0;
+          translate: var(--_from);
+          &::backdrop {
+            opacity: 0;
+          }
+        }
+      }
+      @media (width >= 48rem) {
+        --_from: 0 1rem;
       }
     }
 

@@ -90,7 +90,7 @@ const szamSzoveg = (napok: number) =>
     <div class="telepitesek-fo_head">
       <p class="telepitesek-fo_eyebrow text-style-eyebrow">Telepítések {adat.ev}</p>
       <h2 class="telepitesek-fo_title text-style-h2">Legutóbbi telepítés</h2>
-      <a class="telepitesek-fo_all telepitesek-fo_all-top text-style-eyebrow link" href="/telepitesek">Összes telepítés →</a>
+      <a class="telepitesek-fo_all telepitesek-fo_all-top text-style-eyebrow link" href="/telepitesek">Összes telepítés <span class="arrow" aria-hidden="true">→</span></a>
     </div>
 
     <div class="telepitesek-fo_when">
@@ -105,7 +105,7 @@ const szamSzoveg = (napok: number) =>
       <h3 class="text-style-h3">{adat.cim}</h3>
       <p class="text-style-large">{adat.leiras}</p>
       {adat.megjegyzes && <p class="telepitesek-fo_note">{adat.megjegyzes}</p>}
-      <a class="telepitesek-fo_photos text-style-ui link" href={adat.fotoLink}>A telepítés fotói →</a>
+      <a class="telepitesek-fo_photos text-style-ui link" href={adat.fotoLink}>A telepítés fotói <span class="arrow" aria-hidden="true">→</span></a>
     </div>
 
     <figure class="telepitesek-fo_figure">
@@ -128,7 +128,7 @@ const szamSzoveg = (napok: number) =>
       </div>
     </dl>
 
-    <a class="telepitesek-fo_all telepitesek-fo_all-bottom text-style-ui link" href="/telepitesek">Összes telepítés →</a>
+    <a class="telepitesek-fo_all telepitesek-fo_all-bottom text-style-ui link" href="/telepitesek">Összes telepítés <span class="arrow" aria-hidden="true">→</span></a>
   </div>
 )}
 
