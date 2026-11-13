@@ -1,0 +1,79 @@
+name: Képek kicsinyítése
+
+# Új vagy módosított JPG/PNG/WebP a src/assets/** alatt → max. 2400 px (hosszabb
+# oldal), ~80% minőség, visszacommitolva. Két védelem a végtelen ciklus ellen:
+# - a `paths` szűrő csak a képmappát figyeli (nem minden push indítja el);
+# - a saját visszacommit szerzője `github-actions[bot]`, az üzenete pedig
+#   `[skip resize]`-t tartalmaz – a job feltétele mindkettőt kizárja, így a
+#   kicsinyítő commit nem indítja el saját magát újra.
+# Felesleges futás sincs: csak az ebben a push-ban ténylegesen megváltozott
+# képfájlok dolgozódnak fel, és commit is csak akkor készül, ha valamelyik
+# ténylegesen kisebb lett.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/assets/**/*.jpg"
+      - "src/assets/**/*.jpeg"
+      - "src/assets/**/*.png"
+      - "src/assets/**/*.webp"
+      - "src/assets/**/*.JPG"
+      - "src/assets/**/*.JPEG"
+      - "src/assets/**/*.PNG"
+      - "src/assets/**/*.WEBP"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: resize-images-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  optimize:
+    if: |
+      github.event.head_commit.author.name != 'github-actions[bot]' &&
+      !contains(github.event.head_commit.message, '[skip resize]')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Változott képek összegyűjtése
+        id: files
+        run: |
+          before="${{ github.event.before }}"
+          if [ "$before" = "0000000000000000000000000000000000000000" ]; then
+            # Új ág első push-a: nincs mihez képest diffelni, ne fusson le.
+            list=""
+          else
+            list=$(git diff --name-only --diff-filter=ACMR "$before" "${{ github.sha }}" -- \
+              'src/assets/**/*.jpg' 'src/assets/**/*.jpeg' 'src/assets/**/*.png' 'src/assets/**/*.webp' \
+              'src/assets/**/*.JPG' 'src/assets/**/*.JPEG' 'src/assets/**/*.PNG' 'src/assets/**/*.WEBP' \
+              | tr '\n' ' ')
+          fi
+          echo "list=$list" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-node@v4
+        if: steps.files.outputs.list != ''
+        with:
+          node-version: 22
+
+      - name: sharp telepítése
+        if: steps.files.outputs.list != ''
+        run: npm install --no-save sharp@0.35.5
+
+      - name: Kicsinyítés (max. 2400 px, ~80% minőség)
+        id: optimize
+        if: steps.files.outputs.list != ''
+        run: node .github/scripts/optimize-images.mjs ${{ steps.files.outputs.list }}
+
+      - name: Visszacommitolás
+        if: steps.optimize.outputs.changed == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- ${{ steps.files.outputs.list }}
+          git commit -m "chore: képek kicsinyítése (max. 2400 px, ~80% minőség) [skip resize]"
+          git push origin HEAD:${{ github.ref_name }}
