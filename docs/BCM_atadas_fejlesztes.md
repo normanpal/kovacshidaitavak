@@ -10,7 +10,7 @@
 | Vizuális szerkesztés | **Stacki** (ugyanattól a szerzőtől, mint a Lumos; a projekt fájljait írja) |
 | Egyedi kód | VS Code + Claude Code |
 | Verziókezelés / hosting | GitHub + Cloudflare (Pages) |
-| CMS | **Sveltia CMS** (git-alapú, statikus `/admin` + `sveltia-cms-auth` Cloudflare Worker; döntés 2026. 11. 09.) |
+| CMS | **Keystatic**, Cloud módban (git-alapú; admin a `/keystatic` útvonalon, belépés Keystatic Cloud-fiókkal, GitHub-fiók nélkül; döntés 2026. 11. 13. – a Sveltiát váltja) |
 | Fejleszt és frissít | Norman |
 
 **Projektmappa:** `G:\code\kovacshidaitavak` – Lumos-scaffold (2026-11-07). Konvenciók: `LUMOS.md`, `AGENTS.md`; skillek: `.agents/skills/` (Claude Code: `.claude/skills/` symlinkek).
@@ -139,6 +139,8 @@ Figma-változógyűjtemény: „Web · Tipográfia” (`VariableCollectionId:788
 - Telepítések: összes kg, darab (kg / átlagsúly, 10-re kerekítve), „Idén eddig” – építéskor számolva; az eltelt napok a scriptből.
 
 ## Nyitott (fejlesztés)
-- ~~CMS kiválasztása~~ – Sveltia CMS (2026. 11. 09.). Ellenőrizni: a Stacki desktop / Studio helyi mód és a Sveltia ugyanazokat a gyűjteményfájlokat írják – a fájlformátum (Markdown + frontmatter / JSON) legyen közös.
+- ~~CMS kiválasztása~~ – Keystatic Cloud (2026. 11. 13.; részletek és kötelező szabályok: docs/BCM_webstrategia.md, „CMS”). Ellenőrizni: a Stacki desktop / Studio helyi mód és a Keystatic ugyanazokat a gyűjteményfájlokat írják – a fájlformátum (Markdown + frontmatter / YAML / JSON) legyen közös.
+- Keystatic bekötése: `@keystatic/astro` + `@astrojs/cloudflare` adapter; az oldal statikus marad (prerender), csak a `/keystatic` és `/api/keystatic` útvonal fut szerveroldalon (Workers). Ellenőrizni, kell-e ehhez KV vagy más tár Cloud módban.
+- Képoptimalizálás feltöltéskor (a Keystatic nem kicsinyít): GitHub Action, ami a `src/content/**` alá került új JPG/PNG képeket max. 2400 px-re és ~80%-os minőségre (WebP vagy JPG) alakítja és visszacommitolja. Az Astro build közben a weboldalra a kisebb méreteket a `astro:assets` állítja elő.
 - Eseménymérés eszköze.
 - `test.astro` törlése vagy átalakítása rácsmintává.

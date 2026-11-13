@@ -3,7 +3,7 @@
 *Ezzel kezdd a Claude Code-munkamenetet. Részletek: `docs/BCM_atadas_fejlesztes.md` (stack, tokenek, Lumos-szabályok, dinamikus adatok), `docs/BCM_webstrategia.md` (sitemap, tartalommodell, szakaszdöntések). Ha a dokumentum és a Figma eltér, a Figma az érvényes.*
 
 ## Cél
-A kovacshidaitavak.hu főoldalának megépítése Astro + Lumos alapon, a Figma `03 · Főoldal egyben` szekció alapján (desktop 1440 és mobil 375), Sveltia-kompatibilis tartalomfájlokkal. A Sveltia admin bekötése **nem** része ennek a körnek – csak a gyűjtemények fájlformátuma legyen kész rá.
+A kovacshidaitavak.hu főoldalának megépítése Astro + Lumos alapon, a Figma `03 · Főoldal egyben` szekció alapján (desktop 1440 és mobil 375), CMS-kompatibilis (Keystatic) tartalomfájlokkal. A CMS (Keystatic) bekötése **nem** része ennek a körnek – csak a gyűjtemények fájlformátuma legyen kész rá.
 
 ## Munkamód (Norman kérése)
 - Magyarul, tömören, tegezve. Szövegben mindig „BCM”. „Recepció” helyett „halőrház”. Minden szögletes.
@@ -48,7 +48,7 @@ A kovacshidaitavak.hu főoldalának megépítése Astro + Lumos alapon, a Figma 
 
 ## Megépítendő elemek (javasolt sorrend)
 1. **Alapok** a `test.astro` tanulságai szerint: `base.css` tokenek (+ `--viewport-min: 375`, `number-xl`), Archivo, `lang="hu"`, `hyphens: auto`, `overflow-wrap: break-word`, nagy számok `min(token, ~25vw)`; gomb sarka 0; hasábfoglaló utility osztályok (`col-span-*`, `col-start-*` töréspontonként); `consts.ts`.
-2. **Tartalomgyűjtemények** (`src/content.config.ts`) Sveltia-barát formában (Markdown + frontmatter / JSON): `beallitasok` (nyitvatartás szezonokkal, telefon, adószám), `arlista`, `telepitesek`, `tavak`, `versenyek`, `blog` (kategóriával), `gyik` (kiemelt + sorrend). Helykitöltő tartalom, amíg nincs valódi.
+2. **Tartalomgyűjtemények** (`src/content.config.ts`) CMS-barát formában (Markdown + frontmatter / JSON): `beallitasok` (nyitvatartás szezonokkal, telefon, adószám), `arlista`, `telepitesek`, `tavak`, `versenyek`, `blog` (kategóriával), `gyik` (kiemelt + sorrend). Helykitöltő tartalom, amíg nincs valódi.
 3. **Nav + mobil menü + lábléc** (`BaseLayout`), lenyílók: Horgászat megamenü, Blog +, Kapcsolat + (`/kapcsolat`, `/egyesulet`, `/gyik`). Az Archivóban nincs „▾”, ezért „+” jelöli a lenyílót.
 4. **Szakaszok** fentről lefelé, mindegyik után ellenőrzés 375 / 1440 px-en.
 5. **Dátumscript** (`data-` ISO dátumok → „ma nyitva”, „még N nap”, „N napja”, hírsáv, verseny állapota) + `.ics` végpont.
@@ -62,4 +62,4 @@ A kovacshidaitavak.hu főoldalának megépítése Astro + Lumos alapon, a Figma 
 - Nincs még megtervezve: a Blog lenyíló nyitott állapota; a megamenü 6. eleme (Alapszabály).
 - A `778:167` mobil menü forrásframe 272 px széles és vág – Norman nézi meg.
 - Eseménymérés eszköze (Umami / Plausible) – később.
-- Sveltia admin + `sveltia-cms-auth` Worker – a főoldal után.
+- Keystatic (Cloud mód) bekötése – a főoldal után (lásd docs/BCM_webstrategia.md, CMS).

@@ -7,7 +7,7 @@
 ## Kickoff – döntések
 | # | Kérdés | Válasz |
 |---|---|---|
-| 1 | Platform, frissítés | **Astro + GitHub + Cloudflare** + git-alapú CMS: **Sveltia CMS** (döntés: Norman, 2026. 11. 09.). Építi és frissíti: **Norman**. |
+| 1 | Platform, frissítés | **Astro + GitHub + Cloudflare** + git-alapú CMS: **Keystatic Cloud** (döntés: Norman, 2026. 11. 13.; a 11. 09-i Sveltia-döntést váltja). Építi és frissíti: **Norman**. |
 | 2 | Online funkciók | **Nincs.** Csak információ + telefon / e-mail. Nincs jegyvásárlás, foglalás, nevezési űrlap. |
 | 3 | Árak, nyitvatartás, szabályzat | A jelenlegi kovacshidaitavak.hu-n van → Norman áthozza (a wireframe-ben jelölt helykitöltő). |
 | 4 | Horgászhelyek, megközelítés | Egyelőre nem foglalkozunk vele → a tavak oldal szám nélkül készül, a mező később tölthető. |
@@ -128,7 +128,7 @@ Tájékoztató és bizalomépítő oldal: a horgász 30 másodperc alatt megtudj
 - **A vizuális irány megbeszélése lezárva (2026. 11. 07.).** Utána: tervezés desktoppal (lásd lent).
 
 ## Tervezés
-- **Alapelv (Norman, 2026. 11. 08.):** csak olyan felületet és rendszert tervezünk, ami statikus Astro-oldalon a legegyszerűbb git-alapú CMS-sel (Sveltia) megépíthető, és nem kér kézi adminisztrációt. Ami számolható (eltelt napok, „még X nap”, múlt / jövő), az számolódik, nem mező.
+- **Alapelv (Norman, 2026. 11. 08.):** csak olyan felületet és rendszert tervezünk, ami statikus Astro-oldalon a legegyszerűbb git-alapú CMS-sel (Keystatic) megépíthető, és nem kér kézi adminisztrációt. Ami számolható (eltelt napok, „még X nap”, múlt / jövő), az számolódik, nem mező.
 - **Desktop először** (Norman, 2026. 11. 07.); minden szekciónál rögzítjük a mobil sorrendet és ami elmarad / rövidül.
 - **Főoldal · Hero v0.1** (Figma: `02 · Desktop · Főoldal` 757:108, frame 757:109; jóváhagyásra vár):
   - Nav két sorban: erdőzöld info-sor (42) – ma nyitva (narancs négyzet), napijegy-ár, halőrház, Hívás; alatta rács-menü (88) – logó az 1–2. hasábban, 5 menüpont 2-2 hasábon, vékony függőleges vonallal és 01–05 sorszámmal („menetrend-tábla”). Ez felülírja a korábbi „fehér csík” fejléc-javaslatot.
@@ -217,7 +217,11 @@ A főoldal minden linkje élő oldalra mutasson induláskor.
 - Árak, nyitvatartás, szabályzat szövege a jelenlegi oldalról (Norman).
 - Vendégház kapacitása, felszereltsége; horgászhelyek tavanként (később).
 - Versenynaptár 2027 (helykitöltő).
-- ~~CMS kiválasztása~~ – **Sveltia CMS** (Norman, 2026. 11. 09.; indok: függetlenség – a tartalom és a képek a repóban, nincs külső tartalomszolgáltató). Beállítás: statikus `/admin` oldal + `sveltia-cms-auth` Cloudflare Worker (GitHub OAuth); szerkesztők: Norman + titkár (saját, ingyenes GitHub-fiók, írási jog a repóhoz). Képek: max. méret + WebP a CMS-ben, blogfotók bejegyzésenként külön mappában; ha a repó túl nagyra nő, később Cloudflare R2. Mérlegelve és elvetve: Keystatic (szerveres admin-útvonal kell), Pages CMS (külső hosztolt app írási joggal a repóhoz), Sanity (a tartalom külső felhőben, webhook, import), Stacki Studio hosztolva (Workers Paid + Containers) – a Stacki desktop / Studio helyi módban fejlesztői eszköznek marad.
+- ~~CMS kiválasztása~~ – **Keystatic Cloud** (Norman, 2026. 11. 13.; a 2026. 11. 09-i Sveltia-döntést váltja). **Indok:** egyszerű belépés nem hozzáértőknek – a titkárnak nem kell GitHub-fiók, Keystatic Cloud-fiókkal lép be (ingyenes csomag: csapatonként max. 3 felhasználó; Pro 10 $/hó-tól). Admin: `kovacshidaitavak.hu/keystatic`, a belépés a Keystatic Cloud oldalán történik. **Kötelező szabályok, hogy bármikor vissza lehessen állni (pl. Sveltiára) adatköltöztetés nélkül:**
+  1. **Markdown** (`.md` + frontmatter) a hosszú szövegeknél, nem Markdoc (`.mdoc`); egyéb adat YAML / JSON.
+  2. **A képek a repóban**, bejegyzésenként külön mappában; a Keystatic Cloud Images **nem** használjuk.
+  3. A tartalomfájlok szerkezete egyezzen az Astro `content.config.ts` gyűjteményeivel.
+  **Ár:** a belépés és a repó elérése a Keystatic Cloudon (Thinkmill) megy át – ez külső függés; a `/keystatic` útvonalhoz Cloudflare-adapter kell (a többi oldal statikus marad). **Nagy fotók:** feltöltéskori automatikus kicsinyítés GitHub Actionnel (max. 2400 px, ~80%); ha a repó mégis túl nagyra nő (> 1 GB), a galériaképek Cloudflare R2-be költöznek. Mérlegelve és elvetve: Sveltia (GitHub-fiók kell minden szerkesztőnek), Keystatic GitHub módban (ugyanígy), Pages CMS (külső hosztolt app írási joggal a repóhoz), Sanity (a tartalom külső felhőben, webhook, import), Stacki Studio hosztolva (Workers Paid + Containers) – a Stacki desktop / Studio helyi módban fejlesztői eszköznek marad.
 - `_redirects`: 4 bizonytalan album–hír párosítás ellenőrzése; kanonikus domain (www vagy apex).
 - ~~Kapcsolat ▾ a navokon~~ – átvezetve (2026. 11. 09.): desktopon „Kapcsolat +” (mint a „Horgászat +”), nyitott állapot: „Nav · Kapcsolat + lenyíló (nyitva)” (877:280; kis panel a 11–12. hasábban – Kapcsolat · Egyesület · GYIK, aktív cella erdőzöld, nincs sötétítés); mobil menü „Kapcsolat kinyitva” (877:400). A mobil menüben a Szállás / Versenyek / Blog jele „+” helyett „→” (nincs almenüjük).
 - A mobil „Menü (nyitva)” forrás-frame (778:167) 272 px széles, a 375 px-es tartalom le van vágva – ellenőrizni (Norman).
