@@ -71,7 +71,8 @@ const arlista = defineCollection({
 });
 
 const tavak = defineCollection({
-  loader: glob({ pattern: "*.md", base: "./src/content/tavak" }),
+  // Mappánkénti: <slug>/index.md, a bejegyzés saját képeivel együtt (Keystatic).
+  loader: glob({ pattern: "*/index.md", base: "./src/content/tavak" }),
   schema: ({ image }) =>
     z.object({
       nev: z.string(),
@@ -88,7 +89,8 @@ const tavak = defineCollection({
 
 const telepitesek = defineCollection({
   // .yaml, nem .md: nincs hosszú szöveg, csak adat (Keystatic-kompatibilitás).
-  loader: glob({ pattern: "*.yaml", base: "./src/content/telepitesek" }),
+  // Mappánkénti: <slug>/index.yaml, a bejegyzés saját fotójával együtt.
+  loader: glob({ pattern: "*/index.yaml", base: "./src/content/telepitesek" }),
   schema: ({ image }) =>
     z.object({
       datum,
@@ -131,7 +133,8 @@ const versenyek = defineCollection({
 });
 
 const blog = defineCollection({
-  loader: glob({ pattern: "*.md", base: "./src/content/blog" }),
+  // Mappánkénti: <slug>/index.md, a bejegyzés saját képeivel együtt (Keystatic).
+  loader: glob({ pattern: "*/index.md", base: "./src/content/blog" }),
   schema: ({ image }) =>
     z.object({
       cim: z.string(),

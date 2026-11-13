@@ -1,8 +1,10 @@
 name: Képek kicsinyítése
 
-# Új vagy módosított JPG/PNG/WebP a src/assets/** alatt → max. 2400 px (hosszabb
-# oldal), ~80% minőség, visszacommitolva. Két védelem a végtelen ciklus ellen:
-# - a `paths` szűrő csak a képmappát figyeli (nem minden push indítja el);
+# Új vagy módosított JPG/PNG/WebP a src/assets/** vagy a src/content/** alatt
+# (a Keystatic-képek a bejegyzés saját content-mappájába kerülnek, lásd az
+# állapotdoksit) → max. 2400 px (hosszabb oldal), ~80% minőség, visszacommitolva.
+# Két védelem a végtelen ciklus ellen:
+# - a `paths` szűrő csak a két képmappát figyeli (nem minden push indítja el);
 # - a saját visszacommit szerzője `github-actions[bot]`, az üzenete pedig
 #   `[skip resize]`-t tartalmaz – a job feltétele mindkettőt kizárja, így a
 #   kicsinyítő commit nem indítja el saját magát újra.
@@ -21,6 +23,14 @@ on:
       - "src/assets/**/*.JPEG"
       - "src/assets/**/*.PNG"
       - "src/assets/**/*.WEBP"
+      - "src/content/**/*.jpg"
+      - "src/content/**/*.jpeg"
+      - "src/content/**/*.png"
+      - "src/content/**/*.webp"
+      - "src/content/**/*.JPG"
+      - "src/content/**/*.JPEG"
+      - "src/content/**/*.PNG"
+      - "src/content/**/*.WEBP"
 
 permissions:
   contents: write
@@ -51,6 +61,8 @@ jobs:
             list=$(git diff --name-only --diff-filter=ACMR "$before" "${{ github.sha }}" -- \
               'src/assets/**/*.jpg' 'src/assets/**/*.jpeg' 'src/assets/**/*.png' 'src/assets/**/*.webp' \
               'src/assets/**/*.JPG' 'src/assets/**/*.JPEG' 'src/assets/**/*.PNG' 'src/assets/**/*.WEBP' \
+              'src/content/**/*.jpg' 'src/content/**/*.jpeg' 'src/content/**/*.png' 'src/content/**/*.webp' \
+              'src/content/**/*.JPG' 'src/content/**/*.JPEG' 'src/content/**/*.PNG' 'src/content/**/*.WEBP' \
               | tr '\n' ' ')
           fi
           echo "list=$list" >> "$GITHUB_OUTPUT"

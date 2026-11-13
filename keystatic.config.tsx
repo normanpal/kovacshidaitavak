@@ -123,7 +123,9 @@ export default config({
   collections: {
     tavak: collection({
       label: "Tavak",
-      path: "src/content/tavak/*",
+      // Záró "/": mappánkénti szerkezet – a kép-mezők (fotók) a bejegyzés saját
+      // mappájába kerülnek, nem egy közös gyűjteményenkénti mappába.
+      path: "src/content/tavak/*/",
       slugField: "nev",
       format: { contentField: "tartalom" },
       schema: {
@@ -143,7 +145,8 @@ export default config({
         melyseg: fields.text({ label: "Mélység" }),
         halfajok: fields.array(fields.text({ label: "Halfaj" }), { label: "Halfajok" }),
         horgaszhelyek: fields.integer({ label: "Horgászhelyek száma" }),
-        fotok: fields.array(fields.image({ label: "Fotó", directory: "src/assets/tavak" }), {
+        // Nincs directory: a kép a bejegyzés saját mappájába kerül.
+        fotok: fields.array(fields.image({ label: "Fotó" }), {
           label: "Fotók",
         }),
         tartalom: fields.markdoc({ label: "Hosszú leírás", extension: "md" }),
@@ -151,16 +154,20 @@ export default config({
     }),
 
     // Nincs natív cím-mező (a cím a halfajból és a tóból áll össze a kódban), ezért
-    // a fájlnévhez egy önálló `slug` mező kell – ez nincs a content.config.ts-ben,
+    // a fájlnévhez egy önálló `azonosito` mező kell – ez nincs a content.config.ts-ben,
     // a Zod séma figyelmen kívül hagyja (nem jelenik meg az oldalon, csak a fájlnév).
+    // FONTOS: ez a mező szándékosan NEM "slug" nevű – az Astro content-loader a nyers
+    // frontmatterben külön figyeli a "slug" kulcsot, és ha nem üres, azzal felülírná
+    // a mappanévből számolt azonosítót (minden hivatkozást eltérítve).
     telepitesek: collection({
       label: "Telepítések",
-      path: "src/content/telepitesek/*",
-      slugField: "slug",
+      // Záró "/": mappánkénti szerkezet – a fotó a bejegyzés saját mappájába kerül.
+      path: "src/content/telepitesek/*/",
+      slugField: "azonosito",
       schema: {
         // Nem kötelező: a meglévő fájloknak nincs "name" értékük (csak a fájlnevükből
         // származó slugjuk), kötelezővé téve nem lehetne menteni a szerkesztésüket.
-        slug: fields.slug({
+        azonosito: fields.slug({
           name: { label: "Fájlnév azonosító (nem jelenik meg az oldalon, pl. a dátum)" },
         }),
         datum: fields.date({ label: "Dátum", validation: { isRequired: true } }),
@@ -182,7 +189,8 @@ export default config({
           },
         ),
         megjegyzes: fields.text({ label: "Megjegyzés", multiline: true }),
-        foto: fields.image({ label: "Fotó", directory: "src/assets/telepitesek" }),
+        // Nincs directory: a kép a bejegyzés saját mappájába kerül.
+        foto: fields.image({ label: "Fotó" }),
         fotoFelirat: fields.text({ label: "Fotó felirata" }),
         blogbejegyzes: fields.relationship({
           label: "Kapcsolódó blogbejegyzés",
@@ -224,7 +232,9 @@ export default config({
 
     blog: collection({
       label: "Blog",
-      path: "src/content/blog/*",
+      // Záró "/": mappánkénti szerkezet – a borítókép és a galéria a bejegyzés
+      // saját mappájába kerül.
+      path: "src/content/blog/*/",
       slugField: "cim",
       format: { contentField: "tartalom" },
       schema: {
@@ -248,10 +258,11 @@ export default config({
           multiline: true,
           validation: { isRequired: true },
         }),
-        borito: fields.image({ label: "Borítókép", directory: "src/assets/blog" }),
+        // Nincs directory: a borítókép/galériakép a bejegyzés saját mappájába kerül.
+        borito: fields.image({ label: "Borítókép" }),
         galeria: fields.array(
           fields.object({
-            kep: fields.image({ label: "Kép", directory: "src/assets/blog" }),
+            kep: fields.image({ label: "Kép" }),
             felirat: fields.text({ label: "Felirat" }),
           }),
           { label: "Galéria" },

@@ -171,7 +171,7 @@ Figma-változógyűjtemény: „Web · Tipográfia” (`VariableCollectionId:788
 | `oldalak` | collection „Oldalak” | `.md`: Horgászrend, Házirend, Alapszabály, Egyesület stb. szövege. |
 
 ### Képek
-- `fields.image` a bejegyzés saját mappájába (pl. `src/assets/blog/<slug>/`), relatív útvonallal, hogy az `astro:assets` optimalizálja.
+- `fields.image` a bejegyzés saját mappájába (`src/content/<gyűjtemény>/<slug>/`, nem `src/assets/`), relatív útvonallal, hogy az `astro:assets` optimalizálja. **Pontosítás (2026. 11. 13.):** a Keystatic `directory` opciója nem sablonozható a bejegyzés slugja szerint – az egyetlen beépített, bejegyzésenkénti mechanizmus az, hogy a mappánkénti (`"<gyűjtemény>/*/"` végű) gyűjteményben a kép a bejegyzés saját adatfájljával (`index.md`/`index.yaml`) azonos mappába kerül. Ezért a `tavak`, `blog`, `telepitesek` gyűjtemény mappánkénti szerkezetre váltott; a slugok nem változtak.
 - **Feltöltéskori kicsinyítés:** GitHub Action a `src/assets/**` alá került új JPG/PNG/WebP képekre: max. 2400 px, ~80 % minőség (`sharp`), visszacommitolva. Ügyelni, hogy a visszacommit ne indítson végtelen ciklust (útvonal- és szerzőszűrő), és ne buildeljen kétszer feleslegesen.
 - 1 GB repóméret fölött: galériaképek Cloudflare R2-re (később).
 
