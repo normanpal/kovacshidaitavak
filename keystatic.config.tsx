@@ -73,6 +73,7 @@ export default config({
           {
             label: "Nyitvatartási szezonok",
             itemLabel: (props) => props.fields.nev.value || "Szezon",
+            validation: { length: { min: 1 } },
           },
         ),
       },
@@ -166,7 +167,11 @@ export default config({
             kg: fields.number({ label: "Mennyiség (kg)", validation: { isRequired: true } }),
             atlagsuly: fields.number({ label: "Átlagsúly (kg)" }),
           }),
-          { label: "Tételek", itemLabel: (props) => props.fields.halfaj.value || "Tétel" },
+          {
+            label: "Tételek",
+            itemLabel: (props) => props.fields.halfaj.value || "Tétel",
+            validation: { length: { min: 1 } },
+          },
         ),
         megjegyzes: fields.text({ label: "Megjegyzés", multiline: true }),
         foto: fields.image({ label: "Fotó", directory: "src/assets/telepitesek" }),

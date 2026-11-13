@@ -2,10 +2,14 @@ import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
-// A Keystatic date/datetime mezője a YAML-ben dátumszerű szkalárt ír (idézőjel
-// nélkül), amit a betöltő natív Date-ként olvas vissza – ezért a kötött ISO-string
-// előtt visszaalakítjuk szöveggé (a Keystatic-mezők úgy építik a Date-et, hogy ez
-// az érték pontosan az eredeti string marad, időzóna-eltolás nélkül).
+// A Keystatic date/datetime mezője a YAML-ben dátumszerű szkalárt ír (pl.
+// 2027-05-12T08:00:00.000Z – idézőjel és a "T" utáni rész a mezőtől függ), amit a
+// betöltő natív Date-ként olvas vissza – ezért a kötött ISO-string előtt
+// visszaalakítjuk szöveggé. A Keystatic a budapesti falióra-időt (nincs benne
+// valódi időzóna) úgy menti, hogy a "Z"-s UTC-óra számjegyei megegyeznek a
+// budapesti idő számjegyeivel ("2027-05-12T08:00" → "…T08:00:00.000Z", nem a
+// tényleges UTC-eltolással) – a Date.toISOString() ezért pontosan visszaadja az
+// eredeti falióra-időt, nyári/téli időszámítástól függetlenül.
 const dateLike = (regex: RegExp, message: string, length: number) =>
   z.preprocess(
     (value) => (value instanceof Date ? value.toISOString().slice(0, length) : value),
