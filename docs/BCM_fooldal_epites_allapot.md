@@ -48,8 +48,18 @@
     - Nav 88 → 56 px: `@property --_bar-height` (initial-value `0px` – `rem`-mel a böngésző eldobja), a logó szélessége is átmenettel.
 - **Szállás-görgető húzása (18.):** a Lumos `Slider.astro` húzásmintája a `SzallasFo` scriptjében: csak egér, 6 px küszöb, `grab`/`grabbing`, húzás alatt snap ki, elengedéskor a legközelebbi képre áll, húzás után nincs kép-kattintás (sima kattintás átmegy); gombok, billentyűzet, érintés változatlan.
 
-## Következő kör: Keystatic (Norman, 2026. 11. 13.)
+## Keystatic (Norman, 2026. 11. 13.)
 **Előbb a CMS beépítése**, utána a 19–24. javítás. Terv és lépések: `docs/BCM_atadas_fejlesztes.md` › „Keystatic beépítése”. Projekt: `bcm-kovacshida/kovacshidaitavak` (Keystatic Cloud). Az `arlista` mezői: `docs/BCM_arak_oldal.md` › „Tartalommodell”. Az Árak oldal (`/arak`) megépítése külön kör, a Keystatic után.
+
+### 1. kör – kész (2026. 11. 13.): telepítés, helyi mód, séma
+- Csomagok: `@keystatic/core`, `@keystatic/astro`, `@astrojs/react`, `react`, `react-dom`. `astro.config.mjs`: `integrations: [..., react(), keystatic()]`; a Cloudflare-adapter és az `output` váltás a 2. körre marad (helyi `astro dev`-hez nem kell). `vite.optimizeDeps.include: ["react-dom/client"]` kellett, különben a Keystatic admin hidratálása hibára fut (lásd lent).
+- `keystatic.config.tsx` a gyökérben, séma = a mostani `content.config.ts`. **Eltérés az átadó-doksitól:** az `arlista` ott collectionként szerepel („egy fájl = egy ár”), a kódban viszont egyetlen JSON egy `tetelek` tömbbel – a Keystatic ezt tükrözi (singleton); a fájlonkénti modell az Árak-körre marad.
+- A hosszú szövegek (`tavak`, `blog`, `gyik`, `oldalak`) `fields.markdoc({ extension: "md" })` mezőt kaptak: a szerkesztő Keystatic rich-text felület, de a fájlba **valódi Markdown** kerül (1. szabály), nem Markdoc-szintaxis.
+- **A `telepitesek` és a `versenyek` gyűjtemény `.md` → `.yaml`-re váltott** (5, illetve 7 fájl, a frontmatter `---` határolók nélkül): sem a kettőben nincs hosszú szöveg, és a Keystatic content field nélkül `.yaml`-t vár, nem `.md`-t – a `content.config.ts` glob mintája is ennek megfelelően változott. A `telepitesek`-nek nincs cím-mezője, ezért kapott egy önálló, nem kötelező `slug` mezőt csak a fájlnévhez (a `content.config.ts` Zod-sémája ezt figyelmen kívül hagyja, nem jelenik meg az oldalon).
+- `src/content.config.ts`: az `arlista.ar` `.nullable()` mellé `.optional()` is kellett (a Keystatic a kitöltetlen számot elhagyja, nem `null`-t ír); a `datum`/`datumIdo` Zod-séma elé egy `z.preprocess` került, mert a Keystatic dátum/idő mezője a YAML-ben idézőjel nélküli (dátumszerű) értéket ír, amit a betöltő natív `Date`-ként olvas vissza – ez most stringgé alakítja vissza.
+- `robots.txt.ts`: `Disallow: /keystatic` és `/api/keystatic`.
+- **Ellenőrizve helyben (`astro dev`, `/keystatic`):** egy ár (Napijegy, 1 bot → 2 500 Ft) és egy blogbejegyzés szövege (800 kg ponty…) a Keystaticban szerkesztve a várt fájlt írta át (`arlista.json`, illetve a bejegyzés `.md`-je), a főoldal az új árat mutatja. Egy telepítés-bejegyzés megjegyzését is sikerült menteni a `.yaml`-re váltás után.
+- **Nyitva maradt, a következő körben (Cloud) vagy a valódi képeknél dől el:** a képmezők (`fields.image`) egyelőre egy közös, nem bejegyzésenkénti mappára mutatnak (`src/assets/blog`, `src/assets/tavak`, `src/assets/telepitesek`); a 2. szabály szerinti „bejegyzésenként saját mappa” a mappánkénti (`*/ ` végű) gyűjteményelrendezést igényelné, ami a jelenlegi lapos fájlstruktúrát (`blog/<slug>.md`) megváltoztatná – egyelőre nincs valódi kép, ezért ez várhat.
 
 ## Lezárás előtt: javítások (Norman, 2026. 11. 10–11.)
 Az 1–18. pont kész (lásd fent).

@@ -1,12 +1,51 @@
 {
   "tetelek": [
-    { "csoport": "napijegy", "tetel": "Napijegy, 1 bot", "egyseg": "nap", "ar": null },
-    { "csoport": "napijegy", "tetel": "Napijegy, 2 bot", "egyseg": "nap", "ar": null },
-    { "csoport": "ejszakai", "tetel": "24 órás jegy", "egyseg": "24 óra", "ar": null },
-    { "csoport": "kiegeszito", "tetel": "Áramvételezés", "egyseg": "nap", "ar": null },
-    { "csoport": "kiegeszito", "tetel": "Csónakdíj", "egyseg": "nap", "ar": null },
-    { "csoport": "szallas", "azonosito": "vendeghaz", "tetel": "Vendégház", "egyseg": "éj", "ar": null, "megjegyzes": "[x] fő · konyha, fürdő, terasz" },
-    { "csoport": "szallas", "azonosito": "sator", "tetel": "Sátrazás", "egyseg": "éj", "ar": null, "megjegyzes": "A horgászhelyed mellett" },
-    { "csoport": "szallas", "azonosito": "lakokocsi", "tetel": "Lakókocsi + áram", "egyseg": "éj", "ar": null, "megjegyzes": "Kijelölt helyeken, áramvételezéssel" }
+    {
+      "csoport": "napijegy",
+      "tetel": "Napijegy, 1 bot",
+      "egyseg": "nap",
+      "ar": 2500
+    },
+    {
+      "csoport": "napijegy",
+      "tetel": "Napijegy, 2 bot",
+      "egyseg": "nap"
+    },
+    {
+      "csoport": "ejszakai",
+      "tetel": "24 órás jegy",
+      "egyseg": "24 óra"
+    },
+    {
+      "csoport": "kiegeszito",
+      "tetel": "Áramvételezés",
+      "egyseg": "nap"
+    },
+    {
+      "csoport": "kiegeszito",
+      "tetel": "Csónakdíj",
+      "egyseg": "nap"
+    },
+    {
+      "csoport": "szallas",
+      "azonosito": "vendeghaz",
+      "tetel": "Vendégház",
+      "egyseg": "éj",
+      "megjegyzes": "[x] fő · konyha, fürdő, terasz"
+    },
+    {
+      "csoport": "szallas",
+      "azonosito": "sator",
+      "tetel": "Sátrazás",
+      "egyseg": "éj",
+      "megjegyzes": "A horgászhelyed mellett"
+    },
+    {
+      "csoport": "szallas",
+      "azonosito": "lakokocsi",
+      "tetel": "Lakókocsi + áram",
+      "egyseg": "éj",
+      "megjegyzes": "Kijelölt helyeken, áramvételezéssel"
+    }
   ]
 }

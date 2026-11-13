@@ -2,12 +2,21 @@ import { defineCollection, reference } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
-const datum = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Dátum: ÉÉÉÉ-HH-NN");
-const datumIdo = z
-  .string()
-  .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/, "Dátum és idő: ÉÉÉÉ-HH-NNTÓÓ:PP");
+// A Keystatic date/datetime mezője a YAML-ben dátumszerű szkalárt ír (idézőjel
+// nélkül), amit a betöltő natív Date-ként olvas vissza – ezért a kötött ISO-string
+// előtt visszaalakítjuk szöveggé (a Keystatic-mezők úgy építik a Date-et, hogy ez
+// az érték pontosan az eredeti string marad, időzóna-eltolás nélkül).
+const dateLike = (regex: RegExp, message: string, length: number) =>
+  z.preprocess(
+    (value) => (value instanceof Date ? value.toISOString().slice(0, length) : value),
+    z.string().regex(regex, message),
+  );
+const datum = dateLike(/^\d{4}-\d{2}-\d{2}$/, "Dátum: ÉÉÉÉ-HH-NN", 10);
+const datumIdo = dateLike(
+  /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/,
+  "Dátum és idő: ÉÉÉÉ-HH-NNTÓÓ:PP",
+  16,
+);
 const honapNap = z.string().regex(/^\d{2}-\d{2}$/, "Hónap és nap: HH-NN");
 const ora = z.string().regex(/^\d{2}:\d{2}$/, "Idő: ÓÓ:PP");
 
@@ -48,7 +57,9 @@ const arlista = defineCollection({
         azonosito: z.string().optional(),
         tetel: z.string(),
         egyseg: z.string(),
-        ar: z.number().int().nonnegative().nullable(),
+        // A Keystatic a kitöltetlen integer mezőt nem null-ként írja, hanem elhagyja
+        // a kulcsot – ezért .optional() is kell a .nullable() mellé.
+        ar: z.number().int().nonnegative().nullable().optional(),
         megjegyzes: z.string().optional(),
       }),
     ),
@@ -72,7 +83,8 @@ const tavak = defineCollection({
 });
 
 const telepitesek = defineCollection({
-  loader: glob({ pattern: "*.md", base: "./src/content/telepitesek" }),
+  // .yaml, nem .md: nincs hosszú szöveg, csak adat (Keystatic-kompatibilitás).
+  loader: glob({ pattern: "*.yaml", base: "./src/content/telepitesek" }),
   schema: ({ image }) =>
     z.object({
       datum,
@@ -99,7 +111,8 @@ const telepitesek = defineCollection({
 });
 
 const versenyek = defineCollection({
-  loader: glob({ pattern: "*.md", base: "./src/content/versenyek" }),
+  // .yaml, nem .md: nincs hosszú szöveg, csak adat (Keystatic-kompatibilitás).
+  loader: glob({ pattern: "*.yaml", base: "./src/content/versenyek" }),
   schema: z.object({
     nev: z.string(),
     to: reference("tavak"),
