@@ -3,18 +3,26 @@ import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "@astrojs/sitemap";
 import react from "@astrojs/react";
 import keystatic from "@keystatic/astro";
+import cloudflare from "@astrojs/cloudflare";
 import { SITE_URL } from "./src/consts.ts";
 import { isNoindexRoute } from "./src/utils/seo.ts";
 
 export default defineConfig({
   site: SITE_URL,
+  // A Keystatic admin (/keystatic, /api/keystatic) kiszolgálásához – ezek az
+  // egyetlen útvonalak, amik szerveroldalon futnak (prerender: false), minden
+  // más oldal továbbra is build-kor előre renderelt.
+  // "compile": a képek build-kor, Sharp-pal készülnek (ahogy eddig is), nem kell
+  // hozzá a fizetős Cloudflare Images binding (nincs futásidejű képátalakítás).
+  adapter: cloudflare({ imageService: "compile" }),
+  // Nincs Astro.session-t használó kód (a Keystatic Cloud a saját, kliensoldali
+  // hitelesítését használja, nem ezt) – kikapcsolva, hogy az adapter ne várjon
+  // (és ne hozzon létre) egy KV-névteret csak a session-bindinghoz.
+  session: false,
   integrations: [
     sitemap({
       filter: (page) => !isNoindexRoute(new URL(page).pathname),
     }),
-    // A Keystatic admin (/keystatic, /api/keystatic) kiszolgálásához – ezek az
-    // egyetlen útvonalak, amik szerveroldalon futnak (prerender: false). A build
-    // adapterét ehhez a 2. körben, a Cloud-telepítéssel együtt kötjük be.
     react(),
     keystatic(),
   ],

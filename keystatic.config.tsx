@@ -3,10 +3,17 @@
  * ugyanazok a fájlok, ugyanazok a mezőnevek – a Keystatic csak szerkesztőfelület,
  * az oldal továbbra is az Astro content collectionsből épül.
  *
- * Fejlesztésben: storage.kind = "local" (ez a fájl írja a helyi git working copy-t).
- * Élesen (2. kör): storage.kind = "cloud", cloud.project = "bcm-kovacshida/kovacshidaitavak".
+ * Fejlesztésben (`astro dev`): storage.kind = "local" (ez a fájl írja a helyi git
+ * working copy-t). Build/éles környezetben (Cloudflare): storage.kind = "cloud" –
+ * ott a Keystatic Cloud a GitHub-fiókunkon keresztül, saját, kliensoldali
+ * hitelesítéssel ír a repóba; ehhez a mi szerverünknek (a /api/keystatic
+ * végpontnak) nincs dolga, se titkos kulcs, se KV-kötés nem kell.
  */
 import { collection, config, fields, singleton } from "@keystatic/core";
+
+const storage = import.meta.env.PROD
+  ? ({ kind: "cloud" } as const)
+  : ({ kind: "local" } as const);
 
 const honapNapMinta = { regex: /^\d{2}-\d{2}$/, message: "HH-NN" };
 const oraMinta = { regex: /^\d{2}:\d{2}$/, message: "ÓÓ:PP" };
@@ -24,7 +31,8 @@ function BcmJel() {
 }
 
 export default config({
-  storage: { kind: "local" },
+  storage,
+  cloud: { project: "bcm-kovacshida/kovacshidaitavak" },
   ui: {
     brand: { name: "BCM Kovácshida", mark: BcmJel },
   },
