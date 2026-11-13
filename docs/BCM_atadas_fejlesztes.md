@@ -150,11 +150,12 @@ Figma-változógyűjtemény: „Web · Tipográfia” (`VariableCollectionId:788
 ### Előkészítés (Norman)
 - Keystatic Cloud-fiók, csapat (pl. `bcm`) és projekt, a `normanpal/kovacshidaitavak` repóhoz kötve (a Keystatic GitHub-appja telepítve a repóra).
 - A titkár meghívása a csapatba (ingyenes csomag: max. 3 fő).
+- **Kész (2026. 11. 13.):** Keystatic Cloud projekt **`bcm-kovacshida/kovacshidaitavak`**, a `normanpal/kovacshidaitavak` repóhoz kötve, helyi fejlesztés engedélyezve. Project URL-ek: `https://www.kovacshidaitavak.hu` (elsődleges) és `https://kovacshidaitavak.norman-pal0320.workers.dev` (előnézet).
 
 ### Telepítés
 - Csomagok: `@keystatic/core`, `@keystatic/astro`, `@astrojs/react` (az admin felülete React), `@astrojs/cloudflare` (adapter). `@astrojs/markdoc` csak akkor, ha a `.md` mentés Markdoc-integráció nélkül nem megy – **ellenőrizni**.
 - `astro.config`: `output: "static"` marad, `adapter: cloudflare()`, `integrations: [react(), keystatic()]`. Minden oldal előre renderelt; csak a `/keystatic` és az `/api/keystatic` fut szerveroldalon (Workers). A Cloudflare-telepítés emiatt statikus assetekről Worker + assetekre vált – a `wrangler` beállítást ehhez igazítani, és ellenőrizni, kell-e KV / sessions-binding.
-- `keystatic.config.ts`: fejlesztéskor `storage: { kind: "local" }`, élesen `{ kind: "cloud" }` + `cloud: { project: "CSAPAT/PROJEKT" }`. Márka az admin felületen: név „BCM Kovácshida”, jel: a BCM tömör jel.
+- `keystatic.config.ts`: fejlesztéskor `storage: { kind: "local" }`, élesen `{ kind: "cloud" }` + `cloud: { project: "bcm-kovacshida/kovacshidaitavak" }`. Márka az admin felületen: név „BCM Kovácshida”, jel: a BCM tömör jel.
 - A `/keystatic` útvonal `noindex`, és ne kerüljön a sitemapbe.
 
 ### Séma: gyűjtemények → Keystatic
