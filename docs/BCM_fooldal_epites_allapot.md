@@ -64,12 +64,20 @@ Az 1–18. pont kész (lásd fent).
     - **Javítás iránya:** a nav helye a folyásban nyitott menünél is maradjon meg (a fejléc tartója tartsa a magasságát, csak a menülap legyen `position: fixed; inset: 0`), és a menü nyitása ne változtasson a háttér görgetési pozícióján (ha kell görgetésgátlás, a menülap kapjon `overscroll-behavior: contain`-t, a body-t ne pozicionáld át).
     - **Elvárt:** nyitáskor és záráskor semmi nem mozdul el a háttérben; a nav és az info-sor pontosan ott marad, ahol nyitás előtt volt. Ellenőrizni képkockánként (rögzítés vagy lassított animáció), 375 px-en, az oldal tetején és görgetve is.
 23. **GYIK modal bezárásakor a képernyő tetején halványan látszik a bezáródó ablak** (mobil, a felvételen Safariban egyértelmű: a kérdés, a válasz és a „Bezárás” a képernyő tetején, a Gyors infó cellái fölött halványul el). Ok: zárás közben a `<dialog>` kikerül a top layerből (a Safari nem támogatja az `overlay` átmenetet), elveszti a `:modal` UA-pozicionálását, és a halványulás az alapértelmezett, oldal tetejére eső helyén fut le. Javítás: a dialógus pozíciója ne a UA `:modal` stílusán múljon (saját `position: fixed`, `inset-inline: 0`, `inset-block-end: 0` mobilon, középen desktopon), vagy ahol az `overlay` átmenet nem támogatott, a zárás animáció nélkül történjen (`@supports`). Nyitáskor maradjon az animáció (a felvételen a nyitás rendben van).
-24. **Favicon, Apple touch ikon** – a `public/favicon.svg` és a `favicon.ico` **még a Lumos alapértelmezettje**, cserélni kell a BCM jelre:
-    - `favicon.svg`: tömör BCM jel, világos módban grafit, sötét módban tört fehér (SVG-n belüli `@media (prefers-color-scheme: dark)`);
-    - `favicon.ico` (16 + 32 px): tartalék, főleg Safari és régebbi böngészők – a jel tört fehér négyzet alapon, hogy világos és sötét fülön is látsszon;
-    - `apple-touch-icon.png` 180 × 180, átlátszóság nélkül (`<link rel="apple-touch-icon" href="/apple-touch-icon.png">`);
-    - opcionálisan `site.webmanifest` 192 és 512 px-es ikonnal (Android kezdőképernyő).
-    A fájlokat a claude.ai-oldal készíti el és teszi a `public/`-ba; a Claude Code feladata a `BaseHead.astro` `<link>` sorainak beállítása és az ellenőrzés.
+24. **Favicon, Apple touch ikon, manifest.** A `public/`-ban **helykitöltők** vannak (szürke négyzetek, 2026. 11. 13.); a végleges fájlokat Norman cseréli ugyanezekre a nevekre. A Lumos alapértelmezett `favicon.svg`-je törölve.
+    - `favicon-light.svg`, `favicon-dark.svg` – világos és sötét böngészőtémához;
+    - `favicon.ico` (16 + 32 px) – tartalék (Safari, régebbi böngészők);
+    - `apple-touch-icon.png` (180 × 180, átlátszóság nélkül);
+    - `icon-192.png`, `icon-512.png` + `site.webmanifest` (Android kezdőképernyő).
+    **Claude Code feladata** a `BaseHead.astro` `<link>` sorainak átírása (a mostani `/favicon.svg` hivatkozás 404-re fut):
+    ```html
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href="/favicon-light.svg" media="(prefers-color-scheme: light)" />
+    <link rel="icon" type="image/svg+xml" href="/favicon-dark.svg" media="(prefers-color-scheme: dark)" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    ```
+    Ellenőrizni Chrome-ban világos és sötét rendszertémával (a fülön váltson a favicon), és hogy egyik fájl sem ad 404-et.
 
 ## Hátra (a javítások után)
 - `noindex` a workers.dev előnézetre (`X-Robots-Tag` vagy `robots.txt`); élesen nem.
