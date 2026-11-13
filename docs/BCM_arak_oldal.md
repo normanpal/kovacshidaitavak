@@ -1,21 +1,23 @@
 # BCM Kovácshida – Árak oldal (`/arak`, „Jegyek és árak”) – v0.1, 2026. 11. 13.
 
-*Figma: „Web” oldal, `04 · Árak oldal (/arak)` szekció (`909:280`) – desktop `909:281`, a Napijegyek B változata `911:334`. Mobil: a változat kiválasztása után.*
+*Figma: „Web” oldal, `04 · Árak oldal (/arak)` szekció (`909:280`) – desktop `909:281`. Mobil: következő lépés.*
 
 ## Döntések (Norman, 2026. 11. 13.)
 - A mostani oldal tartalmából marad: napijegyek, területi engedélyek, horgászidő + éjszakai szabályok, kiegészítő díjak, tagfelvétel, nyitvatartás-szezonok. A szállás csak az oldal végén, egy sorban (külön oldala lesz).
 - Napijegyek csoportosítása: **„Halat vihetsz haza”** (pártoló jegyek) és **„Fogd meg, engedd vissza”** (sportjegyek).
 - A „külsős” sor marad, ahogy van; később pontosítjuk.
-- Az árak megjelenése: **A** árlista-tábla vagy **B** letisztított kártyák – Norman választ a Figmában.
+- A napijegyek megjelenése: **kártyák** (B változat; Norman, 2026. 11. 13.: a tábla túl egyhangú lenne). Kártyánként: név, feltételek soronként, alul „Ár, bruttó” + ár; a kártyákat függőleges vonal választja el (rés nélkül, a főoldali listák mintájára). Pártoló jegyek 4 × 3 hasáb, sportjegyek 3 × 4 hasáb. Az engedélyek, a kiegészítő díjak és a nyitvatartás vonalas tábla marad.
+- A Horgászidő a kiegészítő díjak után, a tagság (halasítás) előtt.
+- Több fotó (a szöveges oldal miatt): fejléc (széles), Kiegészítő díjak (4:5, a cím alatt, bal hasábban), Horgászidő (széles, a szakasz elején).
 
 ## Felépítés (desktop)
 | # | Szakasz | Tartalom |
 |---|---|---|
-| – | Fejléc | Címke „Horgászat · Jegyek és árak”, H1 „Napijegy 2 500 Ft-tól.”, bevezető; jobbra „Mi kell a napijegyhez?” (állami horgászjegy, egyesületi tagság, személyazonosító okmány) + a külsős sor; fotó-helykitöltő |
-| 01 | Napijegyek | Két tábla (pártoló / sport), fizetés a halőrháznál + 8 kártyalogó-helykitöltő |
-| 02 | Horgászidő | Nappal / Éjszaka szöveg; „Éjszaka, tavanként” tábla (partról / csónakból) |
-| 03 | Éves területi engedélyek | I., II., Ifi és kedvezményes, Gyermek – összetevőkkel és végösszeggel |
-| 04 | Csónak, kézikocsi, lakókocsi | 5 kiegészítő díj |
+| – | Fejléc | Címke „Horgászat · Jegyek és árak”, H1 „Napijegy 2 500 Ft-tól.”, bevezető; jobbra „Mi kell a napijegyhez?” (állami horgászjegy, egyesületi tagság, személyazonosító okmány) + a külsős sor; széles fotó (a halőrház vagy a part, napijegyváltás közben) |
+| 01 | Napijegyek | Kártyák két csoportban (pártoló / sport), fizetés a halőrháznál + 8 kártyalogó-helykitöltő |
+| 02 | Éves területi engedélyek | I., II., Ifi és kedvezményes, Gyermek – összetevőkkel és végösszeggel |
+| 03 | Csónak, kézikocsi, lakókocsi | 5 kiegészítő díj; 4:5 fotó (csónakok a stégnél) |
+| 04 | Horgászidő | Széles fotó (éjszakai horgászat, szürkület); Nappal / Éjszaka szöveg; „Éjszaka, tavanként” tábla |
 | 05 | Tagság (erdőzöld) | „Legyél BCM-tag.”, új tagfelvételi díj (halasítás) 195 000 Ft, link: Alapszabály |
 | 06 | Halőrház nyitvatartás | 4 szezon, az aktuális narancs jelzéssel és „Most” címkével (dátumból számolva) |
 | 07 | Szállás (utalás) | „Több napra jönnél?” + egy mondat + „Szállás →” |
