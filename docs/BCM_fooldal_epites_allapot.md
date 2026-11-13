@@ -53,6 +53,19 @@ Az 1–18. pont kész (lásd fent).
 
 *(Nincs nyitott pont.)*
 
+### További javítások (Norman, 2026. 11. 13.)
+19. **Gyors infó, Napijegy: még egy kártyalogó-helykitöltő** (7 → 8; `GyorsInfo.astro`, `length: 7` → 8). Mobilon is férjen ki, vagy törjön szabályosan.
+20. **Nav – Blog lenyíló szélessége = a Blog menüpont szélessége** (a menüpont rácscellájának szélessége). Ami nem fér ki, törjön új sorba. A Kapcsolat lenyíló maradjon, ahogy van, hacsak nem egyszerűbb ugyanazt a szabályt alkalmazni rá is (ezt jelezd).
+21. **Szállás görgető: a balra kigörgetett fotókat ne vágja le a szülő elem** – a sáv a bal oldalon is fusson ki a viewport széléig, ahogy jobbra. A görgetés kezdőpozíciója és a snap maradjon a rácshoz igazítva (`scroll-padding-inline-start` a `--site-margin`-nal / a tartalom bal szélével), a gombok és az egérhúzás (18.) működjön tovább.
+22. **Mobil (Chrome és Safari): layout shift a nav menü nyitásakor.** Norman videóján több ugrás látszik nyitáskor. Reprodukálni 375 px-en, Chrome mobilemulációban és ha lehet Safariban (iOS szimulátor / Web Inspector). Valószínű okok, ellenőrizni: a görgetés letiltása (`overflow: hidden`) a nyitáskor visszaugrasztja a görgetési pozíciót, ettől előjön az info-sor (11.) és visszanő a nav (88 ↔ 56 px, 10.); a menülap magassága `vh` vs. `svh`/`dvh`; késleltetett betűtípus vagy ikon. Elvárt: a menü nyitása és zárása semmit nem mozdít el a háttérben, a nav és az info-sor pontosan ott marad, ahol nyitás előtt volt.
+23. **GYIK modal bezárásakor a képernyő tetején halványan látszik a bezáródó ablak** (mobil, Chrome és Safari). Valószínű ok: zárás közben a `<dialog>` kikerül a top layerből (a Safari nem támogatja az `overlay` átmenetet), elveszti a `:modal` UA-pozicionálását, és a halványulás az alapértelmezett, oldal tetejére eső helyén fut le. Javítás: a dialógus pozíciója ne a UA `:modal` stílusán múljon (saját `position: fixed`, `inset`, alsó lap mobilon), vagy ahol az `overlay` átmenet nem támogatott, a zárás animáció nélkül történjen (`@supports`). Nyitáskor maradjon az animáció.
+24. **Favicon, Apple touch ikon** – a `public/favicon.svg` és a `favicon.ico` **még a Lumos alapértelmezettje**, cserélni kell a BCM jelre:
+    - `favicon.svg`: tömör BCM jel, világos módban grafit, sötét módban tört fehér (SVG-n belüli `@media (prefers-color-scheme: dark)`);
+    - `favicon.ico` (16 + 32 px): tartalék, főleg Safari és régebbi böngészők – a jel tört fehér négyzet alapon, hogy világos és sötét fülön is látsszon;
+    - `apple-touch-icon.png` 180 × 180, átlátszóság nélkül (`<link rel="apple-touch-icon" href="/apple-touch-icon.png">`);
+    - opcionálisan `site.webmanifest` 192 és 512 px-es ikonnal (Android kezdőképernyő).
+    A fájlokat a claude.ai-oldal készíti el és teszi a `public/`-ba; a Claude Code feladata a `BaseHead.astro` `<link>` sorainak beállítása és az ellenőrzés.
+
 ## Hátra (a javítások után)
 - `noindex` a workers.dev előnézetre (`X-Robots-Tag` vagy `robots.txt`); élesen nem.
 - Tartalmi ellentmondás: kiemelt szám 30 ha, a három tó összege 28,4 ha.
