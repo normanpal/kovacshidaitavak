@@ -85,6 +85,6 @@ Az 1–18. pont kész (lásd fent).
 - Facebook-link: valódi oldal URL-je.
 - 768 / 1024 px ellenőrzés, billentyűzetes bejárás, `prefers-reduced-motion`.
 - A Lumos skillek közül a `lumos-import-figma` csak útmutatóként volt használva (a `convert.mjs` nem futott); a `lumos-audit-props` még nem futott.
-- **Hero videó optimalizálása:** a `public/video/bcm_hero.mp4` 23,8 MiB, 8,8 Mbit/s (1920 × 1080, 22,6 mp) – túl nehéz egy háttérvideóhoz. Cél: 2–2,5 Mbit/s, kb. 6–7 MB, ugyanazzal a fájlnévvel; mellé `poster` állókép az első kockából (`public/video/bcm_hero.jpg`), és a `HeroMain` kapjon `poster` propot. A tömörítést a claude.ai-oldal elvégezheti.
+- **Hero videó:** tömörítve (2026. 11. 13.): `public/video/bcm_hero.mp4` 23,8 MiB → 6,1 MiB (H.264, 1920 × 1080, ~2,3 Mbit/s, hang nélkül, `faststart`). Állókép kész: `public/video/bcm_hero.jpg` (első kocka). **Claude Code:** a `HeroMain` kapjon `poster` propot, és az `index.astro` adja át: `poster="/video/bcm_hero.jpg"`; `prefers-reduced-motion` esetén az állókép látszik, a videó nem indul.
 - Kártyalogók, térképkép, fotók.
 - Nem megtervezett: Blog lenyíló, megamenü 6. pont (Alapszabály) – Figmában.
