@@ -7,6 +7,10 @@
 - Napijegyek csoportosítása: **„Halat vihetsz haza”** (pártoló jegyek) és **„Fogd meg, engedd vissza”** (sportjegyek).
 - A „külsős” sor marad, ahogy van; később pontosítjuk.
 - A napijegyek megjelenése: **kártyák** (B változat; Norman, 2026. 11. 13.: a tábla túl egyhangú lenne). Kártyánként: név, feltételek soronként, alul „Ár, bruttó” + ár; a kártyákat függőleges vonal választja el (rés nélkül, a főoldali listák mintájára). Pártoló jegyek 4 × 3 hasáb, sportjegyek 3 × 4 hasáb. Az engedélyek, a kiegészítő díjak és a nyitvatartás vonalas tábla marad.
+- **Frissítés dátuma:** a Napijegyek címe alatt „Minden ár bruttó. Frissítve: [dátum].” – a dátum a CMS-ből jön (a `beallitasok` › `arakFrissitve` mező, vagy automatikusan az `arlista` legutóbb módosított bejegyzéséből). A kártyákon nincs külön „Ár, bruttó” címke.
+- **Pártoló jegyek neve** mindig „… pártoló jegy” (Norman: nem szép, de fontos), a sportjegyeké „… sportjegy”.
+- **Ugrólinkek** a fejléc alján (oldalon belüli horgonyok): 01 Napijegyek · 02 Területi engedélyek · 03 Díjak · 04 Horgászidő · 05 Tagság · 06 Nyitvatartás; mobilon tördelve.
+- **Aktív menüpont** (minden aloldalra): a nav cellájában a felirat erdőzöld, a cella alján 3 px-es erdőzöld vonal. Az Árak oldalon a „Horgászat” aktív.
 - A Horgászidő a kiegészítő díjak után, a tagság (halasítás) előtt.
 - Több fotó (a szöveges oldal miatt), mind **teljes képszélességű, kifutó**: a fejléc alján, a Napijegyek és a Területi engedélyek között, és a Horgászidő elején.
 - A fejlécben a bevezető alatt a **8 fizetési logó** (desktop 40 × 26, mobil 32 × 21 px) + „Fizetés a halőrháznál: bankkártya, OTP SZÉP-kártya”.
@@ -40,4 +44,4 @@ Cél: a titkár minden árat és szabályt a CMS-ben ír át, a kódhoz nem kell
 - Mi a különbség az I. és a II. területi engedély között? (A Figmában narancs megjegyzés.)
 - A „külsős” feltétel pontos megfogalmazása (Norman: később).
 - Fotó a fejlécbe: a halőrház vagy a part, napijegyváltás közben (fotózási lista).
-- Árak érvényessége (melyik évre) – a CMS-ben `ervenyes` mező kell-e.
+- ~~Árak érvényessége~~ – „Frissítve: [dátum]” a CMS-ből (Norman, 2026. 11. 13.).
