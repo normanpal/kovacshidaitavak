@@ -138,9 +138,51 @@ Figma-változógyűjtemény: „Web · Tipográfia” (`VariableCollectionId:788
 - **Nyitvatartás-jelzés:** „Ma nyitva · 07.00–18.00” + narancs négyzet, az aktuális szezonból (`beallitasok` › nyitvatartás); a nyitva/zárva állapot megjelenítése még nyitott (webstratégia).
 - Telepítések: összes kg, darab (kg / átlagsúly, 10-re kerekítve), „Idén eddig” – építéskor számolva; az eltelt napok a scriptből.
 
+## Keystatic beépítése (terv, 2026. 11. 13.)
+*Döntés és indok: docs/BCM_webstrategia.md, „CMS”. Ez a szakasz a megvalósítás lépései. A Keystatic bekötése önálló kör a Claude Code-ban, a főoldali javítások után; a csomagok telepítését ez a terv jóváhagyja (CLAUDE.md).*
+
+### Kötelező szabályok
+1. **Markdown** a hosszú szövegeknél (`.md` + frontmatter), nem Markdoc (`.mdoc`); minden más YAML / JSON.
+2. **Képek a repóban**, bejegyzésenként külön mappában; Keystatic Cloud Images nem.
+3. **A Keystatic-séma és a `content.config.ts` ugyanazokat a fájlokat és mezőneveket írja/olvassa** – a Keystatic csak szerkesztőfelület, az oldal továbbra is az Astro content collectionsből épül.
+4. A mezők **címkéi magyarul**, a titkár nyelvén (ezt látja nap mint nap): pl. „Jegy neve”, „Ár (Ft)”, „Feltételek”.
+
+### Előkészítés (Norman)
+- Keystatic Cloud-fiók, csapat (pl. `bcm`) és projekt, a `normanpal/kovacshidaitavak` repóhoz kötve (a Keystatic GitHub-appja telepítve a repóra).
+- A titkár meghívása a csapatba (ingyenes csomag: max. 3 fő).
+
+### Telepítés
+- Csomagok: `@keystatic/core`, `@keystatic/astro`, `@astrojs/react` (az admin felülete React), `@astrojs/cloudflare` (adapter). `@astrojs/markdoc` csak akkor, ha a `.md` mentés Markdoc-integráció nélkül nem megy – **ellenőrizni**.
+- `astro.config`: `output: "static"` marad, `adapter: cloudflare()`, `integrations: [react(), keystatic()]`. Minden oldal előre renderelt; csak a `/keystatic` és az `/api/keystatic` fut szerveroldalon (Workers). A Cloudflare-telepítés emiatt statikus assetekről Worker + assetekre vált – a `wrangler` beállítást ehhez igazítani, és ellenőrizni, kell-e KV / sessions-binding.
+- `keystatic.config.ts`: fejlesztéskor `storage: { kind: "local" }`, élesen `{ kind: "cloud" }` + `cloud: { project: "CSAPAT/PROJEKT" }`. Márka az admin felületen: név „BCM Kovácshida”, jel: a BCM tömör jel.
+- A `/keystatic` útvonal `noindex`, és ne kerüljön a sitemapbe.
+
+### Séma: gyűjtemények → Keystatic
+| Astro gyűjtemény | Keystatic | Formátum, megjegyzés |
+|---|---|---|
+| `beallitasok` (`altalanos.json`) | singleton „Általános beállítások” | JSON. Telefon, e-mail, cím, adószám, fizetés, közösségi linkek, **nyitvatartás szezonokkal** (név, kezdet `HH-NN`, vég `HH-NN`, nyit, zár). Új mezők: `tagfelveteliDij`, `kulsosSor`, `arakFrissitve` (dátum – vagy automatikusan az `arlista` utolsó módosításából). |
+| `arlista` | collection „Árak” | JSON, egy fájl = egy ár. Mezők: docs/BCM_arak_oldal.md („Tartalommodell”). Kategória választóval; az engedélyek végösszege számolt. |
+| `tavak` | collection „Tavak” | JSON / YAML + leírás. |
+| `telepitesek` | collection „Telepítések” | JSON / YAML: dátum, tó (hivatkozás), tételek (halfaj, kg). |
+| `versenyek` | collection „Versenyek” | JSON / YAML: név, kezdet, vég, tó, nevezés; beszámoló = hivatkozás a blogbejegyzésre. |
+| `blog` | collection „Blog” | **`.md`** (Markdown-mező `.md` kiterjesztéssel – a pontos Keystatic-beállítást ellenőrizni), kategória (Hír / Telepítés / Verseny), borítókép + galéria a bejegyzés saját képmappájában. |
+| `gyik` | collection „GYIK” | JSON / YAML: kérdés, válasz, kategória, „Kiemelt a főoldalon”, sorrend. Kiinduló lista: docs/BCM_gyik_gyujtes.md. |
+| `oldalak` | collection „Oldalak” | `.md`: Horgászrend, Házirend, Alapszabály, Egyesület stb. szövege. |
+
+### Képek
+- `fields.image` a bejegyzés saját mappájába (pl. `src/assets/blog/<slug>/`), relatív útvonallal, hogy az `astro:assets` optimalizálja.
+- **Feltöltéskori kicsinyítés:** GitHub Action a `src/assets/**` alá került új JPG/PNG/WebP képekre: max. 2400 px, ~80 % minőség (`sharp`), visszacommitolva. Ügyelni, hogy a visszacommit ne indítson végtelen ciklust (útvonal- és szerzőszűrő), és ne buildeljen kétszer feleslegesen.
+- 1 GB repóméret fölött: galériaképek Cloudflare R2-re (később).
+
+### Ellenőrzés
+- Helyben: `astro dev`, `/keystatic`, minden gyűjteményben egy szerkesztés → a fájl a várt helyen és formátumban változik, a `content.config.ts` validálja, az oldal frissül.
+- Élesben: belépés Keystatic Cloud-fiókkal (Norman és a titkár), mentés → commit a `main`-re → Cloudflare build → a változás megjelenik.
+- A nyitvatartás szezonjainak átírása után a főoldal, a lábléc és az Árak oldal ugyanazt mutatja.
+
 ## Nyitott (fejlesztés)
 - ~~CMS kiválasztása~~ – Keystatic Cloud (2026. 11. 13.; részletek és kötelező szabályok: docs/BCM_webstrategia.md, „CMS”). Ellenőrizni: a Stacki desktop / Studio helyi mód és a Keystatic ugyanazokat a gyűjteményfájlokat írják – a fájlformátum (Markdown + frontmatter / YAML / JSON) legyen közös.
 - Keystatic bekötése: `@keystatic/astro` + `@astrojs/cloudflare` adapter; az oldal statikus marad (prerender), csak a `/keystatic` és `/api/keystatic` útvonal fut szerveroldalon (Workers). Ellenőrizni, kell-e ehhez KV vagy más tár Cloud módban.
 - Képoptimalizálás feltöltéskor (a Keystatic nem kicsinyít): GitHub Action, ami a `src/content/**` alá került új JPG/PNG képeket max. 2400 px-re és ~80%-os minőségre (WebP vagy JPG) alakítja és visszacommitolja. Az Astro build közben a weboldalra a kisebb méreteket a `astro:assets` állítja elő.
 - Eseménymérés eszköze.
+- **Rendkívüli zárás** (ünnep, verseny, időjárás): most nincs rá mező, a szezonok évről évre ismétlődnek. Javaslat: `beallitasok` › `rendkivuliZaras` lista (dátumtól–dátumig, szöveg), amit a dátumscript a szezon elé helyez, és a hírsáv is megjelenít.
 - `test.astro` törlése vagy átalakítása rácsmintává.
