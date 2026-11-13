@@ -1,0 +1,12 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // FIGYELEM, Norman: ellenőrizd/igazítsd a Cloudflare projekt tényleges nevéhez.
+  // A mostani előnézet URL-je (kovacshidaitavak.norman-pal0320.workers.dev) alapján
+  // feltételezve, hogy a Worker neve "kovacshidaitavak" – ha a Cloudflare
+  // irányítópulton más néven fut, ezt kell átírni ugyanarra.
+  "name": "kovacshidaitavak",
+  "compatibility_date": "2026-11-13",
+  "assets": {
+    "directory": "./dist/client"
+  }
+}
