@@ -1,45 +1,70 @@
-<p align="center">
-  <img src=".github/assets/banner.png" alt="Lumos For Astro" width="720">
-</p>
+# BCM Kovácshida – kovacshidaitavak.hu
 
-<p align="center">
-  <a href="https://www.npmjs.com/package/create-lumos"><img alt="npm version" src="https://img.shields.io/npm/v/create-lumos?labelColor=1E1E1E&color=C6FB50"></a>
-  <a href="LICENSE"><img alt="license" src="https://img.shields.io/npm/l/create-lumos?labelColor=1E1E1E&color=C6FB50"></a>
-  <a href="https://github.com/lumosframework/lumos-for-astro/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/lumosframework/lumos-for-astro/actions/workflows/ci.yml/badge.svg"></a>
-</p>
+A BCM Kovácshida Horgászegyesület horgásztavainak weboldala: napijegyek és árak, tavak, telepítések, versenyek, szállás és blog.
 
-A component and styling framework for building Astro sites, designed around
-efficiency, scalability and accessibility.
+**Komoly horgászat. Valódi vizek.**
 
-Documentation lives at **[lumosframework.com](https://lumosframework.com)**.
+| | |
+|---|---|
+| Éles oldal | https://www.kovacshidaitavak.hu *(még a régi oldal)* |
+| Előnézet | https://kovacshidaitavak.norman-pal0320.workers.dev |
+| Fejlesztő | Norman |
 
-## Getting started
+## Technika
+
+- **[Astro](https://astro.build)** – statikus oldal, előre renderelve
+- **[Lumos for Astro](https://lumosframework.com)** – komponensek és stílusrendszer (plain CSS, custom propertyk)
+- **Keystatic** (Cloud mód) – szerkesztőfelület a tartalomhoz, a `/keystatic` útvonalon *(beépítés alatt)*
+- **GitHub + Cloudflare** – a `main` ágra küldött minden változás automatikusan élesedik
+- Betűtípus: Archivo, helyi fájlokból
+
+## Helyi fejlesztés
+
+Node.js 22 vagy újabb kell.
 
 ```sh
-npm create lumos@latest my-site
-```
-
-That scaffolds a new site from this repository and installs its dependencies
-with whichever package manager you ran it with. Then:
-
-```sh
-cd my-site
+npm install
 npm run dev
 ```
 
-| Script            | What it does                      |
-| ----------------- | --------------------------------- |
-| `npm run dev`     | Starts the dev server             |
-| `npm run build`   | Builds the site to `dist/`        |
-| `npm run preview` | Serves the built site             |
-| `npm run check`   | Type-checks every `.astro` file   |
-| `npm run format`  | Formats the project with Prettier |
+| Parancs | Mit csinál |
+|---|---|
+| `npm run dev` | Fejlesztői szerver: http://localhost:4321 |
+| `npm run build` | Éles build a `dist/` mappába |
+| `npm run preview` | A buildelt oldal helyi megtekintése |
+| `npm run check` | Típusellenőrzés |
+| `npm run format` | Formázás (Prettier) |
 
-## Documentation
+## Felépítés
 
-Component reference, styling guides and examples are at
-[lumosframework.com](https://lumosframework.com).
+```
+src/
+  components/   szakaszok, tartalomblokkok, nav, lábléc (Lumos-konvenciók szerint)
+  content/      tartalom: beállítások, árlista, tavak, telepítések, versenyek, blog, GYIK, oldalak
+  pages/        útvonalak (főoldal, aloldalak, .ics versenynaptár)
+  scripts/      dátumfüggő kijelzések (nyitvatartás, visszaszámlálás, hírsáv)
+  styles/       tokenek és segédosztályok
+public/         favicon, ikonok, hero videó
+docs/           tervezési és fejlesztési dokumentáció
+```
 
-## License
+A tartalom fájlként a repóban van (Markdown, JSON). Az árakat, a nyitvatartást, a telepítéseket és a blogot a szerkesztők a Keystatic felületén írják át; a változás commitként kerül a repóba, és a következő build után megjelenik.
 
-[MIT](LICENSE)
+## Dokumentáció
+
+| Fájl | Miről szól |
+|---|---|
+| [`docs/BCM_fooldal_epites_allapot.md`](docs/BCM_fooldal_epites_allapot.md) | Aktuális állapot és nyitott javítások – **innen indulj** |
+| [`docs/BCM_atadas_fejlesztes.md`](docs/BCM_atadas_fejlesztes.md) | Stack, tokenek, Lumos-szabályok, dinamikus adatok, Keystatic beépítése |
+| [`docs/BCM_webstrategia.md`](docs/BCM_webstrategia.md) | Sitemap, tartalommodell, tervezési döntések |
+| [`docs/BCM_arak_oldal.md`](docs/BCM_arak_oldal.md) | Az Árak oldal felépítése és tartalommodellje |
+| [`docs/BCM_gyik_gyujtes.md`](docs/BCM_gyik_gyujtes.md) | Gyűjtőlista a GYIK oldalhoz |
+| [`LUMOS.md`](LUMOS.md), [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md) | Kódkonvenciók és munkaszabályok |
+
+A tervek a Figmában vannak, a dizájnt és a döntéseket a claude.ai „BCM Brand refresh” projektjében vezetjük; a fejlesztés Claude Code-dal megy ebben a repóban.
+
+## Licenc
+
+© 2026 BCM Kovácshida Horgászegyesület. Minden jog fenntartva – részletek: [`LICENSE`](LICENSE).
+
+A felhasznált nyílt forrású összetevők (Lumos for Astro – MIT; Archivo betűtípus – SIL Open Font License) a saját licencük alatt állnak: [`LICENSE-THIRD-PARTY.md`](LICENSE-THIRD-PARTY.md).

@@ -1,21 +1,17 @@
-MIT License
+© 2026 BCM Kovácshida Horgászegyesület. Minden jog fenntartva.
 
-Copyright (c) 2026 Timothy Ricks
+A repó tartalma – a weboldal forráskódja, szövegei, képei, a BCM név, logó
+és arculati elemek – a BCM Kovácshida Horgászegyesület tulajdona.
+Előzetes írásbeli engedély nélkül nem másolható, nem terjeszthető,
+nem módosítható és más célra nem használható fel.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+A repóban található nyílt forrású összetevőkre a saját licencük vonatkozik,
+lásd: LICENSE-THIRD-PARTY.md.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+---
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+Copyright © 2026 BCM Kovácshida Horgászegyesület. All rights reserved.
+
+No part of this repository may be copied, distributed, modified or used
+without prior written permission. Third-party components remain under
+their own licenses, see LICENSE-THIRD-PARTY.md.
