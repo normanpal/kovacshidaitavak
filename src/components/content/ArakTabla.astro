@@ -196,10 +196,11 @@ const tipus = (i: number, n: number) => (i === 0 ? "name" : ar && i === n - 1 ? 
       }
     }
 
+    /* Two a row, any number of them: odd ones in columns 1–4, even ones in 6–9. */
     .arak-tabla_text {
       @media (width >= 48rem) {
-        grid-column: span 4;
-        & + & {
+        grid-column: 1 / span 4;
+        &:nth-child(even) {
           grid-column: 6 / span 4;
         }
       }

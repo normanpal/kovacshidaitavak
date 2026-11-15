@@ -25,6 +25,16 @@ const csoportok = [
     jegyek: await arlista("napijegy-sport"),
   },
 ].filter((cs) => cs.jegyek.length);
+
+// Desktop: at most 4 cards a row, every row filled with equal cards. The span of a
+// card on the 12-column grid is 12 / the number of cards in its row (4 → 3, 3 → 4,
+// 2 → 6, 1 → 12); the last row holds the remainder.
+const SOR = 4;
+const span = (i: number, n: number) => {
+  const teljesSorok = Math.floor(n / SOR);
+  const darab = Math.floor(i / SOR) < teljesSorok ? SOR : n % SOR;
+  return 12 / darab;
+};
 ---
 
 {render && csoportok.length > 0 && (
@@ -39,8 +49,8 @@ const csoportok = [
         <h3 class="text-style-h4" id={`napijegyek-${cs.id}`}>{cs.cim}</h3>
         <p class="arak-napijegyek_sub text-style-small">{cs.alcim}</p>
         <ul class:list={["arak-napijegyek_list", cs.id]} role="list">
-          {cs.jegyek.map(({ data: jegy }) => (
-            <li class="arak-napijegyek_card">
+          {cs.jegyek.map(({ data: jegy }, i) => (
+            <li class="arak-napijegyek_card" style={`--_span: ${span(i, cs.jegyek.length)}`}>
               <h4 class="text-style-h5">{jegy.nev}</h4>
               {jegy.feltetelek.length > 0 && (
                 <ul class="arak-napijegyek_terms" role="list">
@@ -82,8 +92,11 @@ const csoportok = [
       color: var(--text-2);
     }
 
-    /* Mobile: two cards a row, a line between them and under each row. Desktop: one row,
-       pártoló cards 3 columns wide, sport cards 4, the line between them in the gutter. */
+    /* Mobile: two cards a row, a line between them and under each row. Desktop: rows
+       of at most 4 cards on the 12-column grid, --_span wide (set per card). Within a
+       row the cards reach half a gutter into the gutter on each inner side and get it
+       back as padding: the text stays on the grid columns, the line between two cards
+       sits mid-gutter and the line between rows runs through the gutters too. */
     .arak-napijegyek_list {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -97,31 +110,40 @@ const csoportok = [
     }
 
     .arak-napijegyek_card {
+      --_fel: calc(var(--site-gutter) / 2);
       display: flex;
       flex-direction: column;
       padding-block: var(--space-5);
-      border-bottom: var(--border-width) solid var(--border);
-      &:nth-child(odd) {
-        padding-inline-end: calc(var(--site-gutter) / 2);
-      }
-      &:nth-child(even) {
-        padding-inline-start: calc(var(--site-gutter) / 2);
-        border-inline-start: var(--border-width) solid var(--border);
-      }
-      @media (width >= 64rem) {
-        grid-column: span 3;
-        &:nth-child(n) {
-          padding-inline: 0;
-          border-bottom: 0;
-          border-inline-start: 0;
+      @media (width < 64rem) {
+        border-bottom: var(--border-width) solid var(--border);
+        &:nth-child(odd) {
+          padding-inline-end: var(--_fel);
         }
-        & + & {
-          margin-inline-start: calc(var(--site-gutter) / -2);
-          padding-inline-start: calc(var(--site-gutter) / 2);
+        &:nth-child(even) {
+          padding-inline-start: var(--_fel);
           border-inline-start: var(--border-width) solid var(--border);
         }
-        .sport > & {
-          grid-column: span 4;
+      }
+      @media (width >= 64rem) {
+        grid-column: span var(--_span, 3);
+        margin-inline: calc(var(--_fel) * -1);
+        padding-inline: var(--_fel);
+        border-inline-start: var(--border-width) solid var(--border);
+        /* First card of a row: no line before it, flush with the grid. */
+        &:nth-child(4n + 1) {
+          margin-inline-start: 0;
+          padding-inline-start: 0;
+          border-inline-start: 0;
+        }
+        /* Last card of a row. */
+        &:nth-child(4n),
+        &:last-child {
+          margin-inline-end: 0;
+          padding-inline-end: 0;
+        }
+        /* Second row onwards: the line between the rows. */
+        &:nth-child(n + 5) {
+          border-top: var(--border-width) solid var(--border);
         }
       }
     }
