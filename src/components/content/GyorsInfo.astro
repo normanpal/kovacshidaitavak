@@ -476,7 +476,14 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       }
     }
 
+    /* 23.: own fixed position, so the dialog stays where it was while it closes. Safari has
+       no `overlay` transition: the dialog leaves the top layer (and the UA :modal position)
+       at the start of the fade, and would jump to the top of the page. z-index keeps it
+       above the nav for those frames. */
     .gyors-info_dialog {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
       width: 100%;
       max-width: 100%;
       max-height: 85svh;

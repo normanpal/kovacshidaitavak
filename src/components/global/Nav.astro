@@ -279,8 +279,10 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       nav.classList.add("is-closing");
       closeTimer = window.setTimeout(finishClose, 400);
     };
+    // The sheet is the menu (22.); its children's own animations bubble up too.
+    const sheet = nav.querySelector<HTMLElement>(".nav_menu");
     nav.addEventListener("animationend", (event) => {
-      if (event.target === nav && nav.classList.contains("is-closing")) finishClose();
+      if (event.target === sheet && nav.classList.contains("is-closing")) finishClose();
     });
 
     toggle.addEventListener("click", () => {
@@ -387,7 +389,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
         top var(--open-duration) var(--open-ease),
         --_bar-height var(--open-duration) var(--open-ease);
       /* Scrolling down tucks the info row above the viewport; scrolling up brings it back. */
-      /* :where() keeps this at .nav_wrap.is-info-hidden weight, so the open sheet's top: 0 still wins. */
+      /* The open mobile sheet keeps this as it is (22.): the info row stays tucked away. */
       &.is-info-hidden:not(:where(:has(.nav_info :focus-visible))) {
         top: calc(var(--_info-height) * -1);
       }
@@ -833,10 +835,10 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
         overflow: hidden;
       }
 
-      /* 10.: the sheet unrolls downward from the bar (clip-path) and its menu fades in. */
+      /* 10.: the sheet unrolls downward from the bar (clip-path) and its content fades in. */
       @keyframes nav-sheet-in {
         from {
-          clip-path: inset(0 0 calc(100% - var(--_sheet-head)) 0);
+          clip-path: inset(0 0 100% 0);
         }
         to {
           clip-path: inset(0);
@@ -847,7 +849,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
           clip-path: inset(0);
         }
         to {
-          clip-path: inset(0 0 calc(100% - var(--_sheet-head)) 0);
+          clip-path: inset(0 0 100% 0);
         }
       }
       @keyframes nav-menu-in {
@@ -857,69 +859,35 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
         }
       }
 
+      /* 22.: the nav itself never changes while the sheet is open – it stays sticky in the
+         flow with the same top and the same bar, so nothing behind it or in it moves (no
+         layout shift, no scroll-position change; Safari has no scroll anchoring to hide
+         one). Only the menu becomes the sheet: fixed, from just under the bar (and the
+         info row, if it is showing) to the bottom of the viewport, scrolling on its own. */
       .nav_wrap.is-open {
         --_sheet-head: calc(var(--_bar-height) + var(--_info-height));
-        animation: nav-sheet-in var(--open-duration) var(--open-ease);
-        position: fixed;
-        inset: 0;
-        top: 0;
-        .nav_menu {
-          animation: nav-menu-in var(--open-duration) var(--open-ease);
-        }
         &.is-info-hidden {
           --_sheet-head: var(--_bar-height);
         }
-        &.is-closing {
-          animation: nav-sheet-out var(--open-duration) var(--open-ease) forwards;
-          .nav_menu {
-            transition: opacity var(--open-duration) var(--open-ease);
-            opacity: 0;
-          }
-        }
-        overflow-y: auto;
-        overscroll-behavior: contain;
-        display: flex;
-        flex-direction: column;
-        .nav_info {
-          flex: none;
-        }
-        .nav_bar {
-          flex-grow: 1;
-          display: flex;
-          flex-direction: column;
-          border-bottom: 0;
-        }
-        .nav_bar_inner {
-          height: auto;
-          flex-grow: 1;
-          flex-wrap: wrap;
-          align-content: start;
-          width: 100%;
-          padding-inline-start: var(--site-margin);
-        }
-        .nav_logo,
-        .nav_toggle {
-          height: var(--_bar-height);
-        }
-        .nav_toggle {
-          margin-inline-end: 0;
-        }
         .nav_menu {
-          flex: 1 0 100%;
+          position: fixed;
+          inset: calc(var(--_sheet-head) + var(--border-width)) 0 0;
           display: flex;
           flex-direction: column;
           justify-content: space-between;
-          margin-inline-start: calc(var(--site-margin) * -1);
-          border-top: var(--border-width) solid var(--border);
-          min-height: calc(100svh - var(--_bar-height) - var(--_info-height));
-        }
-        /* The sheet keeps whatever the closed nav showed: no info row if it was tucked away. */
-        &.is-info-hidden {
-          .nav_info {
-            display: none;
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          background-color: var(--background);
+          animation: nav-sheet-in var(--open-duration) var(--open-ease);
+          > * {
+            animation: nav-menu-in var(--open-duration) var(--open-ease);
           }
-          .nav_menu {
-            min-height: calc(100svh - var(--_bar-height));
+        }
+        &.is-closing .nav_menu {
+          animation: nav-sheet-out var(--open-duration) var(--open-ease) forwards;
+          > * {
+            transition: opacity var(--open-duration) var(--open-ease);
+            opacity: 0;
           }
         }
         .nav_sheet_foot {

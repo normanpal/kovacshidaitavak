@@ -54,6 +54,18 @@
 - **Szállás görgető (21.):** a sáv balra is az ablak széléig fut. `--szallas-inset` = a tartalom bal szélének távolsága az ablak szélétől (`max(--site-margin, (100vw − --max-width-main) / 2)`); ugyanez a negatív margó, a padding és a `scroll-padding-inline-start`, így a kezdőpozíció és a snap mindig a tartalom bal szélére esik. JS nem változott (a gombok és a húzás a fotók egymáshoz viszonyított helyével számolnak). Ellenőrizve: kezdéskor, ←/→ gombbal, egérhúzással (előre, vissza) és 375 px-en görgetéssel az aktuális fotó mindig pontosan az eyebrow vonalán áll, a számláló követi; 1600 px-en a sáv bal széle a görgetősáv felével (7 px) túlnyúlik, ezt a `body` levágja, nem látszik.
 - Nincs vízszintes görgetés (a felhasználó számára; a `body` `overflow-x: clip` – a Tavak kép és a Szállás sáv jobbra kilógó pár pixele már korábban is így volt), nincs konzolhiba, `astro check` 0 hiba.
 
+### Javítások 22–23 – kész (2026. 11. 15., headless Edge-ben képkockánként mérve, 375 és 1440 px)
+- **Mobilmenü layout shift (22.):**
+    - **Mért ok:** nyitáskor a teljes `.nav_wrap` `position: fixed` lett, kikerült a folyásból. Az oldal tetején a `main` 89 px-et ugrott (89 → 0), görgetve a Chrome scroll anchoringja a `scrollY` állításával (1500 → 1411 → 1500) eltakarta, a Safari (nincs scroll anchoring) nem – ez a felvételen látott ugrás. Elrejtett info-sornál ráadásul a nav `top` átmenete nyitáskor −32 → 0, záráskor vissza csúsztatta a bart (logó, „Bezárás”).
+    - **Javítás (`Nav.astro`):** a nav nyitott menünél is `sticky` marad, ugyanazzal a `top`-pal és változatlan barral; csak a `.nav_menu` lesz a lap: `position: fixed`, a bar alsó szegélye alól (`--_sheet-head` + szegély, elrejtett info-sornál csak a bar) az ablak aljáig, saját görgetéssel (`overflow-y: auto`, `overscroll-behavior: contain`). A lefelé kinyíló `clip-path` animáció a menülapra, az áttűnés a lap tartalmára került; a zárás végét jelző `animationend` a menülapot figyeli. A `html` `overflow: hidden` maradt (nem változtat a görgetési pozíción).
+    - **Ellenőrizve (375 px, minden képkockán, nyitás és zárás):** az oldal tetején, lefelé görgetve (elrejtett info-sor) és visszagörgetve (látható info-sor) – a `scrollY`, a `main`, a logó és a gomb pozíciója egyetlen képkockán sem változik, kikapcsolt scroll anchoringgal (Safari-szimuláció) sem; a lap a bar szegélye alatt indul (89, ill. 57 px). A lapon belül kinyitott almenü a lapon belül görget, az Esc bezár; desktopon a mega- és a lenyíló menük változatlanok.
+- **GYIK modal zárás (23.):**
+    - **Mért ok** (Safari-szimuláció: `overlay` kivéve az átmenetből): zárás első képkockáján a dialógus elveszti a `:modal` állapotot, `fixed` → `absolute`, és 375 px-en az ablak aljáról a tetejére ugrik (565 → −65 px), 1440 px-en középről 84 px-re – ott halványul el.
+    - **Javítás (`GyorsInfo.astro`):** saját `position: fixed; inset: 0` (a meglévő margók: mobilon alul, desktopon középen) és `z-index` a nav fölött – a pozíció nem a UA `:modal` stílusán múlik.
+    - **Ellenőrizve:** Safari-szimulációval és anélkül, 375 és 1440 px-en: zárás közben minden képkockán a helyén marad, onnan halványul és csúszik le; nyitás animációja változatlan; Esc (valódi billentyűesemény), „Bezárás” és háttérre kattintás bezár.
+- **Nem tudtam ellenőrizni:** valódi iPhone Safarit – a Safari viselkedését Edge-ben szimuláltam (scroll anchoring ki, `overlay` átmenet ki). Norman, kérlek nézd meg telefonon is.
+- `astro check` 0 hiba, nincs konzolhiba.
+
 ## Keystatic (Norman, 2026. 11. 13.)
 **Előbb a CMS beépítése**, utána a 19–24. javítás. Terv és lépések: `docs/BCM_atadas_fejlesztes.md` › „Keystatic beépítése”. Projekt: `bcm-kovacshida/kovacshidaitavak` (Keystatic Cloud). Az `arlista` mezői: `docs/BCM_arak_oldal.md` › „Tartalommodell”. Az Árak oldal (`/arak`) megépítése külön kör, a Keystatic után.
 
@@ -109,7 +121,7 @@ Az 1–18. pont kész (lásd fent).
 *(Nincs nyitott pont.)*
 
 ### További javítások (Norman, 2026. 11. 13.)
-A 19–21. pont kész (lásd fent: „Javítások 19–21”); a 22–24. pont nyitott.
+A 19–23. pont kész (lásd fent: „Javítások 19–21”, „Javítások 22–23”); a 24. pont nyitott.
 
 19. **Gyors infó, Napijegy: még egy kártyalogó-helykitöltő** (7 → 8; `GyorsInfo.astro`, `length: 7` → 8). Mobilon is férjen ki, vagy törjön szabályosan.
 20. **Nav – Blog lenyíló szélessége = a Blog menüpont szélessége** (a menüpont rácscellájának szélessége). Ami nem fér ki, törjön új sorba. A Kapcsolat lenyíló maradjon, ahogy van, hacsak nem egyszerűbb ugyanazt a szabályt alkalmazni rá is (ezt jelezd).
