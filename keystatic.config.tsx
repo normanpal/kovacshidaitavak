@@ -70,6 +70,16 @@ export default config({
           label: "Árak frissítve (Árak oldal: „Minden ár bruttó. Frissítve: …”)",
           validation: { isRequired: true },
         }),
+        horgaszidoNappal: fields.text({
+          label: "Horgászidő – nappal (Árak oldal)",
+          multiline: true,
+          validation: { isRequired: true },
+        }),
+        horgaszidoEjszaka: fields.text({
+          label: "Horgászidő – éjszaka (Árak oldal; minden szabály és szám itt)",
+          multiline: true,
+          validation: { isRequired: true },
+        }),
         nyitvatartas: fields.array(
           fields.object({
             nev: fields.text({ label: "Szezon neve", validation: { isRequired: true } }),
@@ -193,6 +203,12 @@ export default config({
         melyseg: fields.text({ label: "Mélység" }),
         halfajok: fields.array(fields.text({ label: "Halfaj" }), { label: "Halfajok" }),
         horgaszhelyek: fields.integer({ label: "Horgászhelyek száma" }),
+        ejszakaPartrol: fields.text({
+          label: "Éjszaka partról (Árak oldal, pl. „Minden halfajra”)",
+        }),
+        ejszakaCsonakbol: fields.text({
+          label: "Éjszaka csónakból (Árak oldal, pl. „Csak ragadozó halra”)",
+        }),
         // Nincs directory: a kép a bejegyzés saját mappájába kerül.
         fotok: fields.array(fields.image({ label: "Fotó" }), {
           label: "Fotók",

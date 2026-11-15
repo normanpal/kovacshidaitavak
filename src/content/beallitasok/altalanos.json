@@ -10,8 +10,10 @@
   "fizetes": "Bankkártya · OTP SZÉP-kártya",
   "facebook": "https://www.facebook.com/KovacshidaitavakHuhorgaszto",
   "tagfelveteliDij": 195000,
-  "kulsosSor": "[Külsős feltétel – pontosítandó]",
+  "kulsosSor": "Tagság nélkül: „külsős” egységes állami horgászokmány 12 600 Ft + pártoló éves tagdíj 5 000 Ft = 17 600 Ft.",
   "arakFrissitve": "2026-11-15",
+  "horgaszidoNappal": "A napijegy a halőrház aktuális nyitvatartási idejére szól. Ebbe beletartozik a be- és kijelentkezés és a fogott halak bemutatása is.",
+  "horgaszidoEjszaka": "Az éjszakai horgászat a napi zárás előtt 1 órával kezdődik, és a másnapi nyitás után 1 óráig tart. Éjszakai napijeggyel csak egyesületi tag jelenlétében horgászhatsz; egy tag legfeljebb 2 vendéget hozhat.",
   "nyitvatartas": [
     {
       "nev": "Tavasz",

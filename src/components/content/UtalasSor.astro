@@ -1,0 +1,80 @@
+---
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Small label on the left, e.g. "Szállás". */
+  eyebrow: string;
+  /** Short question or title. */
+  cim: string;
+  /** One sentence. */
+  szoveg?: string;
+  /** Link target. */
+  href: string;
+  /** Link text. */
+  linkSzoveg: string;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, eyebrow, cim, szoveg, href, linkSzoveg, class: className } = Astro.props;
+---
+
+{render && cim && href && (
+  <div class:list={["utalas-sor_wrap", className]}>
+    <p class="utalas-sor_eyebrow text-style-eyebrow">{eyebrow}</p>
+    <h2 class="utalas-sor_title text-style-h4">{cim}</h2>
+    {szoveg && <p class="utalas-sor_text">{szoveg}</p>}
+    <a class="utalas-sor_link link text-style-ui" href={href}>
+      {linkSzoveg} <span class="arrow" aria-hidden="true">→</span>
+    </a>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .utalas-sor_wrap {
+      width: 100%;
+      display: grid;
+      align-items: start;
+      row-gap: var(--space-3);
+      padding-top: var(--space-5);
+      border-top: var(--border-width) solid currentcolor;
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        padding-top: var(--space-7);
+      }
+    }
+
+    .utalas-sor_eyebrow {
+      color: var(--text-2);
+      @media (width >= 64rem) {
+        grid-column: 1 / span 3;
+      }
+    }
+
+    .utalas-sor_title {
+      @media (width >= 64rem) {
+        grid-column: 4 / span 4;
+        margin-top: calc(var(--space-1) * -1);
+      }
+    }
+
+    .utalas-sor_text {
+      max-width: 45ch;
+      @media (width >= 64rem) {
+        grid-column: 8 / span 3;
+      }
+    }
+
+    .utalas-sor_link {
+      justify-self: start;
+      margin-top: var(--space-1);
+      @media (width >= 64rem) {
+        grid-column: 11 / span 2;
+        justify-self: end;
+        margin-top: 0;
+      }
+    }
+  }
+</style>

@@ -42,6 +42,8 @@ const beallitasok = defineCollection({
     kulsosSor: z.string().optional(),
     // Az Árak oldalon: „Minden ár bruttó. Frissítve: [dátum].”
     arakFrissitve: datum,
+    horgaszidoNappal: z.string(),
+    horgaszidoEjszaka: z.string(),
     nyitvatartas: z
       .array(
         z.object({
@@ -120,6 +122,9 @@ const tavak = defineCollection({
       melyseg: z.string().optional(),
       halfajok: z.array(z.string()).optional(),
       horgaszhelyek: z.number().int().optional(),
+      // Árak oldal, „Éjszaka, tavanként”. Üresen: a tó kimarad a táblából.
+      ejszakaPartrol: z.string().optional(),
+      ejszakaCsonakbol: z.string().optional(),
       fotok: z.array(image()).optional(),
     }),
 });

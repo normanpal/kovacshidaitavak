@@ -95,6 +95,28 @@ Terv: `docs/BCM_arak_oldal.md`, Figma „04 · Árak oldal (/arak)” (desktop 9
     - Főoldal 1440 és 375 px-en: „Napijegy 2 500 Ft-tól” mindenhol (nav info-sor, Gyors infó, Miért nálunk, CTA), a megamenüben „24 órás 5 000 Ft”, a Szállás árai változatlanok („[ár] Ft / éj”). Nincs vízszintes görgetés, nincs hibás erőforrás.
     - `astro check` 0 hiba, `astro build` hibátlan.
 
+### 2. kör – kész (2026. 11. 15.): az Árak oldal (`/arak`)
+- **Oldal:** `src/pages/arak.astro`, Lumos `Section`-ökből; az oldalon nincs CSS. Sorrend a Figma szerint: Fejléc → fotó → 01 Napijegyek → fotó → 02 Éves területi engedélyek → 03 Csónak, kézikocsi, lakókocsi → fotó → 04 Horgászidő → 05 Tagság (erdőzöld) → 06 Halőrház nyitvatartás → 07 Szállás-utalás.
+- **Új tartalomkomponensek (`src/components/content/`, Norman jóváhagyásával):**
+    - `ArakFejlec`: eyebrow, H1 a `napijegyTol()`-ból, nem törő szóközzel és kötőjellel („Napijegy 2 500 Ft‑tól.” – mobilon 2 sor, a „Ft-tól” nem törik); bevezető; 8 fizetési logó helykitöltő (40×26 / 32×21); „Fizetés a halőrháznál: …” a `beallitasok.fizetes`-ből; „Mi kell a napijegyhez?” + a `kulsosSor`; 6 ugrólink (mobilon „02 Engedélyek”).
+    - `ArakNapijegyek`: „Minden ár bruttó. Frissítve: [dátum]” (`arakFrissitve`); pártoló (4 × 3 hasáb) és sportjegy (3 × 4 hasáb) kártyák, a vonal a gutterben; mobilon 2 hasáb, soronként vonallal; a feltételek mobilon kis szöveggel (a Figma szerint egy sorba férnek).
+    - `ArakTabla`: közös vonalas tábla (valódi `<table>`, a sorok rácsban a Figma hasábszélességeivel; mobilon név + ár egy sorban, alatta a részletek kis szöveggel egy csak mobilon látszó cellában). Változatok: `ar` (az utolsó oszlop ár) és `cimkes` (mobilon „Partról: … · Csónakból: …”). Opcionális szöveghasábok a tábla fölött (Horgászidő: Nappal / Éjszaka), táblacím, megjegyzés (`nyitott`: narancs). A nyitvatartási sor „Most” jelzése build-kor számolt, a böngészőben a meglévő `datumok.ts` frissíti (`data-szezon` → `data-aktiv`) – ugyanabból a `beallitasok.nyitvatartas`-ból, mint a főoldal és a lábléc.
+    - `FotoSav`: teljes szélességű, kifutó fotó-helykitöltő felirattal (desktop 9:4, mobil 375:280), háromszor.
+    - `ArakTagsag`: „Legyél BCM-tag.”, a tagfelvételi díj a `tagfelveteliDij`-ből, link az Alapszabályra.
+    - `UtalasSor`: általános egysoros utalás (eyebrow, cím, mondat, link) – most a Szállásra; más aloldalak végén is használható.
+- **Új CMS-mezők (Norman döntése: minden szabály a CMS-ben, a komponensben nincs beégetett szabály):** `beallitasok.horgaszidoNappal`, `horgaszidoEjszaka` (a Figma szövegével, minden számmal); `tavak.ejszakaPartrol`, `ejszakaCsonakbol` (Szödönyi és Kertalja: partról minden halfajra, csónakból csak ragadozó; Új-tó: mindkettő minden halfajra; üresen a tó kimarad). A `kulsosSor` a mobil Figma valódi szövegét kapta („Tagság nélkül: „külsős” egységes állami horgászokmány 12 600 Ft + pártoló éves tagdíj 5 000 Ft = 17 600 Ft.”).
+- **Helykitöltő maradt:** az I./II. engedély különbsége (narancs megjegyzés a tábla alatt), a fotók, a fizetési logók.
+- **Ellenőrizve (headless Edge, valódi kattintással):**
+    - 1440 és 375 px teljes oldalas képeken, a Figmával szakaszonként összevetve.
+    - Nincs vízszintes görgetés.
+    - Mind a 6 ugrólink a saját szakaszára görget, a cím a nav alatt látszik (mindkét szélességen).
+    - A „Most” csak a Télnél aktív (2026. 11. 15.).
+    - A Keystatic-ban mentett ár (Kézikocsi-helydíj 2 100 Ft) azonnal megjelent az oldalon – visszaállítva.
+    - A négy új mező látszik a Keystatic-ban.
+    - `astro check` 0 hiba, `astro build` hibátlan, a sitemapben ott az `/arak`, nincs konzolhiba.
+- **Megjegyzés:** a dev szerver a sémaváltáskor (új kötelező mezők) egyszer elejtette a beállításokat („Hiányzik: …altalanos.json”) – újraindítás után rendben; buildet nem érint.
+- **Hátra (3. kör):** aktív menüpont a navban.
+
 ## Keystatic (Norman, 2026. 11. 13.)
 **Előbb a CMS beépítése**, utána a 19–24. javítás. Terv és lépések: `docs/BCM_atadas_fejlesztes.md` › „Keystatic beépítése”. Projekt: `bcm-kovacshida/kovacshidaitavak` (Keystatic Cloud). Az `arlista` mezői: `docs/BCM_arak_oldal.md` › „Tartalommodell”. Az Árak oldal (`/arak`) megépítése külön kör, a Keystatic után.
 

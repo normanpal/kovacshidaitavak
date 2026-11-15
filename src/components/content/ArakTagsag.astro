@@ -1,0 +1,91 @@
+---
+import { beallitasok, ft } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+
+const { tagfelveteliDij } = await beallitasok();
+---
+
+{render && (
+  <div class:list={["arak-tagsag_wrap", className]} id="tagsag">
+    <div class="arak-tagsag_intro">
+      <p class="arak-tagsag_eyebrow text-style-eyebrow">05 · Tagság</p>
+      <h2 class="text-style-h2">Legyél BCM-tag.</h2>
+      <p class="arak-tagsag_lead text-style-large">
+        Tagként éves területi engedéllyel horgászol, és részt veszel az egyesület életében.
+      </p>
+    </div>
+    <div class="arak-tagsag_fee">
+      <p class="arak-tagsag_eyebrow text-style-eyebrow">Új tagfelvételi díj (halasítás)</p>
+      <p class="arak-tagsag_price text-style-h1 tabular-nums">{ft(tagfelveteliDij)}</p>
+      <a class="arak-tagsag_link link text-style-ui" href="/alapszabaly">
+        Alapszabály és tagság <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .arak-tagsag_wrap {
+      width: 100%;
+      display: grid;
+      row-gap: var(--space-8);
+      scroll-margin-top: calc(var(--nav-height) + var(--space-4));
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .arak-tagsag_intro {
+      @media (width >= 64rem) {
+        grid-column: 1 / span 6;
+      }
+    }
+
+    .arak-tagsag_eyebrow {
+      margin-bottom: var(--space-2);
+      color: var(--text-2);
+      @media (width >= 64rem) {
+        margin-bottom: var(--space-3);
+      }
+    }
+
+    .arak-tagsag_lead {
+      max-width: 45ch;
+      margin-top: var(--space-5);
+    }
+
+    .arak-tagsag_fee {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      @media (width >= 64rem) {
+        grid-column: 8 / span 5;
+      }
+    }
+
+    .arak-tagsag_price {
+      white-space: nowrap;
+    }
+
+    .arak-tagsag_link {
+      align-self: stretch;
+      margin-top: var(--space-5);
+      padding-top: var(--space-4);
+      border-top: var(--border-width) solid var(--border);
+      @media (width >= 64rem) {
+        margin-top: var(--space-6);
+        padding-top: var(--space-5);
+      }
+    }
+  }
+</style>

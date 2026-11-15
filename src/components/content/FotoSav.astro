@@ -1,0 +1,38 @@
+---
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Placeholder caption: what the photo will show. */
+  felirat: string;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, felirat, class: className } = Astro.props;
+---
+
+{render && felirat && (
+  <figure class:list={["foto-sav_wrap", className]}>
+    <div class="foto-sav_image placeholder" aria-hidden="true">
+      <p class="foto-sav_caption text-style-eyebrow">Fotó · {felirat}</p>
+    </div>
+  </figure>
+)}
+
+<style is:global>
+  @layer components {
+    .foto-sav_wrap {
+      width: 100%;
+    }
+
+    .foto-sav_image {
+      aspect-ratio: 375 / 280;
+      place-items: end start;
+      padding: var(--space-4) max(var(--site-margin), (100% - var(--max-width-main)) / 2);
+      text-align: start;
+      @media (width >= 48rem) {
+        aspect-ratio: 9 / 4;
+      }
+    }
+  }
+</style>

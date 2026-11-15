@@ -1,0 +1,325 @@
+---
+interface Sor {
+  /** One text per column. */
+  cellak: string[];
+  /** Season as "HH-NN/HH-NN": the row gets the orange "Most" marker while it is current. */
+  szezon?: string;
+  /** Current at build time (datumok.ts refreshes it in the browser). */
+  aktiv?: boolean;
+}
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Anchor for the in-page links. */
+  id: string;
+  /** Section number, e.g. "02". */
+  nr: string;
+  /** Section title. */
+  cim: string;
+  /** Short text under the title. */
+  bevezeto?: string;
+  /** Paragraphs with their own titles above the table, side by side on desktop. */
+  szovegek?: { cim: string; szoveg: string }[];
+  /** Title right above the table. */
+  tablaCim?: string;
+  /** Column headings. */
+  oszlopok: string[];
+  /** Width of each column on desktop, in grid columns; they add up to 9. */
+  hasabok: number[];
+  /** Table rows. */
+  sorok: Sor[];
+  /** `ar`: the last column is a price, shown beside the name on mobile. `cimkes`: no price column; on mobile the details read "Heading: value". */
+  variant?: "ar" | "cimkes";
+  /** Note under the table. */
+  megjegyzes?: string;
+  /** The note is an open question (orange). */
+  nyitott?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const {
+  render = true,
+  id,
+  nr,
+  cim,
+  bevezeto,
+  szovegek = [],
+  tablaCim,
+  oszlopok,
+  hasabok,
+  sorok,
+  variant = "ar",
+  megjegyzes,
+  nyitott = false,
+  class: className,
+} = Astro.props;
+
+const ar = variant === "ar";
+const kisbetu = (s: string) => s.charAt(0).toLocaleLowerCase("hu") + s.slice(1);
+// Mobile: everything between the name and the price, on one line under them.
+const reszlet = (cellak: string[]) => {
+  const kozepso = cellak.slice(1, ar ? -1 : undefined);
+  return ar
+    ? kozepso.join(" · ")
+    : kozepso.map((c, i) => `${oszlopok[i + 1]}: ${kisbetu(c)}`).join(" · ");
+};
+const tipus = (i: number, n: number) => (i === 0 ? "name" : ar && i === n - 1 ? "value" : "mid");
+---
+
+{render && sorok.length > 0 && (
+  <div class:list={["arak-tabla_wrap", className]} id={id}>
+    <div class="arak-tabla_head">
+      <p class="arak-tabla_nr text-style-eyebrow">{nr}</p>
+      <h2 class="text-style-h2">{cim}</h2>
+      {bevezeto && <p class="arak-tabla_lead">{bevezeto}</p>}
+    </div>
+    <div class="arak-tabla_body">
+      {szovegek.length > 0 && (
+        <div class="arak-tabla_texts">
+          {szovegek.map((sz) => (
+            <div class="arak-tabla_text">
+              <h3 class="text-style-h4">{sz.cim}</h3>
+              <p class="arak-tabla_text_body">{sz.szoveg}</p>
+            </div>
+          ))}
+        </div>
+      )}
+      {tablaCim && <h3 class="arak-tabla_title text-style-h5">{tablaCim}</h3>}
+      <table class:list={["arak-tabla_table", variant]} role="table">
+        <thead class="arak-tabla_thead" role="rowgroup">
+          <tr class="arak-tabla_row" role="row">
+            {oszlopok.map((o, i) => (
+              <th
+                class:list={["arak-tabla_cell", "text-style-eyebrow", tipus(i, oszlopok.length)]}
+                style={`--_span: ${hasabok[i]}`}
+                scope="col"
+                role="columnheader"
+              >
+                {o}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody role="rowgroup">
+          {sorok.map((sor) => (
+            <tr
+              class="arak-tabla_row"
+              role="row"
+              data-szezon={sor.szezon}
+              data-aktiv={sor.szezon && sor.aktiv ? "" : undefined}
+            >
+              {sor.cellak.map((c, i) => (
+                <td
+                  class:list={[
+                    "arak-tabla_cell",
+                    tipus(i, sor.cellak.length),
+                    i === 0 && "text-style-h5",
+                    ar && i === sor.cellak.length - 1 && "text-style-h4 tabular-nums",
+                  ]}
+                  style={`--_span: ${hasabok[i]}`}
+                  role="cell"
+                >
+                  {i === 0 && sor.szezon ? (
+                    <span class="arak-tabla_season">
+                      <span class="arak-tabla_mark signal-square" aria-hidden="true" />
+                      {c}
+                      <span class="arak-tabla_now text-style-eyebrow">Most</span>
+                    </span>
+                  ) : (
+                    c
+                  )}
+                </td>
+              ))}
+              <td class="arak-tabla_cell mobil text-style-small" role="cell">{reszlet(sor.cellak)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {megjegyzes && (
+        <p class:list={["arak-tabla_note", "text-style-small", nyitott && "nyitott"]}>{megjegyzes}</p>
+      )}
+    </div>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .arak-tabla_wrap {
+      width: 100%;
+      display: grid;
+      row-gap: var(--space-6);
+      scroll-margin-top: calc(var(--nav-height) + var(--space-4));
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .arak-tabla_head {
+      @media (width >= 64rem) {
+        grid-column: 1 / span 3;
+      }
+    }
+
+    .arak-tabla_nr {
+      margin-bottom: var(--space-3);
+      color: var(--text-2);
+      @media (width >= 64rem) {
+        margin-bottom: var(--space-4);
+      }
+    }
+
+    .arak-tabla_lead {
+      margin-top: var(--space-4);
+      color: var(--text-2);
+      @media (width >= 64rem) {
+        margin-top: var(--space-5);
+      }
+    }
+
+    .arak-tabla_body {
+      min-width: 0;
+      @media (width >= 64rem) {
+        grid-column: 4 / span 9;
+      }
+    }
+
+    .arak-tabla_texts {
+      display: grid;
+      row-gap: var(--space-6);
+      margin-bottom: var(--space-8);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .arak-tabla_text {
+      @media (width >= 48rem) {
+        grid-column: span 4;
+        & + & {
+          grid-column: 6 / span 4;
+        }
+      }
+    }
+
+    .arak-tabla_text_body {
+      margin-top: var(--space-2);
+      @media (width >= 64rem) {
+        margin-top: var(--space-4);
+      }
+    }
+
+    .arak-tabla_title {
+      margin-bottom: var(--space-3);
+      @media (width >= 48rem) {
+        margin-bottom: var(--space-4);
+      }
+    }
+
+    /* Mobile: name and price on one line, the rest of the row under them in small
+       text (the .mobil cell). From 48rem: the columns of the design, on the 9-column
+       grid of the table's side. */
+    .arak-tabla_table {
+      width: 100%;
+      border-collapse: collapse;
+      border-top: var(--border-width) solid currentcolor;
+      @media (width >= 48rem) {
+        border-top: 0;
+      }
+    }
+
+    .arak-tabla_thead {
+      display: none;
+      @media (width >= 48rem) {
+        display: block;
+        border-bottom: var(--border-width) solid currentcolor;
+        .arak-tabla_row {
+          padding-block: 0 var(--space-3);
+          border-bottom: 0;
+        }
+        .arak-tabla_cell {
+          color: var(--text-2);
+        }
+      }
+    }
+
+    .arak-tabla_table tbody {
+      display: block;
+    }
+
+    .arak-tabla_row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      column-gap: var(--space-4);
+      row-gap: var(--space-2);
+      padding-block: var(--space-4);
+      border-bottom: var(--border-width) solid var(--border);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        padding-block: var(--space-5);
+      }
+    }
+
+    .arak-tabla_cell {
+      padding: 0;
+      text-align: start;
+      &.mid {
+        display: none;
+      }
+      &.value {
+        text-align: end;
+        white-space: nowrap;
+      }
+      &.mobil {
+        grid-column: 1 / -1;
+      }
+      .cimkes &.name {
+        grid-column: 1 / -1;
+      }
+      @media (width >= 48rem) {
+        grid-column: span var(--_span);
+        &.mid {
+          display: block;
+        }
+        &.mobil {
+          display: none;
+        }
+        .cimkes &.name {
+          grid-column: span var(--_span);
+        }
+      }
+    }
+
+    .arak-tabla_season {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .arak-tabla_mark,
+    .arak-tabla_now {
+      display: none;
+      [data-aktiv] & {
+        display: inline-block;
+      }
+    }
+
+    .arak-tabla_now {
+      margin-inline-start: var(--space-2);
+      color: var(--text-2);
+    }
+
+    .arak-tabla_note {
+      margin-top: var(--space-4);
+      color: var(--text-2);
+      &.nyitott {
+        color: var(--signal-500);
+      }
+    }
+  }
+</style>

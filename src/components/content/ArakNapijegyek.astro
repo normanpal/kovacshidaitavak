@@ -1,0 +1,151 @@
+---
+import { arlista, arOsszeg, beallitasok, datumHosszu, ft, parseYmd } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+
+const { arakFrissitve } = await beallitasok();
+const csoportok = [
+  {
+    id: "partolo",
+    cim: "Halat vihetsz haza",
+    alcim: "Pártoló jegyek",
+    jegyek: await arlista("napijegy-partolo"),
+  },
+  {
+    id: "sport",
+    cim: "Fogd meg, engedd vissza",
+    alcim: "Sportjegyek",
+    jegyek: await arlista("napijegy-sport"),
+  },
+].filter((cs) => cs.jegyek.length);
+---
+
+{render && csoportok.length > 0 && (
+  <div class:list={["arak-napijegyek_wrap", className]} id="napijegyek">
+    <p class="arak-napijegyek_nr text-style-eyebrow">01</p>
+    <h2 class="text-style-h2">Napijegyek</h2>
+    <p class="arak-napijegyek_note text-style-small">
+      Minden ár bruttó. Frissítve: {datumHosszu(parseYmd(arakFrissitve))}
+    </p>
+    {csoportok.map((cs) => (
+      <section class="arak-napijegyek_group" aria-labelledby={`napijegyek-${cs.id}`}>
+        <h3 class="text-style-h4" id={`napijegyek-${cs.id}`}>{cs.cim}</h3>
+        <p class="arak-napijegyek_sub text-style-small">{cs.alcim}</p>
+        <ul class:list={["arak-napijegyek_list", cs.id]} role="list">
+          {cs.jegyek.map(({ data: jegy }) => (
+            <li class="arak-napijegyek_card">
+              <h4 class="text-style-h5">{jegy.nev}</h4>
+              {jegy.feltetelek.length > 0 && (
+                <ul class="arak-napijegyek_terms" role="list">
+                  {jegy.feltetelek.map((f) => <li>{f}</li>)}
+                </ul>
+              )}
+              <p class="arak-napijegyek_price text-style-h3 tabular-nums">{ft(arOsszeg(jegy))}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .arak-napijegyek_wrap {
+      width: 100%;
+      scroll-margin-top: calc(var(--nav-height) + var(--space-4));
+    }
+
+    .arak-napijegyek_nr {
+      margin-bottom: var(--space-3);
+      color: var(--text-2);
+    }
+
+    .arak-napijegyek_note {
+      margin-top: var(--space-4);
+      color: var(--text-2);
+    }
+
+    .arak-napijegyek_group {
+      margin-top: var(--space-8);
+    }
+
+    .arak-napijegyek_sub {
+      margin-top: var(--space-2);
+      color: var(--text-2);
+    }
+
+    /* Mobile: two cards a row, a line between them and under each row. Desktop: one row,
+       pártoló cards 3 columns wide, sport cards 4, the line between them in the gutter. */
+    .arak-napijegyek_list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: var(--space-5);
+      border-top: var(--border-width) solid currentcolor;
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        border-bottom: var(--border-width) solid var(--border);
+      }
+    }
+
+    .arak-napijegyek_card {
+      display: flex;
+      flex-direction: column;
+      padding-block: var(--space-5);
+      border-bottom: var(--border-width) solid var(--border);
+      &:nth-child(odd) {
+        padding-inline-end: calc(var(--site-gutter) / 2);
+      }
+      &:nth-child(even) {
+        padding-inline-start: calc(var(--site-gutter) / 2);
+        border-inline-start: var(--border-width) solid var(--border);
+      }
+      @media (width >= 64rem) {
+        grid-column: span 3;
+        &:nth-child(n) {
+          padding-inline: 0;
+          border-bottom: 0;
+          border-inline-start: 0;
+        }
+        & + & {
+          margin-inline-start: calc(var(--site-gutter) / -2);
+          padding-inline-start: calc(var(--site-gutter) / 2);
+          border-inline-start: var(--border-width) solid var(--border);
+        }
+        .sport > & {
+          grid-column: span 4;
+        }
+      }
+    }
+
+    /* Small text in the two-column mobile cards, main text from 64rem (design). */
+    .arak-napijegyek_terms {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-1);
+      margin-top: var(--space-3);
+      font-size: var(--text-small);
+      @media (width >= 64rem) {
+        margin-top: var(--space-4);
+        font-size: var(--text-main);
+      }
+    }
+
+    .arak-napijegyek_price {
+      margin-top: auto;
+      padding-top: var(--space-5);
+      white-space: nowrap;
+      @media (width >= 64rem) {
+        padding-top: var(--space-7);
+      }
+    }
+  }
+</style>

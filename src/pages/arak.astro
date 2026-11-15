@@ -1,0 +1,144 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/wrapper/Section.astro";
+import ArakFejlec from "@/components/content/ArakFejlec.astro";
+import ArakNapijegyek from "@/components/content/ArakNapijegyek.astro";
+import ArakTabla from "@/components/content/ArakTabla.astro";
+import ArakTagsag from "@/components/content/ArakTagsag.astro";
+import FotoSav from "@/components/content/FotoSav.astro";
+import UtalasSor from "@/components/content/UtalasSor.astro";
+import {
+  arlista,
+  arOsszeg,
+  beallitasok,
+  ft,
+  szezonAktiv,
+  szezonIdo,
+  szezonIdoszak,
+  tavak,
+  most,
+} from "@/utils/bcm.ts";
+
+const beall = await beallitasok();
+const ma = most().datum;
+const kisbetu = (s: string) => s.charAt(0).toLocaleLowerCase("hu") + s.slice(1);
+const IDOSZAK = { eves: "Éves", egyszeri: "Egyszeri", naponta: "Naponta" } as const;
+
+const engedelyek = (await arlista("teruleti-engedely")).map(({ data: e }) => ({
+  cellak: [
+    e.nev,
+    e.osszetevok
+      .map((o, i) => `${i ? kisbetu(o.nev) : o.nev} ${ft(o.ar)}${o.megjegyzes ? ` (${o.megjegyzes})` : ""}`)
+      .join(" · "),
+    ft(arOsszeg(e)),
+  ],
+}));
+
+const dijak = (await arlista("kiegeszito")).map(({ data: d }) => ({
+  cellak: [d.nev, d.idoszak ? IDOSZAK[d.idoszak] : "", ft(arOsszeg(d))],
+}));
+
+const ejszakaTavankent = (await tavak())
+  .filter((to) => to.data.ejszakaPartrol || to.data.ejszakaCsonakbol)
+  .map(({ data: to }) => ({ cellak: [to.nev, to.ejszakaPartrol ?? "–", to.ejszakaCsonakbol ?? "–"] }));
+
+const szezonok = beall.nyitvatartas.map((sz) => ({
+  cellak: [sz.nev, szezonIdoszak(sz), szezonIdo(sz)],
+  szezon: `${sz.kezdet}/${sz.veg}`,
+  aktiv: szezonAktiv(sz, ma),
+}));
+---
+
+<Layout
+  title="Jegyek és árak"
+  description="Napijegyek, éves területi engedélyek, kiegészítő díjak, horgászidő és a halőrház nyitvatartása – a BCM Kovácshida horgásztavainak árai egy oldalon."
+>
+  {/* Fejléc */}
+  <Section paddingBottom="small" aria-label="Jegyek és árak">
+    <ArakFejlec />
+  </Section>
+  <FotoSav felirat="a halőrház vagy a part, napijegyváltás közben" />
+
+  {/* 01 Napijegyek */}
+  <Section aria-label="Napijegyek">
+    <ArakNapijegyek />
+  </Section>
+  <FotoSav felirat="a part és a víz, horgászok" />
+
+  {/* 02 Éves területi engedélyek */}
+  <Section aria-label="Éves területi engedélyek">
+    <ArakTabla
+      id="engedelyek"
+      nr="02"
+      cim="Éves területi engedélyek"
+      bevezeto="Ha sokat jössz, egész évre szóló engedéllyel horgászol."
+      oszlopok={["Engedély", "Összetevők", "Ár, bruttó"]}
+      hasabok={[2, 5, 2]}
+      sorok={engedelyek}
+      megjegyzes="[Az I. és a II. területi engedély közti különbség – pontosítandó.]"
+      nyitott
+    />
+  </Section>
+
+  {/* 03 Kiegészítő díjak */}
+  <Section aria-label="Csónak, kézikocsi, lakókocsi">
+    <ArakTabla
+      id="dijak"
+      nr="03"
+      cim="Csónak, kézikocsi, lakókocsi"
+      oszlopok={["Díj", "Időszak", "Ár, bruttó"]}
+      hasabok={[4, 3, 2]}
+      sorok={dijak}
+    />
+  </Section>
+
+  {/* 04 Horgászidő */}
+  <FotoSav felirat="éjszakai horgászat a parton, szürkületben – sátor, fejlámpa" />
+  <Section aria-label="Horgászidő">
+    <ArakTabla
+      id="horgaszido"
+      nr="04"
+      cim="Horgászidő"
+      szovegek={[
+        { cim: "Nappal", szoveg: beall.horgaszidoNappal },
+        { cim: "Éjszaka", szoveg: beall.horgaszidoEjszaka },
+      ]}
+      tablaCim="Éjszaka, tavanként"
+      oszlopok={["Tó", "Partról", "Csónakból"]}
+      hasabok={[3, 3, 3]}
+      sorok={ejszakaTavankent}
+      variant="cimkes"
+      megjegyzes="Nyitvatartás szezononként: lent, a 06. pontban."
+    />
+  </Section>
+
+  {/* 05 Tagság */}
+  <Section theme="brand" aria-label="Tagság">
+    <ArakTagsag />
+  </Section>
+
+  {/* 06 Halőrház nyitvatartás */}
+  <Section aria-label="Halőrház nyitvatartás">
+    <ArakTabla
+      id="nyitvatartas"
+      nr="06"
+      cim="Halőrház nyitvatartás"
+      bevezeto="Napijegyet nyitvatartási időben váltasz."
+      oszlopok={["Szezon", "Időszak", "Nyitva"]}
+      hasabok={[3, 4, 2]}
+      sorok={szezonok}
+      megjegyzes="Rendkívüli zárásról a hírsávban és a blogon szólunk."
+    />
+  </Section>
+
+  {/* 07 Szállás (utalás) */}
+  <Section paddingTop="none" aria-label="Szállás">
+    <UtalasSor
+      eyebrow="Szállás"
+      cim="Több napra jönnél?"
+      szoveg="Vendégház 6 ággyal, saját horgászhellyel a Szödönyi-tó partján."
+      href="/szallas"
+      linkSzoveg="Szállás"
+    />
+  </Section>
+</Layout>
