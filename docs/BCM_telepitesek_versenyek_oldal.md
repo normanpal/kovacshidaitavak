@@ -25,6 +25,7 @@
 |---|---|
 | Fejléc | „Versenyek”, H1 „Sporthorgászatra tervezve.” (2. tagline), bevezető |
 | Következő verseny + Idén még | a főoldali `VersenynaptarFo`, **minden** jövőbeli versennyel (a főoldalon csak az első néhány), a „Teljes versenynaptár →” link nélkül; „Utána jön” helyett „Idén még” |
+| Következő verseny gombjai | „Nevezés: hívás” (elsődleges) mellett „+ Naptárba” **másodlagos gomb** (keret grafit, kitöltés nélkül, `.ics`); mobilon a kettő egymás alatt, teljes szélességben. Az „Idén még” lista soraiban a „+ Naptárba” link marad. A komponens közös a főoldallal, ott is így jelenik meg (Norman, 2026. 11. 15.) |
 | Nevezés (erdőzöld) | H2 „Nevezni a halőrháznál vagy telefonon tudsz.”, halőrház telefon (CMS), 3 rövid sor (helyek korlátozottak; díj és kiírás a verseny bejegyzésénél; versenyen a horgászrend alól felmentés adható) |
 | Eredmények | évenként: 4 statisztika-cella (Versenyek, Versenynapok, Összes fogás, Legnagyobb hal – a lezárt versenyekből számolva, a főoldali üres-állapot mintája), majd sorok: dátum · verseny + tó és napok · győztes · fogás · legnagyobb hal · „Beszámoló →” (blogbejegyzés, verseny kategória). Mobilon a statisztika 2 × 2, a sor adatai egy kis szöveges sorban |
 
