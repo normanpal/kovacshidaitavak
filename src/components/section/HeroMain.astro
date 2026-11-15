@@ -22,11 +22,13 @@ interface Props {
   render?: boolean;
   /** Video file in `public/`. Without it a placeholder stands in. */
   video?: string;
+  /** Still image in `public/` shown before the video starts, and instead of it with reduced motion. */
+  poster?: string;
   /** Caption under the video. */
   caption?: string;
 }
 
-const { render = true, video, caption = "Kertalja-tó, hajnal" } = Astro.props;
+const { render = true, video, poster, caption = "Kertalja-tó, hajnal" } = Astro.props;
 
 const ma = most();
 const FRISS_NAP = 7;
@@ -101,7 +103,8 @@ if (telepites && telepitesDatum && napKulonbseg(telepitesDatum, ma.datum) <= FRI
         <video
           class="hero-main_video"
           src={video}
-          autoplay
+          poster={poster}
+          preload="none"
           muted
           loop
           playsinline
@@ -190,9 +193,13 @@ if (telepites && telepitesDatum && napKulonbseg(telepitesDatum, ma.datum) <= FRI
       pause.toggleAttribute("data-paused", paused);
       pause.setAttribute("aria-label", paused ? "Videó indítása" : "Videó megállítása");
     };
+    // No autoplay attribute: the script starts the video, so with reduced motion it never
+    // starts (or loads – preload="none") and the poster stays. Muted + playsinline let
+    // play() run without a gesture, iOS included; if a browser still refuses, show "play".
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      video.pause();
       set(true);
+    } else {
+      video.play().catch(() => set(true));
     }
     pause.addEventListener("click", () => {
       if (video.paused) {

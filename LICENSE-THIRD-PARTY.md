@@ -36,10 +36,9 @@ SOFTWARE.
 | Betűtípus | Licenc |
 |---|---|
 | Archivo (Omnibus-Type) | SIL Open Font License 1.1 |
-| Syne | SIL Open Font License 1.1 |
-| Inter (a Lumos alapértelmezettje, a weben nem használt) | SIL Open Font License 1.1 |
+| Syne (a weben nem használt, csak a logóban) | SIL Open Font License 1.1 |
 
-A licenc szövege: https://openfontlicense.org. **Teendő:** a betűtípusok mellé (`src/assets/fonts/`) kerüljön be az eredeti `OFL.txt` a betűtípus forrásából (Google Fonts / a tervező repója), mert az OFL előírja, hogy a fontfájlokkal együtt terjesszük.
+A licenc szövege a fontfájlok mellett van: `src/assets/fonts/OFL.txt` – az OFL előírja, hogy a fontfájlokkal együtt terjesszük. A szöveg a https://openfontlicense.org/documents/OFL.txt hivatalos változata, az elején a két betűtípus copyright-sorával (a fontfájlok saját metaadataiból). A Lumos alapértelmezett Inter fontja törölve, a weben nem használtuk.
 
 ## npm-csomagok
 

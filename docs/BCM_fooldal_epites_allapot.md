@@ -66,6 +66,12 @@
 - **Nem tudtam ellenőrizni:** valódi iPhone Safarit – a Safari viselkedését Edge-ben szimuláltam (scroll anchoring ki, `overlay` átmenet ki). Norman, kérlek nézd meg telefonon is.
 - `astro check` 0 hiba, nincs konzolhiba.
 
+### Javítás 24 és hero poster – kész (2026. 11. 15., headless Edge-ben, 375 és 1440 px)
+- **Favicon, Apple touch ikon, manifest (24.):** a `BaseHead.astro` a doksi szerinti öt `<link>` sort kapta (`favicon.ico` 32×32, `favicon-light.svg` / `favicon-dark.svg` a `prefers-color-scheme` szerint, `apple-touch-icon.png`, `site.webmanifest`); a régi `/favicon.svg` hivatkozás (404) kikerült. Ellenőrizve: mind a 7 fájl (a manifest két ikonjával) 200 `astro dev`-ben és `astro build` után `astro preview`-ban (workerd) is; emulált világos/sötét rendszertémánál mindig pontosan a megfelelő SVG-link `media` feltétele teljesül. **Nem ellenőrizhető headless böngészőben:** a fülikon tényleges váltása – Norman, Chrome-ban rendszertéma-váltással nézd meg (a helykitöltők cseréje után a legjobb).
+- **Hero poster:** a `HeroMain` `poster` propot kapott, az `index.astro` a `/video/bcm_hero.jpg`-t adja át. A videóról lekerült az `autoplay`, helyette `preload="none"`, és a szkript indítja (`play()`), ha nincs `prefers-reduced-motion`; ha a böngésző mégsem engedi, a gomb „Videó indítása” állapotba vált. Így csökkentett mozgásnál végig az állókép látszik, és a 6,1 MiB-os videó csak a lejátszás gombra töltődik be (korábban automatikusan elindult, letöltődött, és egy véletlen képkockán állt meg). Ellenőrizve: csökkentett mozgásnál a videó áll, nem tölt (`readyState` 0), képen az állókép látszik, a gomb indít és megállít; egyébként a videó fut.
+- **Fontok:** `src/assets/fonts/OFL.txt` – a hivatalos https://openfontlicense.org/documents/OFL.txt szövege (bájtra összevetve), az elején az Archivo és a Syne copyright-sorával (a fontfájlok metaadataiból). A nem használt `inter-regular.woff2` törölve; a `LICENSE-THIRD-PARTY.md` táblázata és szövege frissítve. A `syne-semibold.ttf` a weben szintén nem használt (csak a logó betűje) – maradt, Norman döntése.
+- `astro check` 0 hiba, nincs konzolhiba, nincs vízszintes görgetés.
+
 ## Keystatic (Norman, 2026. 11. 13.)
 **Előbb a CMS beépítése**, utána a 19–24. javítás. Terv és lépések: `docs/BCM_atadas_fejlesztes.md` › „Keystatic beépítése”. Projekt: `bcm-kovacshida/kovacshidaitavak` (Keystatic Cloud). Az `arlista` mezői: `docs/BCM_arak_oldal.md` › „Tartalommodell”. Az Árak oldal (`/arak`) megépítése külön kör, a Keystatic után.
 
@@ -121,7 +127,7 @@ Az 1–18. pont kész (lásd fent).
 *(Nincs nyitott pont.)*
 
 ### További javítások (Norman, 2026. 11. 13.)
-A 19–23. pont kész (lásd fent: „Javítások 19–21”, „Javítások 22–23”); a 24. pont nyitott.
+A 19–24. pont kész (lásd fent: „Javítások 19–21”, „Javítások 22–23”, „Javítás 24 és hero poster”). Norman teendője: a `public/` helykitöltő ikonjainak cseréje a végleges fájlokra, ugyanezekkel a nevekkel.
 
 19. **Gyors infó, Napijegy: még egy kártyalogó-helykitöltő** (7 → 8; `GyorsInfo.astro`, `length: 7` → 8). Mobilon is férjen ki, vagy törjön szabályosan.
 20. **Nav – Blog lenyíló szélessége = a Blog menüpont szélessége** (a menüpont rácscellájának szélessége). Ami nem fér ki, törjön új sorba. A Kapcsolat lenyíló maradjon, ahogy van, hacsak nem egyszerűbb ugyanazt a szabályt alkalmazni rá is (ezt jelezd).
@@ -154,6 +160,6 @@ A 19–23. pont kész (lásd fent: „Javítások 19–21”, „Javítások 22�
 - Facebook-link: valódi oldal URL-je.
 - 768 / 1024 px ellenőrzés, billentyűzetes bejárás, `prefers-reduced-motion`.
 - A Lumos skillek közül a `lumos-import-figma` csak útmutatóként volt használva (a `convert.mjs` nem futott); a `lumos-audit-props` még nem futott.
-- **Hero videó:** tömörítve (2026. 11. 13.): `public/video/bcm_hero.mp4` 23,8 MiB → 6,1 MiB (H.264, 1920 × 1080, ~2,3 Mbit/s, hang nélkül, `faststart`). Állókép kész: `public/video/bcm_hero.jpg` (első kocka). **Claude Code:** a `HeroMain` kapjon `poster` propot, és az `index.astro` adja át: `poster="/video/bcm_hero.jpg"`; `prefers-reduced-motion` esetén az állókép látszik, a videó nem indul.
+- **Hero videó:** tömörítve (2026. 11. 13.): `public/video/bcm_hero.mp4` 23,8 MiB → 6,1 MiB (H.264, 1920 × 1080, ~2,3 Mbit/s, hang nélkül, `faststart`). Állókép kész: `public/video/bcm_hero.jpg` (első kocka). Poster bekötve (2026. 11. 15., lásd „Javítás 24 és hero poster”).
 - Kártyalogók, térképkép, fotók.
 - Nem megtervezett: Blog lenyíló, megamenü 6. pont (Alapszabály) – Figmában.
