@@ -4,7 +4,8 @@
 
 ## Közös
 - Nav: a Telepítéseknél a „Horgászat”, a Versenyeknél a „Versenyek” aktív (a meglévő aktív-menüpont szabály).
-- Fejléc: címke, H1 (tagline-szerű, on-brand), bevezető. Fotó nincs (a fotók a bejegyzésekben vannak).
+- Fejléc: címke, H1 (tagline-szerű, on-brand), bevezető.
+- Egy-egy **teljes szélességű, kifutó fotó** a szöveg megtörésére (desktop 1440 × 640, mobil 375 × 280; Norman, 2026. 11. 15.): Telepítéseknél az erdőzöld szakasz és az archívum között (telepítés a parton), Versenyeknél a naptár és a Nevezés között (verseny, hajnal). A meglévő `FotoSav` komponens (Árak oldal).
 - Archívum évenként, legfrissebb elől; évfejléc H3 + számolt évösszesítő; sorok a főoldali versenynaptár-sor mintáján (nagy napszám + hónap-címke, vonalak, rés nélkül). Az utolsó 2 év a lapon, a régebbiek „Régebbi évek →” mögött (évenkénti oldal vagy kinyitható blokk – fejlesztéskor eldönthető, egyszerűbb: minden év a lapon, csak a 2 legutóbbi nyitva, `<details>`).
 - Minden szám az adatból számolódik (összesítők, eltelt napok, visszaszámlálás), kézi állapotmező nincs.
 - **A tartalom egyelőre nem változik:** a Figma sorai minták; a valódi adatok a mostani élő oldalakról jönnek át (lásd lent), változtatás nélkül.
