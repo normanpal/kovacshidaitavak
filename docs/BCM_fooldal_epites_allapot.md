@@ -48,6 +48,12 @@
     - Nav 88 → 56 px: `@property --_bar-height` (initial-value `0px` – `rem`-mel a böngésző eldobja), a logó szélessége is átmenettel.
 - **Szállás-görgető húzása (18.):** a Lumos `Slider.astro` húzásmintája a `SzallasFo` scriptjében: csak egér, 6 px küszöb, `grab`/`grabbing`, húzás alatt snap ki, elengedéskor a legközelebbi képre áll, húzás után nincs kép-kattintás (sima kattintás átmegy); gombok, billentyűzet, érintés változatlan.
 
+### Javítások 19–21 – kész (2026. 11. 15., 375, 1440 és 1600 px-en, headless Edge-ben valódi egér/görgetés eseményekkel ellenőrizve)
+- **Kártyalogók (19.):** 8 helykitöltő (`GyorsInfo.astro`). 375 és 1440 px-en is egy sorban fér el (266 px a 299 px-es sorban); ahol keskenyebb, a meglévő `flex-wrap` szabályosan töri.
+- **Blog lenyíló (20.):** a `.drop` panel pontosan olyan széles, mint a fölötte lévő menücella. A cella a jobb oldali gutterre is kinyúlik (`100% + gutter`), ezért a panel jobb széle is: `inset-inline: 0 calc(var(--site-gutter) * -1)`, az utolsó menüpontnál `0`. Ugyanaz a szabály mindkét lenyílóra; a Kapcsolatnál nem változott semmi (ott a cella és a panel eddig is egyforma volt, 193 px). Mérve 1440 px-en: Blog cella és panel 945–1164, Kapcsolat 1164–1357. A szöveg a panelen belül tör.
+- **Szállás görgető (21.):** a sáv balra is az ablak széléig fut. `--szallas-inset` = a tartalom bal szélének távolsága az ablak szélétől (`max(--site-margin, (100vw − --max-width-main) / 2)`); ugyanez a negatív margó, a padding és a `scroll-padding-inline-start`, így a kezdőpozíció és a snap mindig a tartalom bal szélére esik. JS nem változott (a gombok és a húzás a fotók egymáshoz viszonyított helyével számolnak). Ellenőrizve: kezdéskor, ←/→ gombbal, egérhúzással (előre, vissza) és 375 px-en görgetéssel az aktuális fotó mindig pontosan az eyebrow vonalán áll, a számláló követi; 1600 px-en a sáv bal széle a görgetősáv felével (7 px) túlnyúlik, ezt a `body` levágja, nem látszik.
+- Nincs vízszintes görgetés (a felhasználó számára; a `body` `overflow-x: clip` – a Tavak kép és a Szállás sáv jobbra kilógó pár pixele már korábban is így volt), nincs konzolhiba, `astro check` 0 hiba.
+
 ## Keystatic (Norman, 2026. 11. 13.)
 **Előbb a CMS beépítése**, utána a 19–24. javítás. Terv és lépések: `docs/BCM_atadas_fejlesztes.md` › „Keystatic beépítése”. Projekt: `bcm-kovacshida/kovacshidaitavak` (Keystatic Cloud). Az `arlista` mezői: `docs/BCM_arak_oldal.md` › „Tartalommodell”. Az Árak oldal (`/arak`) megépítése külön kör, a Keystatic után.
 
@@ -103,6 +109,8 @@ Az 1–18. pont kész (lásd fent).
 *(Nincs nyitott pont.)*
 
 ### További javítások (Norman, 2026. 11. 13.)
+A 19–21. pont kész (lásd fent: „Javítások 19–21”); a 22–24. pont nyitott.
+
 19. **Gyors infó, Napijegy: még egy kártyalogó-helykitöltő** (7 → 8; `GyorsInfo.astro`, `length: 7` → 8). Mobilon is férjen ki, vagy törjön szabályosan.
 20. **Nav – Blog lenyíló szélessége = a Blog menüpont szélessége** (a menüpont rácscellájának szélessége). Ami nem fér ki, törjön új sorba. A Kapcsolat lenyíló maradjon, ahogy van, hacsak nem egyszerűbb ugyanazt a szabályt alkalmazni rá is (ezt jelezd).
 21. **Szállás görgető: a balra kigörgetett fotókat ne vágja le a szülő elem** – a sáv a bal oldalon is fusson ki a viewport széléig, ahogy jobbra. A görgetés kezdőpozíciója és a snap maradjon a rácshoz igazítva (`scroll-padding-inline-start` a `--site-margin`-nal / a tartalom bal szélével), a gombok és az egérhúzás (18.) működjön tovább.

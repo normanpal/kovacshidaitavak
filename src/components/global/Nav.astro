@@ -637,10 +637,15 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
           inset-inline: 0;
           border-bottom: var(--border-width) solid var(--border);
         }
+        /* 20.: as wide as the menu cell above it, which also covers the gutter on its
+           right (.nav_cell width: 100% + gutter); the last cell has no gutter. */
         &.drop {
-          inset-inline: 0;
+          inset-inline: 0 calc(var(--site-gutter) * -1);
           border: var(--border-width) solid var(--border);
           border-top: 0;
+          .nav_item:last-child > & {
+            inset-inline-end: 0;
+          }
         }
       }
     }
