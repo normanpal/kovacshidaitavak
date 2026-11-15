@@ -371,8 +371,17 @@ export default config({
           multiline: true,
           validation: { isRequired: true },
         }),
-        modositva: fields.date({ label: "Utolsó módosítás", validation: { isRequired: true } }),
-        tartalom: fields.markdoc({ label: "Szöveg", extension: "md" }),
+        modositva: fields.date({
+          label: "Hatályos",
+          description: "A szabályzat hatálybalépése. Üresen az oldalon „[dátum pontosítandó]” áll.",
+        }),
+        tartalom: fields.markdoc({
+          label: "Szöveg",
+          description:
+            "Címsor 2 = fejezet (a tartalomjegyzékben is), Címsor 3 = alfejezet, idézet = „Fontos” megjegyzés.",
+          extension: "md",
+          options: { table: true },
+        }),
       },
     }),
   },

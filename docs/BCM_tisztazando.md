@@ -17,3 +17,12 @@ Forrás: a mostani oldal, https://www.kovacshidaitavak.hu/horgaszrend (hatályos
 8. **Tagsági mondat** (Árak oldal, 05 Tagság): „Tagként éves területi engedéllyel horgászol, és részt veszel az egyesület életében.” – fedi-e a valóságot?
 9. **Horgászrend, Házirend, Alapszabály szövege:** a Figma-sablonban rövidített, tegező mintaszöveg van; a végleges, hivatalos szöveget az egyesületnek kell átnéznie (az Alapszabály személytelen hangnemben).
 10. **GYIK:** a javasolt kérdések és válaszok jóváhagyása (docs/BCM_gyik_gyujtes.md).
+11. **Házirend hatályos dátuma:** a mostani oldalon nincs dátum. Az új oldal fejlécében (és a főoldal „Szabályzatok” blokkjában) narancs „[dátum pontosítandó]” áll; a dátum a Keystatic „Hatályos” mezőjébe kerül.
+12. **Alapszabály – sortörések, amelyekről nem dönthető el, hogy új bekezdés-e** (a PDF-ből másolt szöveg sortörései; a mondat közbeni, kisbetűvel folytatódó 52 sortörés szóköz lett, ez a 7 sortörésként maradt, a „⏎” helyén):
+    1. I. Általános rendelkezések, 12. pont: „…valamint a Horgász ⏎ Egyesületek Baranya Megyei Szövetségének…”
+    2. I. Általános rendelkezések, 12. pont: „…elismeri, hogy a tagjai egyarán tagjai a ⏎ Magyar Országos Horgász Szövetségnek is.”
+    3. V. Az egyesület tagsága: „…mely tevékenységet az ⏎ Egyesület a tagjainak nyújt. (Horgásztatás…”
+    4. V. Az egyesület tagsága: „5. Az Egyesületi tagság megszűnése: ⏎ 5.1. A rendes tagság megszűnik:”
+    5. VI. Tag kizárása: „…írásban értesíti az érintett tagoz. Az ⏎ Elnökség kötelezettsége a tagot értesíteni…”
+    6. VI. Tag kizárása: „…köteles írásban indokolni. A kizárásról az ⏎ Elnökség 15 napon belül írásban értesíti…”
+    7. VII. Az egyesület szervezete: „…lehet az elnökséghez írásban benyújtani. ⏎ Az ezen időpontot követően benyújtott indítványokat…”

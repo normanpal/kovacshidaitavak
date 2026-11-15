@@ -30,12 +30,12 @@ A Markdown-elemek megjelenése (a szerkesztőben gombokkal állítható):
 - `##` (Heading 2) → **fejezet**: H3 megjelenés, horgony (`id`), tétel a tartalomjegyzékben. Ha a cím római számmal kezdődik („III. Különleges előírások”), a szám a kis címkébe kerül, a cím mellé nem.
 - `###` (Heading 3) → alfejezet (pl. „Méretkorlátozások”): `Web/H5`, nem kerül a tartalomjegyzékbe.
 - bekezdés → `Web/Szöveg`, bekezdések között `--space-4`.
-- számozott lista → pontok; a sorszám (1.1, 1.2 … a fejezet sorszámával) külön hasábban, táblázatos számjeggyel. Számozatlan lista: sima felsorolás.
+- számozott pont → a sorszám a **forrás saját száma** (pl. „2.”, „7.1.”, „4.4.10.”), fejezet-előtag nélkül, külön hasábban, táblázatos számjeggyel (Norman, 2026. 11. 15.). A fájlban számmal + nem törő szóközzel kezdődő bekezdés (`2.&nbsp;Szöveg`), nem Markdown-lista: a Keystatic mentéskor minden számozott listát 1-től újraszámoz, ami a jogi szöveg számait elrontaná. A szerkesztő „Számozott lista” gombja új, 1-től számozott listát ad – ugyanígy jelenik meg (natív listajel, külön hasáb). Számozatlan lista: sima felsorolás.
 - táblázat → vonalas tábla (fent).
 - idézet (`>`) → „Fontos” megjegyzés narancs négyzettel.
 - félkövér, link: a szöveg mintái szerint (`.link`).
 
-A Keystatic markdoc-mezőjén a táblázat legyen engedélyezve; ellenőrizni, hogy `.md`-be menti.
+A Keystatic markdoc-mezőjén a táblázat legyen engedélyezve; ellenőrizni, hogy `.md`-be menti. **Ellenőrizve (2026. 11. 15.):** `.md`-be ment, a szöveg sorról sorra változatlan, de a táblázatot Markdoc-szintaxissal (`{% table %}`) írja – ezt az `src/utils/markdoc-tabla.mjs` (Sätteri-plugin az `astro.config.mjs`-ben, új csomag nélkül) alakítja vissza Markdown-táblává.
 
 ## Nyomtatás (`@media print`)
 - Rejtve: nav, info-sor, tartalomjegyzék, „Nyomtatás” link, kapcsolódó linkek, lábléc.

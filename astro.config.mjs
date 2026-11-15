@@ -6,6 +6,8 @@ import keystatic from "@keystatic/astro";
 import cloudflare from "@astrojs/cloudflare";
 import { SITE_URL } from "./src/consts.ts";
 import { isNoindexRoute } from "./src/utils/seo.ts";
+import { satteri } from "@astrojs/markdown-satteri";
+import markdocTabla from "./src/utils/markdoc-tabla.mjs";
 
 // Az első nem kapcsoló argumentum az Astro-parancs ("dev", "build", "preview",
 // "check", "sync"). A háttérben indított `astro dev --background` gyerekfolyamata
@@ -39,6 +41,10 @@ export default defineConfig({
     keystatic(),
   ],
   trailingSlash: "never",
+  // Sätteri = az Astro alapértelmezett Markdown-feldolgozója (az astro függősége, nem
+  // új csomag). A Keystatic szövegszerkesztője a táblázatot Markdoc-szintaxissal
+  // ({% table %}) menti a .md-be – a plugin ezt alakítja Markdown-táblává.
+  markdown: { processor: satteri({ mdastPlugins: [markdocTabla] }) },
   fonts: [
     {
       name: "Archivo",

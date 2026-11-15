@@ -72,9 +72,46 @@
 - **Fontok:** `src/assets/fonts/OFL.txt` – a hivatalos https://openfontlicense.org/documents/OFL.txt szövege (bájtra összevetve), az elején az Archivo és a Syne copyright-sorával (a fontfájlok metaadataiból). A nem használt `inter-regular.woff2` törölve; a `LICENSE-THIRD-PARTY.md` táblázata és szövege frissítve. A `syne-semibold.ttf` a weben szintén nem használt (csak a logó betűje) – maradt, Norman döntése.
 - `astro check` 0 hiba, nincs konzolhiba, nincs vízszintes görgetés.
 
-## Következő: szabályzat-oldalak, majd Telepítések és Versenyek (Norman, 2026. 11. 15.)
-A `/horgaszrend`, `/hazirend`, `/alapszabaly` egy közös sablonból: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). A tartalom egyelőre a mostani élő oldalakról, változatlanul; a tisztázandó kérdések: `docs/BCM_tisztazando.md`.
-Utána a `/telepitesek` és a `/versenyek`: `docs/BCM_telepitesek_versenyek_oldal.md` (Figma `937:280`).
+## Szabályzat-oldalak – kész (2026. 11. 15., headless Edge-ben, 375 és 1440 px)
+Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telepitesek` és a `/versenyek` – `docs/BCM_telepitesek_versenyek_oldal.md` (Figma `937:280`).
+- **Oldal és sablon:**
+    - `src/pages/[szabalyzat].astro`: a `getStaticPaths` név szerint csak a `horgaszrend`, `hazirend`, `alapszabaly` bejegyzésből épít, így az `oldalak` gyűjtemény későbbi bejegyzései nem kapják meg automatikusan ezt a sablont.
+    - `src/components/content/SzabalyzatOldal.astro`: fejléc („Hatályos”, Nyomtatás gomb csak JS-sel), ragadós tartalomjegyzék desktopon, mobilon `<details>` „Tartalom +” sáv, fejezetek, lezárás és kapcsolódó linkek. Az Alapszabálynál nincs „Tiszteld a vizeket.”.
+    - Az aktív fejezetet `IntersectionObserver` jelöli. A mobil sáv a nav alá tapad, és a nav info-sorának elrejtését is követi (`.is-info-hidden`).
+    - A Markdown megjelenése egy helyen van (`.szabalyzat-tartalom`): táblázat (fejléc nélkül is), „Fontos” idézet, felsorolás, számozott pont.
+    - Nyomtatási stíluslap: a záró sor csak nyomtatásban jelenik meg.
+- **Fejezetszám:** ha a cím római számmal kezdődik (Alapszabály), a szám a kis címkébe kerül; ha nem (Horgászrend, Házirend), sorrend szerinti római szám, ahogy a régi Horgászrend tartalomjegyzékében is.
+- **Séma, CMS:**
+    - `oldalak.modositva` nem kötelező. Üresen narancs „[dátum pontosítandó]” jelenik meg a fejlécben és a főoldali „Szabályzatok” blokkban is.
+    - Keystatic: a mező címkéje „Hatályos”, a szövegmezőn engedélyezett a táblázat, a mező alatt rövid súgó.
+    - Hatályos dátumok: Horgászrend 2023-01-01, Alapszabály 2020-09-13 (Siklós), Házirend: nincs (`docs/BCM_tisztazando.md` 11.).
+- **Keystatic-mentés, két lelet:**
+    1. **A táblázatot Markdoc-szintaxissal (`{% table %}`) menti**, amit az Astro Markdownja nem ért. Az `src/utils/markdoc-tabla.mjs` Sätteri-plugin (`astro.config.mjs` › `markdown.processor: satteri({ mdastPlugins })`) Markdown-táblává alakítja; a Sätteri az Astro saját feldolgozója, új csomag nem kell. Ez a blogra is vonatkozik.
+    2. **A számozott listákat 1-től újraszámozza**, és a szövegben álló saját számokat („2\. …”) is listává alakítja. Ezért a forrás számozott pontjai számmal és nem törő szóközzel kezdődő bekezdések, nem Markdown-listák (`2.&nbsp;…`). A sablon ezek számát külön hasábba teszi.
+    - Ellenőrizve: Keystatic-mentés után a Horgászrend és az Alapszabály szövege sorról sorra azonos (a Keystatic a nem törő szóközt `&nbsp;`-ként írja; mindkettőt kezeli a sablon); a próbamentések visszaállítva.
+- **Tartalom-átvétel (egyszeri szkript, az élő oldalak DOM-jából):** szó szerint, csak a szerkezet tisztítva. Az élő oldalak alján lévő ár- és nyitvatartás-blokk nem része a szabályzatnak, kimaradt.
+
+  | Tisztítás | Horgászrend | Házirend | Alapszabály |
+  |---|---|---|---|
+  | Üres bekezdés törölve | 0 | 0 | 143 |
+  | Saját számot tartalmazó lista → számozott bekezdés | 0 | 0 | 30 lista |
+  | Sima számozott lista → számozott bekezdés (a forrás számával) | 0 | 0 | 11 lista (24 pont) |
+  | Mondat közbeni sortörés → szóköz | 0 | 0 | 52 |
+  | Nem egyértelmű sortörés – maradt, `docs/BCM_tisztazando.md` 12. | 0 | 0 | 7 |
+  | Dupla / nem törő szóköz → egy szóköz | igen | igen | igen |
+  | Írásjel a kiemelésen kívülre (pl. `meg.**A` nem zárt volna) | 3 | 0 | 0 |
+  | Csak írásjelből álló kiemelés elhagyva | 1 | 0 | 0 |
+  | Div-ekből rakott táblázat → Markdown-tábla | 2 | – | – |
+  | Összevont cella értéke soronként kiírva (a büntetések táblája) | 6 cella → 15 sor | – | – |
+
+  A büntetések táblájának az élő oldalon nincs fejléce; itt sincs (üres fejlécsor, a sablon elrejti).
+- **Ellenőrizve:**
+    - **Szöveg:** szavanként összevetve az élő oldallal. A Házirendnél 0 eltérés. Az Alapszabálynál csak a 11 lista 24 sorszáma tér el: élőben ezeket a böngésző rajzolta ki, most szövegként állnak. A Horgászrendnél csak a nagybetűs táblafejléc és a soronként kiírt eltiltási idők.
+    - **Tartalomjegyzék és horgonyok:** mindhárom oldalon, 375 és 1440 px-en minden tartalomjegyzék-link a nav, illetve a mobil sáv alá érkezik, és a jó tétel aktív. Mobilon a lista kattintásra bezárul. A ragadós lista az utolsó fejezetnél is látszik.
+    - **Billentyűzet, JS nélkül:** Tab-bal elérhető a tartalomjegyzék, Enterrel nyílik. JS nélkül sima linklista, és a Nyomtatás gomb rejtve van.
+    - **Nyomtatás:** nav, lábléc, tartalomjegyzék és kapcsolódó linkek rejtve, fekete-fehér, a táblavonalak megmaradnak, a záró sor látszik.
+    - **Egyéb:** nincs vízszintes görgetés és nincs konzolhiba; a navban a „Horgászat” aktív. `astro check` 0 hiba, `astro build` hibátlan, a sitemapben ott a három URL.
+- **Hátra:** a tisztázandó kérdések (`docs/BCM_tisztazando.md` 1–4., 9., 11–12.); a végleges szöveget a titkárral közösen kell átnézni.
 
 ## Árak oldal (/arak) – körök (Norman, 2026. 11. 15.)
 Terv: `docs/BCM_arak_oldal.md`, Figma „04 · Árak oldal (/arak)” (desktop 909:281, mobil 915:280). Körök: 0. előkészítés · 1. tartalommodell (arlista → „egy fájl = egy ár”) · 2. az oldal · 3. aktív menüpont.

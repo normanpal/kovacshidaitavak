@@ -1,0 +1,19 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import Layout from "@/layouts/BaseLayout.astro";
+import SzabalyzatOldal from "@/components/content/SzabalyzatOldal.astro";
+
+export async function getStaticPaths() {
+  // Only these three entries use the rule-book template: a later entry of the
+  // `oldalak` collection does not get this page by default.
+  const szabalyzatok = ["horgaszrend", "hazirend", "alapszabaly"];
+  const oldalak = await getCollection("oldalak", (o) => szabalyzatok.includes(o.id));
+  return oldalak.map((oldal) => ({ params: { szabalyzat: oldal.id }, props: { oldal } }));
+}
+
+const { oldal } = Astro.props as { oldal: CollectionEntry<"oldalak"> };
+---
+
+<Layout title={oldal.data.cim} description={oldal.data.leiras}>
+  <SzabalyzatOldal oldal={oldal} />
+</Layout>

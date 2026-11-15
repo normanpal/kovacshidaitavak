@@ -1,0 +1,604 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import Section from "@/components/wrapper/Section.astro";
+import { datumHosszu, parseYmd } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** The rule book: an entry of the `oldalak` collection (Markdown body). */
+  oldal: CollectionEntry<"oldalak">;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, oldal, class: className } = Astro.props;
+const { cim, leiras, modositva } = oldal.data;
+
+const SZABALYZATOK = [
+  { id: "horgaszrend", href: "/horgaszrend" },
+  { id: "hazirend", href: "/hazirend" },
+  { id: "alapszabaly", href: "/alapszabaly" },
+];
+const cimek = new Map((await getCollection("oldalak")).map((o) => [o.id, o.data.cim]));
+const kapcsolodo = [
+  ...SZABALYZATOK.filter((sz) => sz.id !== oldal.id).map((sz) => ({ href: sz.href, szoveg: cimek.get(sz.id) ?? sz.id })),
+  { href: "/arak", szoveg: "Jegyek és árak" },
+  { href: "/gyik", szoveg: "Gyakori kérdések" },
+];
+// The Alapszabály is an official document: no tagline at the end.
+const tagline = oldal.id !== "alapszabaly";
+const hatalyos = modositva ? datumHosszu(parseYmd(modositva)) : undefined;
+
+// The Markdown body, split into chapters at every "##". A chapter title that starts
+// with a Roman numeral ("III. Különleges előírások") gives its number to the small
+// label; untitled-number chapters are numbered in order (as the old site's contents).
+const ROMAI = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII", "XIII", "XIV", "XV"];
+const html = oldal.rendered?.html ?? "";
+const [elso, ...tobbi] = html.split(/(?=<h2[\s>])/);
+const bevezeto = /^<h2[\s>]/.test(elso) ? "" : elso;
+const darabok = /^<h2[\s>]/.test(elso) ? [elso, ...tobbi] : tobbi;
+// Tables scroll sideways inside their own box on narrow screens. A paragraph that starts
+// with its own number and a no-break space ("2.&nbsp;Biztosítja…", "4.4.10.&nbsp;…") is a
+// numbered point of the source: the number goes in its own column. (Written this way, not
+// as a Markdown list, because the Keystatic editor renumbers lists from 1 on save.)
+const tablak = (s: string) =>
+  s
+    .replace(/<table>/g, '<div class="szabalyzat_tabla"><table>')
+    .replace(/<\/table>/g, "</table></div>")
+    .replace(
+      /<p>(\d+(?:\.\d+)*[.)])(?: |&nbsp;|&#160;|&#xa0;|&#xA0;)/g,
+      '<p class="szabalyzat_pont"><span class="szabalyzat_pont_szam">$1</span> ',
+    );
+const fejezetek = darabok.map((d, i) => {
+  const m = d.match(/^<h2 id="([^"]*)">([\s\S]*?)<\/h2>/);
+  const id = m?.[1] ?? `fejezet-${i + 1}`;
+  let cimHtml = m?.[2] ?? "";
+  let szam = ROMAI[i] ?? String(i + 1);
+  const r = cimHtml.match(/^([IVXLC]+)\.\s+/);
+  if (r) {
+    szam = r[1];
+    cimHtml = cimHtml.slice(r[0].length);
+  }
+  const cimSzoveg = cimHtml.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim();
+  return { id, szam, cimHtml, cimSzoveg, torzs: tablak(m ? d.slice(m[0].length) : d) };
+});
+---
+
+{render && (
+  <>
+    <Section paddingBottom="none" aria-label={cim} class:list={["szabalyzat", className]}>
+      <header class="szabalyzat_fejlec">
+        <p class="szabalyzat_eyebrow text-style-eyebrow">Horgászat · Szabályzat</p>
+        <h1 class="text-style-h1">{cim}</h1>
+        <p class="szabalyzat_lead text-style-large">{leiras}</p>
+        <div class="szabalyzat_meta">
+          <p class="text-style-small">
+            Hatályos:{" "}
+            {hatalyos ?? <span class="szabalyzat_hianyzik">[dátum pontosítandó]</span>}
+          </p>
+          <button type="button" class="szabalyzat_nyomtatas link text-style-ui" data-nyomtatas hidden>
+            Nyomtatás
+          </button>
+        </div>
+      </header>
+    </Section>
+
+    <Section paddingTop="small" aria-label={`${cim} – szöveg`}>
+      <div class="szabalyzat_test" data-szabalyzat>
+        {fejezetek.length > 0 && (
+          <>
+            <details class="szabalyzat_toc-mobil" data-toc-mobil>
+              <summary class="szabalyzat_toc-mobil_sav">
+                <span>Tartalom</span>
+                <span class="szabalyzat_plusz" aria-hidden="true">+</span>
+              </summary>
+              <nav aria-label="Tartalom">
+                <ol class="szabalyzat_toc_lista" role="list">
+                  {fejezetek.map((f) => (
+                    <li>
+                      <a class="szabalyzat_toc_link" href={`#${f.id}`} data-toc-link={f.id}>
+                        {f.szam}. {f.cimSzoveg}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </nav>
+            </details>
+
+            <nav class="szabalyzat_toc" aria-label="Tartalom">
+              <div class="szabalyzat_toc_belso">
+                <p class="szabalyzat_toc_cim text-style-eyebrow">Tartalom</p>
+                <ol class="szabalyzat_toc_lista" role="list">
+                  {fejezetek.map((f) => (
+                    <li>
+                      <a class="szabalyzat_toc_link" href={`#${f.id}`} data-toc-link={f.id}>
+                        {f.szam}. {f.cimSzoveg}
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </nav>
+          </>
+        )}
+
+        <div class="szabalyzat_szoveg">
+          {bevezeto && <div class="szabalyzat-tartalom szabalyzat_bevezeto" set:html={tablak(bevezeto)} />}
+          {fejezetek.map((f) => (
+            <section class="szabalyzat_fejezet" aria-labelledby={f.id} data-fejezet={f.id}>
+              <p class="szabalyzat_fejezet_szam text-style-eyebrow">{f.szam}</p>
+              <h2 class="szabalyzat_fejezet_cim text-style-h3" id={f.id} set:html={f.cimHtml} />
+              <div class="szabalyzat-tartalom" set:html={f.torzs} />
+            </section>
+          ))}
+
+          <footer class="szabalyzat_zaras">
+            {tagline && <p class="szabalyzat_tagline text-style-h3">Tiszteld a vizeket.</p>}
+            <nav class="szabalyzat_kapcsolodo" aria-label="Kapcsolódó oldalak">
+              <p class="text-style-eyebrow">Kapcsolódó</p>
+              <ul role="list">
+                {kapcsolodo.map((k) => (
+                  <li>
+                    <a class="link text-style-ui" href={k.href}>
+                      {k.szoveg} <span class="arrow" aria-hidden="true">→</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+            <p class="szabalyzat_nyomtatott text-style-small">
+              BCM Kovácshida Horgászegyesület · {cim} · Hatályos: {hatalyos ?? "[dátum pontosítandó]"} ·
+              kovacshidaitavak.hu/{oldal.id}
+            </p>
+          </footer>
+        </div>
+      </div>
+    </Section>
+  </>
+)}
+
+<script>
+  // Print link (only with JS), active chapter in the contents, mobile contents closing.
+  const nyomtatas = document.querySelector<HTMLButtonElement>("[data-nyomtatas]");
+  if (nyomtatas) {
+    nyomtatas.hidden = false;
+    nyomtatas.addEventListener("click", () => window.print());
+  }
+
+  const mobil = document.querySelector<HTMLDetailsElement>("[data-toc-mobil]");
+  mobil?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => (mobil.open = false)));
+
+  const fejezetek = [...document.querySelectorAll<HTMLElement>("[data-fejezet]")];
+  const linkek = [...document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")];
+  const lathato = new Set<string>();
+  const jelol = () => {
+    const aktiv = fejezetek.find((f) => lathato.has(f.dataset.fejezet!))?.dataset.fejezet;
+    if (!aktiv) return;
+    for (const l of linkek) {
+      if (l.dataset.tocLink === aktiv) l.setAttribute("aria-current", "location");
+      else l.removeAttribute("aria-current");
+    }
+  };
+  // A thin band under the nav: the chapter that covers it is the one being read.
+  const io = new IntersectionObserver(
+    (bejegyzesek) => {
+      for (const b of bejegyzesek) {
+        const id = (b.target as HTMLElement).dataset.fejezet!;
+        if (b.isIntersecting) lathato.add(id);
+        else lathato.delete(id);
+      }
+      jelol();
+    },
+    { rootMargin: "-20% 0px -70% 0px" },
+  );
+  fejezetek.forEach((f) => io.observe(f));
+</script>
+
+<style is:global>
+  @layer components {
+    /* Fejléc */
+    .szabalyzat_fejlec {
+      width: 100%;
+    }
+
+    .szabalyzat_eyebrow {
+      margin-bottom: var(--space-4);
+      color: var(--text-2);
+    }
+
+    .szabalyzat_lead {
+      max-width: 45ch;
+      margin-top: var(--space-6);
+    }
+
+    .szabalyzat_meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2) var(--space-4);
+      margin-top: var(--space-7);
+      padding-top: var(--space-4);
+      border-top: var(--border-width) solid var(--border);
+      @media (width >= 64rem) {
+        margin-top: var(--space-8);
+      }
+    }
+
+    .szabalyzat_nyomtatas {
+      padding: 0;
+      background: none;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    .szabalyzat_hianyzik {
+      color: var(--signal-500);
+    }
+
+    /* Test: contents in columns 1–3 (sticky), text in 5–12. */
+    .szabalyzat_test {
+      width: 100%;
+      @media (width >= 64rem) {
+        margin-top: var(--space-8);
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        align-items: start;
+      }
+    }
+
+    .szabalyzat_toc {
+      display: none;
+      @media (width >= 64rem) {
+        display: block;
+        grid-column: 1 / span 3;
+        align-self: stretch;
+      }
+    }
+
+    .szabalyzat_toc_belso {
+      position: sticky;
+      top: calc(var(--nav-height) + var(--space-8));
+    }
+
+    .szabalyzat_toc_cim {
+      margin-bottom: var(--space-3);
+      color: var(--text-2);
+    }
+
+    .szabalyzat_toc_lista {
+      border-top: var(--border-width) solid currentcolor;
+      & li {
+        border-bottom: var(--border-width) solid var(--border);
+      }
+    }
+
+    .szabalyzat_toc_link {
+      position: relative;
+      display: block;
+      padding-block: var(--space-3);
+      font-size: var(--text-small);
+      line-height: var(--line-height-medium);
+      text-decoration: none;
+      transition:
+        color var(--hover-duration) var(--hover-ease),
+        padding var(--hover-duration) var(--hover-ease);
+      @media (hover: hover) {
+        &:hover {
+          color: var(--brand-500);
+        }
+      }
+      &[aria-current] {
+        padding-inline-start: 0.75rem;
+        color: var(--brand-500);
+        &::before {
+          content: "";
+          position: absolute;
+          inset-block: 0;
+          inset-inline-start: 0;
+          width: 0.1875rem;
+          background-color: var(--brand-500);
+        }
+      }
+    }
+
+    /* Mobile contents: a bar under the header that sticks under the nav. */
+    /* Mobile contents: sticks right under the nav. The mobile nav is the 2rem info row +
+       the 3.5rem bar, and only the bar while scrolling down hides the info row
+       (Nav.astro, .is-info-hidden) – the bar follows it with the nav's own timing. */
+    .szabalyzat_toc-mobil {
+      position: sticky;
+      top: 5.5rem;
+      z-index: 2;
+      transition: top var(--open-duration) var(--open-ease);
+      :root:has(.nav_wrap.is-info-hidden) & {
+        top: 3.5rem;
+      }
+      margin-bottom: var(--space-7);
+      background-color: var(--background);
+      border-block: var(--border-width) solid currentcolor;
+      @media (width >= 64rem) {
+        display: none;
+      }
+      &[open] {
+        max-height: calc(100svh - var(--nav-height));
+        overflow-y: auto;
+        .szabalyzat_plusz {
+          rotate: 45deg;
+        }
+      }
+      .szabalyzat_toc_lista {
+        border-top: var(--border-width) solid var(--border);
+      }
+      .szabalyzat_toc_link {
+        font-size: var(--text-main);
+      }
+    }
+
+    .szabalyzat_toc-mobil_sav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: var(--space-4);
+      cursor: pointer;
+      list-style: none;
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+
+    .szabalyzat_plusz {
+      display: inline-block;
+      transition: rotate var(--open-duration) var(--open-ease);
+    }
+
+    .szabalyzat_szoveg {
+      min-width: 0;
+      @media (width >= 64rem) {
+        grid-column: 5 / span 8;
+      }
+    }
+
+    .szabalyzat_bevezeto {
+      margin-bottom: var(--space-8);
+    }
+
+    .szabalyzat_fejezet {
+      & + & {
+        margin-top: var(--space-8);
+        padding-top: var(--space-8);
+        border-top: var(--border-width) solid var(--border);
+      }
+    }
+
+    .szabalyzat_fejezet_szam {
+      margin-bottom: var(--space-3);
+      color: var(--text-2);
+    }
+
+    /* 7 of the text side's 8 columns (design). */
+    .szabalyzat_fejezet_cim {
+      /* The anchor target: lands under the nav (and the mobile contents bar), with the
+         chapter label above it still in view. */
+      --_cimke: calc(var(--space-3) + var(--text-small) * 1.6);
+      scroll-margin-top: calc(var(--nav-height) + 3.5rem + var(--space-4) + var(--_cimke));
+      margin-bottom: var(--space-5);
+      @media (width >= 64rem) {
+        scroll-margin-top: calc(var(--nav-height) + var(--space-4) + var(--_cimke));
+      }
+      @media (width >= 64rem) {
+        max-width: calc((100% - 7 * var(--site-gutter)) / 8 * 7 + 6 * var(--site-gutter));
+      }
+    }
+
+    /* Markdown body: one place for every rule book. */
+    .szabalyzat-tartalom {
+      & > * + * {
+        margin-top: var(--space-4);
+      }
+      & :is(p, ul, ol, blockquote) {
+        max-width: 65ch;
+      }
+      /* "###" → subchapter, H5 look. */
+      & h3 {
+        margin-top: var(--space-7);
+        font-family: var(--h5-font-family);
+        font-size: var(--h5);
+        font-weight: var(--h5-font-weight);
+        line-height: var(--h5-line-height);
+        letter-spacing: var(--h5-letter-spacing);
+        & + * {
+          margin-top: var(--space-3);
+        }
+      }
+      & ul {
+        padding-inline-start: 1.25em;
+        list-style-type: disc;
+        & li + li {
+          margin-top: var(--space-2);
+        }
+      }
+      /* Numbered list: the source's own numbers, in their own column. */
+      & ol {
+        padding-inline-start: 2.5rem;
+        list-style-type: decimal;
+        & > li {
+          & + li {
+            margin-top: var(--space-2);
+          }
+          &::marker {
+            font-variant-numeric: tabular-nums;
+            color: var(--text-2);
+          }
+        }
+      }
+      /* Numbered point of the source (see `tablak`): the number in its own column,
+         wide enough for "4.4.10.". */
+      & .szabalyzat_pont {
+        display: grid;
+        grid-template-columns: 3.75rem minmax(0, 1fr);
+        & + .szabalyzat_pont {
+          margin-top: var(--space-3);
+        }
+      }
+      & .szabalyzat_pont_szam {
+        font-variant-numeric: tabular-nums;
+        color: var(--text-2);
+      }
+      /* "Fontos" note: an orange square and small text. */
+      & blockquote {
+        display: grid;
+        grid-template-columns: 0.625rem minmax(0, 1fr);
+        column-gap: var(--space-3);
+        font-size: var(--text-small);
+        &::before {
+          content: "";
+          width: 0.625rem;
+          aspect-ratio: 1;
+          margin-top: 0.45em;
+          background-color: var(--signal-500);
+        }
+        & > * + * {
+          grid-column: 2;
+          margin-top: var(--space-2);
+        }
+      }
+      & a {
+        text-decoration-line: underline;
+        text-underline-offset: var(--link-underline-offset);
+      }
+    }
+
+    .szabalyzat_tabla {
+      max-width: 100%;
+      overflow-x: auto;
+      /* 6 of the text side's 8 columns. */
+      @media (width >= 64rem) {
+        max-width: calc((100% - 7 * var(--site-gutter)) / 8 * 6 + 5 * var(--site-gutter));
+      }
+      & table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      /* Eyebrow look (the Web/Címke style). */
+      & thead th {
+        padding-block: 0 var(--space-3);
+        padding-inline-end: var(--space-4);
+        border-bottom: var(--border-width) solid currentcolor;
+        font-family: var(--text-small-font-family);
+        font-size: var(--text-small);
+        font-weight: var(--primary-medium);
+        line-height: var(--line-height-relaxed);
+        letter-spacing: var(--letter-spacing-wide);
+        text-transform: uppercase;
+        color: var(--text-2);
+        text-align: start;
+      }
+      /* Header row with no headings (the live sanctions table had none). */
+      & thead:not(:has(th:not(:empty))) {
+        display: none;
+      }
+      & thead:not(:has(th:not(:empty))) + tbody tr:first-child td {
+        border-top: var(--border-width) solid currentcolor;
+      }
+      & td {
+        padding-block: var(--space-3);
+        padding-inline-end: var(--space-4);
+        border-bottom: var(--border-width) solid var(--border);
+        vertical-align: top;
+        /* First column: H6 look. */
+        &:first-child {
+          font-family: var(--h6-font-family);
+          font-size: var(--h6);
+          font-weight: var(--h6-font-weight);
+          line-height: var(--h6-line-height);
+          letter-spacing: var(--h6-letter-spacing);
+        }
+      }
+    }
+
+    /* Closing */
+    .szabalyzat_zaras {
+      margin-top: var(--space-8);
+      padding-top: var(--space-7);
+      border-top: var(--border-width) solid currentcolor;
+    }
+
+    .szabalyzat_kapcsolodo {
+      margin-top: var(--space-7);
+      & .text-style-eyebrow {
+        margin-bottom: var(--space-3);
+        color: var(--text-2);
+      }
+      & ul {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-3);
+        @media (width >= 48rem) {
+          flex-direction: row;
+          flex-wrap: wrap;
+          column-gap: var(--space-7);
+        }
+      }
+    }
+
+    .szabalyzat_nyomtatott {
+      display: none;
+    }
+  }
+
+  @media print {
+    .nav_wrap,
+    .footer_wrap,
+    .skip-link,
+    .szabalyzat_toc,
+    .szabalyzat_toc-mobil,
+    .szabalyzat_nyomtatas,
+    .szabalyzat_kapcsolodo,
+    .szabalyzat_tagline {
+      display: none !important;
+    }
+    html,
+    body {
+      color: black !important;
+      background: white !important;
+    }
+    main,
+    main * {
+      color: black !important;
+      background-color: transparent !important;
+    }
+    .szabalyzat_szoveg {
+      grid-column: 1 / -1 !important;
+    }
+    .szabalyzat_test {
+      display: block !important;
+    }
+    .szabalyzat_hianyzik {
+      color: inherit;
+    }
+    .szabalyzat-tartalom blockquote::before {
+      background-color: gray;
+    }
+    .szabalyzat_fejezet_cim,
+    .szabalyzat-tartalom h3 {
+      break-after: avoid;
+    }
+    .szabalyzat_tabla {
+      overflow: visible;
+    }
+    .szabalyzat_zaras {
+      border-top-color: black;
+    }
+    .szabalyzat_nyomtatott {
+      display: block;
+      margin-top: var(--space-5);
+    }
+  }
+</style>

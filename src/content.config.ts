@@ -214,7 +214,8 @@ const oldalak = defineCollection({
   schema: z.object({
     cim: z.string(),
     leiras: z.string(),
-    modositva: datum,
+    // A szabályzat-oldalakon „Hatályos: …”. Üresen: narancs „[dátum pontosítandó]”.
+    modositva: datum.optional(),
   }),
 });
 
