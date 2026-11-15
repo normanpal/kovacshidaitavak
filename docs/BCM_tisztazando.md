@@ -26,3 +26,11 @@ Forrás: a mostani oldal, https://www.kovacshidaitavak.hu/horgaszrend (hatályos
     5. VI. Tag kizárása: „…írásban értesíti az érintett tagoz. Az ⏎ Elnökség kötelezettsége a tagot értesíteni…”
     6. VI. Tag kizárása: „…köteles írásban indokolni. A kizárásról az ⏎ Elnökség 15 napon belül írásban értesíti…”
     7. VII. Az egyesület szervezete: „…lehet az elnökséghez írásban benyújtani. ⏎ Az ezen időpontot követően benyújtott indítványokat…”
+13. **Horgászrend – félkövér bekezdések:** az „Általános szabályozási előírások” fejezetben szinte minden bekezdés félkövér, mert az élő oldalon is az. Maradjon így, vagy csak a kulcsszavak legyenek kiemelve?
+14. **Alapszabály – elírás a forrásban:** VI. Tag kizárása: „…írásban értesíti az érintett tagoz.” (helyesen: „tagot”). Javítható-e, vagy a hivatalos szöveg így szerepel?
+
+## Titkári útmutatóba (Keystatic)
+- **Számozott pontok a szabályzatokban:** a pontok „szám + nem törő szóköz + szöveg” bekezdések, nem számozott listák. Új pontnál a számot kézzel kell beírni, és ne a „Számozott lista” gombot használd, mert az 1-től újraszámozza a pontokat. (Később érdemes kényelmesebb megoldást keresni.)
+- **Fejezetcím:** csak „Heading 2” formátummal kerül a tartalomjegyzékbe; a félkövér sor nem fejezet.
+- **Sorrend mező** (pl. árak): ez határozza meg a helyet a listában.
+- **„Frissítve” dátum** az árakhoz: kézzel kell átírni, ha árat módosítasz.
