@@ -10,4 +10,4 @@ export const SITE_LOCALE = "hu-HU";
 /** IANA time zone used for every date shown on the site. */
 export const SITE_TIME_ZONE = "Europe/Budapest";
 /** Routes excluded from search and the sitemap. Surrounding slashes are ignored. */
-export const NOINDEX_ROUTES: string[] = ["/404", "/test", "/example-components"];
+export const NOINDEX_ROUTES: string[] = ["/404", "/example-components"];

@@ -186,4 +186,4 @@ Figma-változógyűjtemény: „Web · Tipográfia” (`VariableCollectionId:788
 - Képoptimalizálás feltöltéskor (a Keystatic nem kicsinyít): GitHub Action, ami a `src/content/**` alá került új JPG/PNG képeket max. 2400 px-re és ~80%-os minőségre (WebP vagy JPG) alakítja és visszacommitolja. Az Astro build közben a weboldalra a kisebb méreteket a `astro:assets` állítja elő.
 - Eseménymérés eszköze.
 - **Rendkívüli zárás** (ünnep, verseny, időjárás): most nincs rá mező, a szezonok évről évre ismétlődnek. Javaslat: `beallitasok` › `rendkivuliZaras` lista (dátumtól–dátumig, szöveg), amit a dátumscript a szezon elé helyez, és a hírsáv is megjelenít.
-- `test.astro` törlése vagy átalakítása rácsmintává.
+- ~~`test.astro` törlése vagy átalakítása rácsmintává.~~ – törölve (2026. 11. 15.).

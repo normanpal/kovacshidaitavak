@@ -72,6 +72,16 @@
 - **Fontok:** `src/assets/fonts/OFL.txt` – a hivatalos https://openfontlicense.org/documents/OFL.txt szövege (bájtra összevetve), az elején az Archivo és a Syne copyright-sorával (a fontfájlok metaadataiból). A nem használt `inter-regular.woff2` törölve; a `LICENSE-THIRD-PARTY.md` táblázata és szövege frissítve. A `syne-semibold.ttf` a weben szintén nem használt (csak a logó betűje) – maradt, Norman döntése.
 - `astro check` 0 hiba, nincs konzolhiba, nincs vízszintes görgetés.
 
+## Árak oldal (/arak) – körök (Norman, 2026. 11. 15.)
+Terv: `docs/BCM_arak_oldal.md`, Figma „04 · Árak oldal (/arak)” (desktop 909:281, mobil 915:280). Körök: 0. előkészítés · 1. tartalommodell (arlista → „egy fájl = egy ár”) · 2. az oldal · 3. aktív menüpont.
+
+### 0. kör – kész (2026. 11. 15.): noindex a workers.dev előnézetre, test.astro törölve
+- **Noindex:** `public/_headers` (Cloudflare Workers Static Assets), hostnév szerinti szabály: `https://:version.:subdomain.workers.dev/*` → `X-Robots-Tag: noindex` (a Cloudflare doksi „Prevent your workers.dev URLs showing in search results” mintája). A `:név` egy hostnév-címkét jelöl, így illeszkedik a `kovacshidaitavak.norman-pal0320.workers.dev` és a verzió-előnézetek is; az éles domain nem. Robots.txt / `<meta>` nem jó erre: minden oldal statikus, a Cloudflare Worker nélkül szolgálja ki, tartalmuk nem függhet a hosttól. Az adapter build-kor a saját `/_astro/*` Cache-Control szabályát hozzáfűzi a fájlhoz (nem írja felül). A `_headers` a Worker-válaszokra (`/keystatic`, `/api/keystatic`) nem hat – ezeket a `robots.txt` tiltja.
+- **Ellenőrizve** a buildelt workerrel helyben (`wrangler dev -c dist/server/wrangler.json`, Host fejléccel; az `astro preview` idegen hostot 403-mal elutasít, ott nem mérhető): mindkét workers.dev host (éles és verzió-előnézet alakú) minden statikus válaszán `x-robots-tag: noindex` (főoldal, `robots.txt`, kép, `/_astro/*`); `www.kovacshidaitavak.hu` és `127.0.0.1` hoston nincs; a `/_astro/*` immutable Cache-Control megmaradt; `/_headers` 404. **Élesben ellenőrizendő:** `curl -I https://kovacshidaitavak.norman-pal0320.workers.dev/` → `x-robots-tag: noindex`.
+- **test.astro** (Lumos rácsteszt) törölve, a `NOINDEX_ROUTES`-ból a `/test` kikerült; `/test` 404, a sitemapben nincs.
+- **og-image:** a munkakönyvtárban (commit nélkül) törölt `public/og-image.jpg` visszaállítva (Norman döntése) – a `BaseHead` alapértelmezett `og:image`-e erre mutat.
+- `astro check` 0 hiba; főoldal 375 és 1440 px-en változatlan, nincs 404-es erőforrás.
+
 ## Keystatic (Norman, 2026. 11. 13.)
 **Előbb a CMS beépítése**, utána a 19–24. javítás. Terv és lépések: `docs/BCM_atadas_fejlesztes.md` › „Keystatic beépítése”. Projekt: `bcm-kovacshida/kovacshidaitavak` (Keystatic Cloud). Az `arlista` mezői: `docs/BCM_arak_oldal.md` › „Tartalommodell”. Az Árak oldal (`/arak`) megépítése külön kör, a Keystatic után.
 
@@ -155,7 +165,7 @@ A 19–24. pont kész (lásd fent: „Javítások 19–21”, „Javítások 22�
     Ellenőrizni Chrome-ban világos és sötét rendszertémával (a fülön váltson a favicon), és hogy egyik fájl sem ad 404-et.
 
 ## Hátra (a javítások után)
-- `noindex` a workers.dev előnézetre (`X-Robots-Tag` vagy `robots.txt`); élesen nem.
+- ~~`noindex` a workers.dev előnézetre~~ – kész (2026. 11. 15., lásd „Árak oldal · 0. kör”).
 - Tartalmi ellentmondás: kiemelt szám 30 ha, a három tó összege 28,4 ha.
 - Facebook-link: valódi oldal URL-je.
 - 768 / 1024 px ellenőrzés, billentyűzetes bejárás, `prefers-reduced-motion`.

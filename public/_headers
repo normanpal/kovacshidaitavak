@@ -1,0 +1,7 @@
+# Cloudflare Workers Static Assets – custom headers (not served, only read by Cloudflare).
+# The workers.dev preview (and its version previews) stays out of search results;
+# the live domain is not matched. Static files only – Worker responses (/keystatic)
+# are not covered; robots.txt disallows those.
+# https://developers.cloudflare.com/workers/static-assets/headers/
+https://:version.:subdomain.workers.dev/*
+  X-Robots-Tag: noindex
