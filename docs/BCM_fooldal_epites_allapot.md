@@ -172,6 +172,8 @@ Terv: `docs/BCM_arak_oldal.md`, Figma „04 · Árak oldal (/arak)” (desktop 9
     - `astro preview` (workerd): főoldal 200, `/keystatic` → „Log in with Keystatic Cloud”, `/api/keystatic/tree` 404 (felhő mód), mint eddig.
     - `astro dev --background`: mind a 6 gyűjtemény (Tavak 3, Telepítések 5, Versenyek 7, Blog 5, GYIK 5, Oldalak 3) és mindkét singleton betölt; egy blogbejegyzés és egy telepítés mentése a fájlba írt (`git diff`), majd visszaállítva. A Keystatic mentéskor a saját formátumára normalizálja a fájlt (idézőjelek, `galeria: []`, `azonosito: ''`, kibontott `tetelek`) – a séma ezeket kezeli, Cloud-mentésnél is így lesz.
     - `astro check` 0 hiba; főoldal 375 és 1440 px-en hibátlan (nincs vízszintes görgetés, nincs konzolhiba) – vizuálisan semmi nem változott.
+### Admin-logó csere (2026. 11. 15.)
+- `keystatic.config.tsx` › `BcmJel`: a régi tömör jel helyett a `01_logo/Vector.svg` (sugarak + hal), beágyazva, `viewBox 0 0 197 160`, 24 × 19,5 px, `currentColor` (a fájl fix `#1E2421`-e helyett, hogy a sötét témában is látsszon). Ellenőrizve `/keystatic`-on világos és sötét témában; `astro check` 0 hiba.
 
 ## Lezárás előtt: javítások (Norman, 2026. 11. 10–11.)
 Az 1–18. pont kész (lásd fent).
