@@ -38,6 +38,10 @@ const beallitasok = defineCollection({
     fizetes: z.string(),
     facebook: z.string().url().optional(),
     instagram: z.string().url().optional(),
+    tagfelveteliDij: z.number().int().nonnegative(),
+    kulsosSor: z.string().optional(),
+    // Az Árak oldalon: „Minden ár bruttó. Frissítve: [dátum].”
+    arakFrissitve: datum,
     nyitvatartas: z
       .array(
         z.object({
@@ -52,22 +56,55 @@ const beallitasok = defineCollection({
   }),
 });
 
+// Egy fájl = egy ár (src/content/arlista/<azonosító>.yaml). Az azonosító a névből
+// képzett fájlnév; a kód erre hivatkozik, ahol egy konkrét tétel kell (pl. a szállás
+// ikonjai, a nav „24 órás” ára).
+export const ARLISTA_KATEGORIAK = [
+  "napijegy-partolo",
+  "napijegy-sport",
+  "teruleti-engedely",
+  "kiegeszito",
+  "szallas",
+] as const;
+
+// A Keystatic a kitöltetlen integer mezőt nem null-ként írja, hanem elhagyja a
+// kulcsot – ezért .optional() is kell a .nullable() mellé.
+const forint = z.number().int().nonnegative();
+// A választó üres („—”) értéke "": nincs megadva.
+const ures = (value: unknown) => (value === "" ? undefined : value);
+
 const arlista = defineCollection({
-  loader: glob({ pattern: "*.json", base: "./src/content/arlista" }),
-  schema: z.object({
-    tetelek: z.array(
-      z.object({
-        csoport: z.enum(["napijegy", "ejszakai", "kiegeszito", "szallas"]),
-        azonosito: z.string().optional(),
-        tetel: z.string(),
-        egyseg: z.string(),
-        // A Keystatic a kitöltetlen integer mezőt nem null-ként írja, hanem elhagyja
-        // a kulcsot – ezért .optional() is kell a .nullable() mellé.
-        ar: z.number().int().nonnegative().nullable().optional(),
-        megjegyzes: z.string().optional(),
-      }),
-    ),
-  }),
+  loader: glob({ pattern: "*.yaml", base: "./src/content/arlista" }),
+  schema: z
+    .object({
+      nev: z.string(),
+      kategoria: z.enum(ARLISTA_KATEGORIAK),
+      // Üresen: helykitöltő („[ár] Ft”). Engedélynél nincs: az összetevőkből számolódik.
+      ar: forint.nullable().optional(),
+      feltetelek: z.array(z.string()).default([]),
+      osszetevok: z
+        .array(
+          z.object({
+            nev: z.string(),
+            ar: forint,
+            megjegyzes: z.string().optional(),
+          }),
+        )
+        .default([]),
+      idoszak: z.preprocess(ures, z.enum(["eves", "egyszeri", "naponta"]).optional()),
+      egyseg: z.string().optional(),
+      megjegyzes: z.string().optional(),
+      sorrend: z.number().int().default(0),
+    })
+    .superRefine((t, ctx) => {
+      if (t.kategoria !== "teruleti-engedely") return;
+      if (!t.osszetevok.length) {
+        ctx.addIssue({ code: "custom", path: ["osszetevok"], message: "Az engedélynek legalább egy összetevő kell – a végösszeg ebből számolódik." });
+      }
+      if (t.ar != null) {
+        ctx.addIssue({ code: "custom", path: ["ar"], message: "Engedélynél az ár üresen marad – a végösszeg az összetevőkből számolódik." });
+      }
+    }),
 });
 
 const tavak = defineCollection({

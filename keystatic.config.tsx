@@ -58,6 +58,18 @@ export default config({
         fizetes: fields.text({ label: "Fizetési módok", validation: { isRequired: true } }),
         facebook: fields.url({ label: "Facebook" }),
         instagram: fields.url({ label: "Instagram" }),
+        tagfelveteliDij: fields.integer({
+          label: "Új tagfelvételi díj, halasítás (Ft)",
+          validation: { isRequired: true, min: 0 },
+        }),
+        kulsosSor: fields.text({
+          label: "Külsős feltétel (Árak oldal, „Mi kell a napijegyhez?”)",
+          multiline: true,
+        }),
+        arakFrissitve: fields.date({
+          label: "Árak frissítve (Árak oldal: „Minden ár bruttó. Frissítve: …”)",
+          validation: { isRequired: true },
+        }),
         nyitvatartas: fields.array(
           fields.object({
             nev: fields.text({ label: "Szezon neve", validation: { isRequired: true } }),
@@ -87,40 +99,76 @@ export default config({
       },
     }),
 
-    // ELTÉRÉS: az átadó-doksi (BCM_atadas_fejlesztes.md) ezt collectionként írja le
-    // ("egy fájl = egy ár"), de a kódban ma egyetlen JSON-fájl van egy `tetelek`
-    // tömbbel – a 3. szabály szerint ezt kell tükröznie. A kategóriánkénti-fájlos
-    // modell a külön Árak-körre marad (lásd az állapotdoksit).
-    arlista: singleton({
-      label: "Árlista",
-      path: "src/content/arlista/arlista",
-      format: "json",
-      schema: {
-        tetelek: fields.array(
-          fields.object({
-            csoport: fields.select({
-              label: "Kategória",
-              options: [
-                { label: "Napijegy", value: "napijegy" },
-                { label: "Éjszakai", value: "ejszakai" },
-                { label: "Kiegészítő", value: "kiegeszito" },
-                { label: "Szállás", value: "szallas" },
-              ],
-              defaultValue: "napijegy",
-            }),
-            azonosito: fields.text({ label: "Azonosító (opcionális, pl. szállástípushoz)" }),
-            tetel: fields.text({ label: "Tétel neve", validation: { isRequired: true } }),
-            egyseg: fields.text({ label: "Egység", validation: { isRequired: true } }),
-            ar: fields.integer({ label: "Ár (Ft) – üresen hagyva: helykitöltő" }),
-            megjegyzes: fields.text({ label: "Megjegyzés", multiline: true }),
-          }),
-          { label: "Tételek", itemLabel: (props) => props.fields.tetel.value || "Tétel" },
-        ),
-      },
-    }),
   },
 
   collections: {
+    // Egy fájl = egy ár (BCM_arak_oldal.md). A fájlnév a névből képződik; a kód a
+    // szállás ikonjainál és a nav „24 órás” áránál erre hivatkozik – átnevezéskor
+    // ott is igazítani kell.
+    arlista: collection({
+      label: "Árlista",
+      path: "src/content/arlista/*",
+      slugField: "nev",
+      columns: ["nev", "kategoria", "ar", "sorrend"],
+      schema: {
+        nev: fields.slug({
+          name: {
+            label: "Név (pl. „Felnőtt egésznapos pártoló jegy”)",
+            validation: { isRequired: true },
+          },
+        }),
+        kategoria: fields.select({
+          label: "Kategória",
+          options: [
+            { label: "Napijegy – pártoló (halat vihetsz haza)", value: "napijegy-partolo" },
+            { label: "Napijegy – sport (fogd meg, engedd vissza)", value: "napijegy-sport" },
+            { label: "Éves területi engedély", value: "teruleti-engedely" },
+            { label: "Kiegészítő díj (csónak, kézikocsi, lakókocsi)", value: "kiegeszito" },
+            { label: "Szállás", value: "szallas" },
+          ],
+          defaultValue: "napijegy-partolo",
+        }),
+        ar: fields.integer({
+          label: "Ár, bruttó (Ft)",
+          description:
+            "Engedélynél üresen marad: a végösszeg az összetevőkből számolódik. Máshol üresen: helykitöltő.",
+          validation: { min: 0 },
+        }),
+        feltetelek: fields.array(fields.text({ label: "Feltétel" }), {
+          label: "Feltételek (napijegyeknél, soronként)",
+          itemLabel: (props) => props.value || "Feltétel",
+        }),
+        osszetevok: fields.array(
+          fields.object({
+            nev: fields.text({ label: "Összetevő (pl. Tagdíj)", validation: { isRequired: true } }),
+            ar: fields.integer({ label: "Ár (Ft)", validation: { isRequired: true, min: 0 } }),
+            megjegyzes: fields.text({ label: "Megjegyzés (pl. 70 év felett 600 Ft)" }),
+          }),
+          {
+            label: "Összetevők (engedélyeknél – a végösszeg ezek összege)",
+            itemLabel: (props) => props.fields.nev.value || "Összetevő",
+          },
+        ),
+        idoszak: fields.select({
+          label: "Időszak (kiegészítő díjaknál)",
+          options: [
+            { label: "—", value: "" },
+            { label: "Éves", value: "eves" },
+            { label: "Egyszeri", value: "egyszeri" },
+            { label: "Naponta", value: "naponta" },
+          ],
+          defaultValue: "",
+        }),
+        egyseg: fields.text({ label: "Egység (szállásnál, pl. „éj”)" }),
+        megjegyzes: fields.text({ label: "Megjegyzés", multiline: true }),
+        sorrend: fields.integer({
+          label: "Sorrend a kategórián belül",
+          defaultValue: 0,
+          validation: { isRequired: true },
+        }),
+      },
+    }),
+
     tavak: collection({
       label: "Tavak",
       // Záró "/": mappánkénti szerkezet – a kép-mezők (fotók) a bejegyzés saját

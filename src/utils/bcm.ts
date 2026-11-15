@@ -161,19 +161,31 @@ export const szezonIdo = (szezon: Szezon) => `${ido(szezon.nyit)}–${ido(szezon
 
 /* Prices */
 
-export async function arlista() {
-  const entry = await getEntry("arlista", "arlista");
-  return entry?.data.tetelek ?? [];
+export type Ar = CollectionEntry<"arlista">;
+export type ArKategoria = Ar["data"]["kategoria"];
+
+/** Every price (one file = one price), or one category's, in `sorrend` order. */
+export async function arlista(kategoria?: ArKategoria) {
+  return (await getCollection("arlista", (e) => !kategoria || e.data.kategoria === kategoria)).sort(
+    (a, b) => a.data.sorrend - b.data.sorrend || a.data.nev.localeCompare(b.data.nev, SITE_LOCALE),
+  );
+}
+
+/** The price to show: the sum of the parts for permits, the `ar` field otherwise (null = placeholder). */
+export function arOsszeg(t: Ar["data"]) {
+  return t.osszetevok.length ? t.osszetevok.reduce((sum, o) => sum + o.ar, 0) : (t.ar ?? null);
 }
 
 export function ft(ar: number | null | undefined) {
   return ar == null ? "[ár] Ft" : `${szam(ar, 0)} Ft`;
 }
 
+/** "2 500 Ft-tól": the lowest day-ticket price (both day-ticket categories). */
 export async function napijegyTol() {
   const arak = (await arlista())
-    .filter((t) => t.csoport === "napijegy" && t.ar != null)
-    .map((t) => t.ar as number);
+    .filter((t) => t.data.kategoria.startsWith("napijegy-"))
+    .map((t) => arOsszeg(t.data))
+    .filter((ar): ar is number => ar != null);
   return `${arak.length ? szam(Math.min(...arak), 0) : "[ár]"} Ft-tól`;
 }
 

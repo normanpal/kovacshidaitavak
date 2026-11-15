@@ -1,0 +1,8 @@
+nev: Gyermek
+kategoria: teruleti-engedely
+osszetevok:
+  - nev: Területi engedély
+    ar: 2000
+  - nev: Állami jegy
+    ar: 600
+sorrend: 4

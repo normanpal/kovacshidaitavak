@@ -1,0 +1,8 @@
+nev: Felnőtt egésznapos pártoló jegy
+kategoria: napijegy-partolo
+ar: 5000
+feltetelek:
+  - 2 nemes hal összesen
+  - max. 1 ragadozó
+  - max. 3 kg egyéb hal
+sorrend: 1

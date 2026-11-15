@@ -16,13 +16,18 @@ interface Props {
 const { render = true, class: className } = Astro.props;
 
 const beall = await beallitasok();
-const arak = (await arlista()).filter((t) => t.csoport === "szallas");
-const ikonok: Record<string, typeof vendeghaz> = { vendeghaz, sator, lakokocsi };
-const tipusok = arak.map((t) => ({
-  ikon: ikonok[t.azonosito ?? ""] ?? vendeghaz,
-  nev: t.tetel,
+const arak = await arlista("szallas");
+// Keys are the price files' names (src/content/arlista/<id>.yaml).
+const ikonok: Record<string, typeof vendeghaz> = {
+  vendeghaz,
+  satrazas: sator,
+  "lakokocsi-aram": lakokocsi,
+};
+const tipusok = arak.map(({ id, data: t }) => ({
+  ikon: ikonok[id] ?? vendeghaz,
+  nev: t.nev,
   leiras: t.megjegyzes ?? "",
-  ar: `${ft(t.ar)} / ${t.egyseg}`,
+  ar: t.egyseg ? `${ft(t.ar)} / ${t.egyseg}` : ft(t.ar),
 }));
 
 const kepek = [

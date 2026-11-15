@@ -1,0 +1,11 @@
+nev: I. területi
+kategoria: teruleti-engedely
+osszetevok:
+  - nev: Tagdíj
+    ar: 20000
+  - nev: Területi engedély
+    ar: 34000
+  - nev: Állami jegy
+    ar: 12600
+    megjegyzes: 70 év felett 600 Ft
+sorrend: 1

@@ -1,0 +1,10 @@
+nev: II. területi
+kategoria: teruleti-engedely
+osszetevok:
+  - nev: Tagdíj
+    ar: 20000
+  - nev: Területi engedély
+    ar: 45500
+  - nev: Állami jegy
+    ar: 12600
+sorrend: 2

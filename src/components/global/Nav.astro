@@ -27,8 +27,8 @@ const { render = true } = Astro.props;
 const beall = await beallitasok();
 const tel = telHref(beall.telefon);
 const napijegy = await napijegyTol();
-const arak = await arlista();
-const ejszakai = arak.find((t) => t.csoport === "ejszakai");
+// The 24-hour price in the mega menu preview: src/content/arlista/24-oras-sportjegy.yaml.
+const ejszakai = (await arlista("napijegy-sport")).find((t) => t.id === "24-oras-sportjegy")?.data;
 const utolso = (await telepitesek())[0];
 const bejegyzesek = await blogBejegyzesek();
 const kategoriak = Object.entries(KATEGORIAK)
