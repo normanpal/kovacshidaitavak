@@ -72,6 +72,9 @@
 - **Fontok:** `src/assets/fonts/OFL.txt` – a hivatalos https://openfontlicense.org/documents/OFL.txt szövege (bájtra összevetve), az elején az Archivo és a Syne copyright-sorával (a fontfájlok metaadataiból). A nem használt `inter-regular.woff2` törölve; a `LICENSE-THIRD-PARTY.md` táblázata és szövege frissítve. A `syne-semibold.ttf` a weben szintén nem használt (csak a logó betűje) – maradt, Norman döntése.
 - `astro check` 0 hiba, nincs konzolhiba, nincs vízszintes görgetés.
 
+## Következő: szabályzat-oldalak (Norman, 2026. 11. 15.)
+A `/horgaszrend`, `/hazirend`, `/alapszabaly` egy közös sablonból: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). A tartalom egyelőre a mostani élő oldalakról, változatlanul; a tisztázandó kérdések: `docs/BCM_tisztazando.md`.
+
 ## Árak oldal (/arak) – körök (Norman, 2026. 11. 15.)
 Terv: `docs/BCM_arak_oldal.md`, Figma „04 · Árak oldal (/arak)” (desktop 909:281, mobil 915:280). Körök: 0. előkészítés · 1. tartalommodell (arlista → „egy fájl = egy ár”) · 2. az oldal · 3. aktív menüpont.
 

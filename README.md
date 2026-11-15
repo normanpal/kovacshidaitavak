@@ -58,7 +58,9 @@ A tartalom fájlként a repóban van (Markdown, JSON). Az árakat, a nyitvatart�
 | [`docs/BCM_atadas_fejlesztes.md`](docs/BCM_atadas_fejlesztes.md) | Stack, tokenek, Lumos-szabályok, dinamikus adatok, Keystatic beépítése |
 | [`docs/BCM_webstrategia.md`](docs/BCM_webstrategia.md) | Sitemap, tartalommodell, tervezési döntések |
 | [`docs/BCM_arak_oldal.md`](docs/BCM_arak_oldal.md) | Az Árak oldal felépítése és tartalommodellje |
+| [`docs/BCM_szabalyzat_oldalak.md`](docs/BCM_szabalyzat_oldalak.md) | Horgászrend, Házirend, Alapszabály – közös sablon |
 | [`docs/BCM_gyik_gyujtes.md`](docs/BCM_gyik_gyujtes.md) | Gyűjtőlista a GYIK oldalhoz |
+| [`docs/BCM_tisztazando.md`](docs/BCM_tisztazando.md) | Tisztázandó tartalmi kérdések (a projekt végén) |
 | [`LUMOS.md`](LUMOS.md), [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md) | Kódkonvenciók és munkaszabályok |
 
 A tervek a Figmában vannak, a dizájnt és a döntéseket a claude.ai „BCM Brand refresh” projektjében vezetjük; a fejlesztés Claude Code-dal megy ebben a repóban.
