@@ -7,6 +7,12 @@ import cloudflare from "@astrojs/cloudflare";
 import { SITE_URL } from "./src/consts.ts";
 import { isNoindexRoute } from "./src/utils/seo.ts";
 
+// Az első nem kapcsoló argumentum az Astro-parancs ("dev", "build", "preview",
+// "check", "sync"). A háttérben indított `astro dev --background` gyerekfolyamata
+// is "dev"-vel indul (astro/dist/cli/server.js: spawn(node, [astroBin, "dev", …])).
+const command = process.argv.slice(2).find((arg) => !arg.startsWith("-"));
+const isDev = command === "dev";
+
 export default defineConfig({
   site: SITE_URL,
   // A Keystatic admin (/keystatic, /api/keystatic) kiszolgálásához – ezek az
@@ -14,7 +20,13 @@ export default defineConfig({
   // más oldal továbbra is build-kor előre renderelt.
   // "compile": a képek build-kor, Sharp-pal készülnek (ahogy eddig is), nem kell
   // hozzá a fizetős Cloudflare Images binding (nincs futásidejű képátalakítás).
-  adapter: cloudflare({ imageService: "compile" }),
+  // `astro dev` alatt NINCS adapter: a Cloudflare-adapter dev-módja a kéréseket
+  // workerd-ben futtatja, ahol a Keystatic helyi (fájlrendszeres) API-ja nem
+  // tölthető be ("exports is not defined" – az injektált útvonal nincs a dev
+  // pageMap-ben, az Astro nyers importra esik vissza, ami a CJS `debug`-on elhasal).
+  // Adapter nélkül az Astro dev szervere Node-ban, Vite-tal szolgálja ki ezeket.
+  // Build/preview/check alatt az adapter változatlanul be van kapcsolva.
+  adapter: isDev ? undefined : cloudflare({ imageService: "compile" }),
   // Nincs Astro.session-t használó kód (a Keystatic Cloud a saját, kliensoldali
   // hitelesítését használja, nem ezt) – kikapcsolva, hogy az adapter ne várjon
   // (és ne hozzon létre) egy KV-névteret csak a session-bindinghoz.
