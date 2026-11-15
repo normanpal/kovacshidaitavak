@@ -99,6 +99,13 @@ const menu: Item[] = [
 
 const path = Astro.url.pathname.replace(/\/+$/, "") || "/";
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+// The current section: the item's own page or any page in its panel, subpages included.
+// Links get "page" on their own page, "true" below it; panel buttons get "true".
+const jelenlegi = (item: Item) => {
+  if (item.href && path === item.href) return "page";
+  const aktiv = (item.href && isCurrent(item.href)) || (item.items ?? []).some((s) => isCurrent(s.href));
+  return aktiv ? "true" : undefined;
+};
 const nr = (i: number) => String(i + 1).padStart(2, "0");
 ---
 
@@ -137,7 +144,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
                   <a
                     class="nav_cell"
                     href={item.href}
-                    aria-current={isCurrent(item.href) ? "page" : undefined}
+                    aria-current={jelenlegi(item)}
                   >
                     <span class="nav_cell_nr text-style-eyebrow">{nr(i)}</span>
                     <span class="nav_cell_label">{item.label}</span>
@@ -149,6 +156,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
                     type="button"
                     aria-expanded="false"
                     aria-controls={`nav-panel-${i}`}
+                    aria-current={jelenlegi(item)}
                     data-nav-panel-toggle
                   >
                     <span class="nav_cell_nr text-style-eyebrow">{nr(i)}</span>
@@ -533,6 +541,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
     }
 
     .nav_cell {
+      position: relative;
       width: 100%;
       display: grid;
       grid-template-columns: 2rem minmax(0, 1fr) auto;
@@ -571,6 +580,21 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
           rotate: 45deg;
         }
       }
+      /* Current section, on every subpage: forest-green label and a 3 px forest-green line
+         along the bottom of the whole cell, over the bar's (desktop) or row's (mobile) rule. */
+      &[aria-current] {
+        .nav_cell_label {
+          color: var(--brand-500);
+        }
+        &::after {
+          content: "";
+          position: absolute;
+          inset-inline: 0;
+          bottom: calc(var(--border-width) * -1);
+          height: 0.1875rem;
+          background-color: var(--brand-500);
+        }
+      }
       @media (width >= 64rem) {
         height: 100%;
         min-height: 0;
@@ -584,6 +608,9 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
         border-inline-start: var(--border-width) solid var(--border);
         .nav_item:last-child & {
           width: 100%;
+        }
+        &[aria-current]::after {
+          inset-inline-start: calc(var(--border-width) * -1);
         }
         .nav_cell_label {
           font-size: var(--text-main);
@@ -605,11 +632,6 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
           .nav_cell_nr {
             color: inherit;
           }
-        }
-        &[aria-current="page"] .nav_cell_label {
-          text-decoration: underline;
-          text-decoration-thickness: var(--link-underline-thickness);
-          text-underline-offset: var(--link-underline-offset);
         }
         @media (hover: hover) {
           &:hover:not([aria-expanded="true"]) .nav_cell_label {

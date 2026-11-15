@@ -115,7 +115,10 @@ Terv: `docs/BCM_arak_oldal.md`, Figma „04 · Árak oldal (/arak)” (desktop 9
     - A négy új mező látszik a Keystatic-ban.
     - `astro check` 0 hiba, `astro build` hibátlan, a sitemapben ott az `/arak`, nincs konzolhiba.
 - **Megjegyzés:** a dev szerver a sémaváltáskor (új kötelező mezők) egyszer elejtette a beállításokat („Hiányzik: …altalanos.json”) – újraindítás után rendben; buildet nem érint.
-- **Hátra (3. kör):** aktív menüpont a navban.
+### 3. kör – kész (2026. 11. 15.): aktív menüpont a navban
+- **`Nav.astro`:** az aktív menüpont az, amelyiknek a saját oldala vagy bármelyik almenüpontja (aloldalakkal együtt, az `isCurrent()` szerint) az aktuális útvonal. Link a saját oldalán `aria-current="page"`, alatta és a lenyíló gombokon `aria-current="true"`. Jelölés: erdőzöld felirat + 3 px-es erdőzöld vonal a cella alján, a cella teljes szélességében (a gutterrel és a függőleges elválasztóval együtt, ahogy a Figmában), a bar 1 px-es alsó vonalára takarva. A korábbi aláhúzás (`aria-current="page"`) helyett ez él minden menüpontra. Mobilon (a Figmában nincs rá terv) a lap sorában ugyanez: erdőzöld felirat, a sor alján 3 px-es vonal.
+- **Ellenőrizve (headless Edge):** `/arak`, `/tavak`, `/telepitesek/…` → Horgászat; `/szallas` → Szállás; `/versenyek` → Versenyek; `/blog`, `/blog/kategoria/fogas` → Blog; `/gyik`, `/kapcsolat` → Kapcsolat; főoldal → egyik sem – mindig pontosan egy, 1440 és 375 px-en. A vonal 3 px, a cella teljes szélességében, alja a bar aljával egyezik az oldal tetején és görgetve (56 px-es bar) is; nyitott megamenünél a megszokott zöld cella. A nem létező oldalakat a dev szerver 404 oldala mutatta a navval. `astro check` 0 hiba, `astro build` hibátlan.
+- **Az Árak oldal köre (0–3.) lezárva.**
 
 ## Keystatic (Norman, 2026. 11. 13.)
 **Előbb a CMS beépítése**, utána a 19–24. javítás. Terv és lépések: `docs/BCM_atadas_fejlesztes.md` › „Keystatic beépítése”. Projekt: `bcm-kovacshida/kovacshidaitavak` (Keystatic Cloud). Az `arlista` mezői: `docs/BCM_arak_oldal.md` › „Tartalommodell”. Az Árak oldal (`/arak`) megépítése külön kör, a Keystatic után.
