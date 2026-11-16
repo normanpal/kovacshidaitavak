@@ -1,0 +1,5 @@
+datum: "2023-06-01"
+tetelek:
+  - { halfaj: ponty, kg: 500, tavak: [kertalja-to] }
+  - { halfaj: ponty, kg: 500, tavak: [uj-to] }
+megjegyzes: "A Szödönyin zajló verseny ellenére a most telepített tavak szabadon horgászhatóak."

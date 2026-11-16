@@ -1,0 +1,4 @@
+datum: "2025-08-11"
+tetelek:
+  - { halfaj: ponty, kg: 500, atlagsuly: 2, tavak: [szodonyi-to] }
+  - { halfaj: ponty, kg: 500, atlagsuly: 2, tavak: [kertalja-to] }

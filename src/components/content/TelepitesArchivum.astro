@@ -44,6 +44,7 @@ const evAdatok = await Promise.all(
             tavak: ide.map((x) => x.id).join(" "),
             to,
             hal: telepitesMennyisegek(t).join(" · "),
+            megjegyzes: t.data.megjegyzes,
             reszlet,
             mobil: [to, reszlet].filter(Boolean).join(" · "),
             blog: t.data.blogbejegyzes ? `/blog/${t.data.blogbejegyzes.id}` : undefined,
@@ -90,6 +91,7 @@ const OSZLOPOK = [
             <span class="archivum_cella text-style-ui" role="cell" style="--_hasab: 3 / span 3">{sor.to}</span>
             <span class="archivum_fo" role="cell" style="--_hasab: 6 / span 3">
               <span class="text-style-h5">{sor.hal}</span>
+              {sor.megjegyzes && <span class="archivum_al text-style-small">{sor.megjegyzes}</span>}
             </span>
             <span class="archivum_cella text-style-ui" role="cell" style="--_hasab: 9 / span 3">{sor.reszlet}</span>
             {sor.mobil && <span class="archivum_mobil text-style-small">{sor.mobil}</span>}

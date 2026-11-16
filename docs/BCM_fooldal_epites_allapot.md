@@ -209,7 +209,77 @@ Terv: `docs/BCM_telepitesek_versenyek_oldal.md` (Figma `937:280`). Körök:
         - a statisztika az adatból jön.
     - A navban „Horgászat”, illetve „Versenyek” aktív. Nincs vízszintes görgetés és nincs konzolhiba. Képernyőképen összevetve a Figmával.
     - A főoldal buildelt HTML-je változatlan. `astro check` 0 hiba, a build hibátlan, a sitemapben ott a `/telepitesek` és a `/versenyek`.
-- **Hátra:** a 3. kör (az élő telepítések átköltöztetése); valódi fotók a helykitöltők helyére.
+- **Hátra:** a 3. kör; valódi fotók a helykitöltők helyére.
+
+### 3. kör – kész (2026. 11. 16.): az élő Telepítések oldal átköltöztetése
+- **Tartalom:**
+    - Az élő https://www.kovacshidaitavak.hu/telepitesek mind a 44 bejegyzése (2021. október 26. – 2026. október 20.) átkerült: `src/content/telepitesek/<dátum>-<tó>/index.yaml`.
+    - Az 5 mintabejegyzés törölve (Norman döntése), velük a 2026. november 4-i minta „Következő telepítés” is. Az élő oldal szerint a következő telepítés ideje nincs közzétéve.
+- **Szabályok:**
+    - **Mennyiség:** mázsa/q = 100 kg; „5-5”, „4-4-4”, „7-6” mázsa, illetve „2.000-1.000” db → tavanként külön tétel; több tó megosztás nélkül (2025. ápr. 1.: 20 mázsa) → egy tétel több tóval.
+    - **Átlagsúly:** a tartomány `atlagsuly` + `atlagsulyIg`; tó nélkül („tavaiba”, „tavainkba”) → nincs tó, „Tavaink”.
+    - **Kimaradt:** a régi címek („Októberi telepítés”).
+    - **Megjegyzés:** csak a tényszerű többlet került a megjegyzésbe (további telepítés várható, bónusz halak, „bő 2,5 kilós”, verseny melletti horgászhatóság, következő várható telepítés); a hangulati mondatok kimaradtak.
+    - **Dátum:** mindig az élő oldal dátuma; a 3 „tegnapi nap során” bejegyzés a `docs/BCM_tisztazando.md` 15. pontjában.
+- **Archívum:** a sor a megjegyzést is mutatja (kis szürke sor a hal alatt). A „Legutóbbi telepítés” blokk „A telepítés fotói →” linkje blogbejegyzés nélkül a `/telepitesek` oldalon nem jelenik meg (magára mutatna).
+- **Évösszesítők az új oldalon:**
+    - 2026: 7 telepítés · 6 200 kg
+    - 2025: 9 telepítés · 9 430 kg
+    - 2024: 10 telepítés · 8 700 kg
+    - 2023: 11 telepítés · 8 150 kg
+    - 2022: 6 telepítés · 6 700 kg + 3 000 db előnevelt süllő
+    - 2021: 1 telepítés · 1 115 kg
+- **Ellenőrző táblázat** (élő szöveg → az új oldal sora; a „kb. N hal” a Figma szerinti számolt érték, az élő oldalon nem szerepelt):
+
+| Dátum | Élő oldal szövege | Az új oldalon (tó · hal · részlet) |
+|---|---|---|
+| 2026-10-20 | Összesen 800kg, 2,5kg átlagsúlyú pontyot telepítettünk az Új-tóba. | Új-tó · 800 kg ponty · á. 2,5 kg · kb. 320 hal |
+| 2026-07-21 | Összesen 800kg, 2kg átlagsúlyú ponty érkezett a Kertalja-tóba. | Kertalja-tó · 800 kg ponty · á. 2 kg · kb. 400 hal |
+| 2026-06-23 | Összesen 8 mázsa, 2,2kg átlagsúlyú ponty érkezett a Szödönyi-tóba. | Szödönyi-tó · 800 kg ponty · á. 2,2 kg · kb. 360 hal |
+| 2026-05-19 | Érkezik 4 mázsa ponty az Új-tóba és 6 mázsa ponty a Kertalja-tóba. | Kertalja-tó, Új-tó · 1 000 kg ponty · 400 kg Új · 600 kg Kertalja |
+| 2026-04-28 | 800kg ponty érkezik az Új-tóba és 400kg ponty érkezik a Kertalja-tóba. | Kertalja-tó, Új-tó · 1 200 kg ponty · 800 kg Új · 400 kg Kertalja |
+| 2026-03-31 | 8 mázsa 2,5kg átlag súlyú ponty érkezik a Kertalja-tóba. | Kertalja-tó · 800 kg ponty · á. 2,5 kg · kb. 320 hal |
+| 2026-03-03 | 8 mázsa 2,5kg átlag súlyú ponty érkezik a Szödönyi-tóba. | Szödönyi-tó · 800 kg ponty · á. 2,5 kg · kb. 320 hal |
+| 2025-11-11 | Új tó: 8 mázsa 2,5kg átlag súlyú ponty és 130 kg dévérkeszeg. November folyamán további süllő telepítés várható. | Új-tó · 800 kg ponty · 130 kg dévérkeszeg · á. 2,5 kg |
+| 2025-10-14 | 5-5 mázsa 2,5kg átlag súlyú ponty: Kertalja- és Új-tó. Októberben további 10-20kg közötti nagytestű ponty várható. | Kertalja-tó, Új-tó · 1 000 kg ponty · á. 2,5 kg · 500 kg Kertalja · 500 kg Új |
+| 2025-09-16 | 5 mázsa 2kg átlagsúlyú ponty érkezett a Kertalja-tóba. | Kertalja-tó · 500 kg ponty · á. 2 kg · kb. 250 hal |
+| 2025-08-11 | 5-5 mázsa 2kg átlagsúlyú ponty érkezett a Szödönyi- és Kertalja-tóba. | Szödönyi-tó, Kertalja-tó · 1 000 kg ponty · á. 2 kg · 500 kg Szödönyi · 500 kg Kertalja |
+| 2025-08-05 | 5-5 mázsa 2kg átlagsúlyú ponty érkezett a Kertalja- és Új-tóba. | Kertalja-tó, Új-tó · 1 000 kg ponty · á. 2 kg · 500 kg Kertalja · 500 kg Új |
+| 2025-06-17 | 10 mázsa 2kg átlagsúlyú ponty érkezett a Szödönyi-tóba. | Szödönyi-tó · 1 000 kg ponty · á. 2 kg · kb. 500 hal |
+| 2025-05-06 | Összesen 10 mázsa 2kg átlagsúlyú ponty érkezett a Kertalja-tóba. | Kertalja-tó · 1 000 kg ponty · á. 2 kg · kb. 500 hal |
+| 2025-04-01 | Összesen 20 mázsa 2kg átlagsúlyú ponty érkezett a Kertalja- és Szödönyi-tóba. | Szödönyi-tó, Kertalja-tó · 2 000 kg ponty · á. 2 kg · kb. 1 000 hal |
+| 2025-03-11 | 10 mázsa 2kg átlagsúlyú ponty érkezett az Új-tóba. | Új-tó · 1 000 kg ponty · á. 2 kg · kb. 500 hal |
+| 2024-11-05 | 7-6 mázsa 2kg átlagsúlyú ponty érkezett az Új- és Kertalja tóba. | Kertalja-tó, Új-tó · 1 300 kg ponty · á. 2 kg · 700 kg Új · 600 kg Kertalja |
+| 2024-10-22 | 8 mázsa 2kg átlagsúlyú ponty érkezett a Szödönyi tóba. | Szödönyi-tó · 800 kg ponty · á. 2 kg · kb. 400 hal |
+| 2024-09-03 | 5-5 mázsa 2kg átlagsúlyú ponty érkezett a Kertalja és Új tóba. | Kertalja-tó, Új-tó · 1 000 kg ponty · á. 2 kg · 500 kg Kertalja · 500 kg Új |
+| 2024-08-06 | 8 mázsa 2kg átlagsúlyú ponty érkezett a Kertalja tóba. | Kertalja-tó · 800 kg ponty · á. 2 kg · kb. 400 hal |
+| 2024-07-02 | 8 mázsa 2kg átlagsúlyú ponty érkezett a Kertalja tóba. | Kertalja-tó · 800 kg ponty · á. 2 kg · kb. 400 hal |
+| 2024-06-04 | 8 mázsa 2,2kg átlagsúlyú ponty érkezett a Szödönyi tóba. | Szödönyi-tó · 800 kg ponty · á. 2,2 kg · kb. 360 hal |
+| 2024-05-07 | 8 mázsa 2kg átlagsúlyú ponty érkezett az Új tóba. | Új-tó · 800 kg ponty · á. 2 kg · kb. 400 hal |
+| 2024-04-02 | 8 mázsa 2kg átlagsúlyú ponty érkezett a Kertalja tóba. | Kertalja-tó · 800 kg ponty · á. 2 kg · kb. 400 hal |
+| 2024-03-12 | 8 mázsa 2kg átlagsúlyú ponty érkezett a Szödönyi tóba. | Szödönyi-tó · 800 kg ponty · á. 2 kg · kb. 400 hal |
+| 2024-02-21 | 8 mázsa 2kg átlagsúlyú ponty érkezett az Új tóba. | Új-tó · 800 kg ponty · á. 2 kg · kb. 400 hal |
+| 2023-12-05 | Kedden 5q ponty érkezett a Kertalja tóba. A halak átlag súlya 2 kg körül van. Gyertek a karácsonyi halat megfogni! | Kertalja-tó · 500 kg ponty · á. 2 kg · kb. 250 hal |
+| 2023-11-03 | A tegnapi nap során új lakók érkeztek a Kertalja tóba. 5 q pontyot telepítettünk bő 2,5 kilós átlagsúllyal. A hétvégére már valószínűleg éhesek lesznek az új lakók. Gyertek és talán sikerül megismerkednetek néhányukkal. | Kertalja-tó · 500 kg ponty · á. 2,5 kg · kb. 200 hal |
+| 2023-10-04 | A mai napon 500 kg ponty érkezett a Szödönyi tóba, 2,2 kg átlag súllyal. | Szödönyi-tó · 500 kg ponty · á. 2,2 kg · kb. 230 hal |
+| 2023-09-13 | Szeptember 13-án, szerdán 5 mázsa, 2 kg átlagos súlyú ponty került telepítésre az Új-tóba. A következő várható telepítés október 4., Szödönyi-tó. | Új-tó · 500 kg ponty · á. 2 kg · kb. 250 hal |
+| 2023-08-23 | A héten szerdán 5 q 2 kg átlagos súlyú ponty került telepítésre a Kertalja tóba. A meleg hétvégén talán sokaknak fognak örömet szerezni. | Kertalja-tó · 500 kg ponty · á. 2 kg · kb. 250 hal |
+| 2023-08-14 | A tegnapi nap során 500 kg ponty érkezett az Új tóba. Nagyjából 2 kg az átlagos súlyuk. Ők is és mi is várunk benneteket! | Új-tó · 500 kg ponty · á. 2 kg · kb. 250 hal |
+| 2023-07-13 | A tegnapi nap során 500 kg ponty került telepítésre a Kertalja tóba. | Kertalja-tó · 500 kg ponty |
+| 2023-06-01 | A mai napon 5-5 mázsa ponty került telepítésre. Kertalja és az Új tavakba. A Szödönyin zajló verseny ellenére a most telepített tavak szabadon horgászhatóak. | Kertalja-tó, Új-tó · 1 000 kg ponty · 500 kg Kertalja · 500 kg Új |
+| 2023-04-30 | A mai délelőtt folyamán 5 q ponty költözött a Kertalja tóba. | Kertalja-tó · 500 kg ponty |
+| 2023-04-06 | A mai napon az Új tóba 1150 kg (2 kg átlagsúlyú ) ponty érkezett. | Új-tó · 1 150 kg ponty · á. 2 kg · kb. 580 hal |
+| 2023-02-24 | A mai napon 20 mázsa ponty került kihelyezésre a Szödönyi és Kertalja tavakba (10-10 q). A halak 2-2,5 kg súlyúak átlagosan. | Szödönyi-tó, Kertalja-tó · 2 000 kg ponty · á. 2–2,5 kg · 1 000 kg Szödönyi · 1 000 kg Kertalja |
+| 2022-11-09 | Folytatjuk az őszi haltelepítést: a mai napon az Új tóba érkezett 5 mázsa ponty 2-3 kg közötti egyedsúllyal. | Új-tó · 500 kg ponty · á. 2–3 kg |
+| 2022-10-26 | Megkezdtük az őszi haltelepítést. A Kertalja tóba a mai napon 500 kg 2 kg átlagsúlyú ponty érkezett. | Kertalja-tó · 500 kg ponty · á. 2 kg · kb. 250 hal |
+| 2022-06-28 | A mai napon 12q pontyot telepítettünk (néhány bónusz hallal). Mindhárom tavunkba 4-4-4 mázsa ponty került kihelyezésre. A halak súlya 2kg-2.5kg között mozog! | Szödönyi-tó, Kertalja-tó, Új-tó · 1 200 kg ponty · á. 2–2,5 kg · 400 kg Szödönyi · 400 kg Kertalja · 400 kg Új |
+| 2022-05-31 | A mai napon 15 mázsa ponty érkezett tavainkba. Kertalja-tó 10 mázsa, Új-tó 5 mázsa. A halak súlya 1,6-2,2 kg között mozog. | Kertalja-tó, Új-tó · 1 500 kg ponty · á. 1,6–2,2 kg · 1 000 kg Kertalja · 500 kg Új |
+| 2022-05-23 | A jövő reménységei… A mai napon 3.000 db előnevelt süllő került kihelyezésre a Kertalja és a Szödönyi tóba (2.000-1.000). A kis süllők elevenek voltak, reméljük hamar megtalálják számításaikat vizeinkben. | Szödönyi-tó, Kertalja-tó · 3 000 db előnevelt süllő · 2 000 db Kertalja · 1 000 db Szödönyi |
+| 2022-03-11 | 2022. március 11-én a BCM Kovácshida HE tavaiba 30q 2.2 kg átlagsúlyú ponty került telepítésre. Szeretettel várjuk horgászainkat. | Tavaink · 3 000 kg ponty · á. 2,2 kg · kb. 1 360 hal |
+| 2021-10-26 | A mai napon 1115 kg, 2,5 kg átlagsúlyú ponty került telepítésre tavainkba. | Tavaink · 1 115 kg ponty · á. 2,5 kg · kb. 450 hal |
+
+- **Ellenőrizve:** a 44 sor a fenti táblázat szerint; a `/telepitesek` 375 és 1440 px-en (2026 és 2025 nyitva, 2024–2021 csukva, nincs vízszintes görgetés, nincs konzolhiba); a főoldal Gyors infója a 2026. október 20-i telepítést mutatja (szándékos változás: eddig a minta nov. 4-ét). `astro check` 0 hiba, a build hibátlan.
+- **Hátra:** a tisztázandó 15–17. pont; valódi fotók; blogbejegyzés-kapcsolatok, ha lesznek.
 
 ## Árak oldal (/arak) – körök (Norman, 2026. 11. 15.)
 Terv: `docs/BCM_arak_oldal.md`, Figma „04 · Árak oldal (/arak)” (desktop 909:281, mobil 915:280). Körök: 0. előkészítés · 1. tartalommodell (arlista → „egy fájl = egy ár”) · 2. az oldal · 3. aktív menüpont.

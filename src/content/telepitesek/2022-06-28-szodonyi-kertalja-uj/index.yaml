@@ -1,0 +1,6 @@
+datum: "2022-06-28"
+tetelek:
+  - { halfaj: ponty, kg: 400, atlagsuly: 2, atlagsulyIg: 2.5, tavak: [szodonyi-to] }
+  - { halfaj: ponty, kg: 400, atlagsuly: 2, atlagsulyIg: 2.5, tavak: [kertalja-to] }
+  - { halfaj: ponty, kg: 400, atlagsuly: 2, atlagsulyIg: 2.5, tavak: [uj-to] }
+megjegyzes: "Néhány bónusz hallal."

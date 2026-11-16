@@ -108,7 +108,10 @@ const szamSzoveg = (napok: number) =>
       <h3 class="text-style-h3">{adat.cim}</h3>
       <p class="text-style-large">{adat.leiras}</p>
       {adat.megjegyzes && <p class="telepitesek-fo_note">{adat.megjegyzes}</p>}
-      <a class="telepitesek-fo_photos text-style-ui link" href={adat.fotoLink}>A telepítés fotói <span class="arrow" aria-hidden="true">→</span></a>
+      {/* Without a blog post the link points to /telepitesek: not on that page itself. */}
+      {(osszesLink || adat.fotoLink !== "/telepitesek") && (
+        <a class="telepitesek-fo_photos text-style-ui link" href={adat.fotoLink}>A telepítés fotói <span class="arrow" aria-hidden="true">→</span></a>
+      )}
     </div>
 
     <figure class="telepitesek-fo_figure">

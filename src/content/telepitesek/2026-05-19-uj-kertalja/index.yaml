@@ -1,0 +1,4 @@
+datum: "2026-05-19"
+tetelek:
+  - { halfaj: ponty, kg: 400, tavak: [uj-to] }
+  - { halfaj: ponty, kg: 600, tavak: [kertalja-to] }
