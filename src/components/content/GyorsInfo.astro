@@ -1,5 +1,6 @@
 ---
 import { render as renderEntry } from "astro:content";
+import FizetesiLogok from "@/components/content/FizetesiLogok.astro";
 import {
   beallitasok,
   aktualisSzezon,
@@ -203,11 +204,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
               )}
             </div>
           ))}
-          {cella.logok && (
-            <ul class="gyors-info_logos" role="list" aria-label="Elfogadott kártyák (helykitöltő)">
-              {Array.from({ length: 8 },() => <li class="gyors-info_logo" />)}
-            </ul>
-          )}
+          {cella.logok && <FizetesiLogok class="gyors-info_logos" />}
           <a
             class="gyors-info_link text-style-eyebrow"
             href={cella.link}
@@ -380,16 +377,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
 
     .gyors-info_logos {
       grid-column: 1;
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.375rem;
       margin-top: var(--space-2);
-    }
-
-    .gyors-info_logo {
-      width: 1.75rem;
-      height: 1.125rem;
-      border: var(--border-width) solid color-mix(in lab, currentcolor 50%, transparent);
     }
 
     .gyors-info_link {

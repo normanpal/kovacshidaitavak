@@ -116,6 +116,20 @@ Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telep
 ## Fizetési logók (Norman, 2026. 11. 16.)
 **7 logó** a Gyors infóban és az Árak fejlécben (eddig 8 helykitöltő). A SZÉP-kártyához nincs hivatalos digitális logó: **nem rajzolunk helyette**, csak a felirat említi („Fizetés a halőrháznál: bankkártya, OTP SZÉP-kártya”). A fájlok helye: `src/assets/fizetes/` (`01-…svg` … `07-…svg`, a sorrend a fájlnévből); eredeti színek, egyforma magasság, `alt` szöveg a nevével. Közös komponens a két helyre; a sor a darabszámhoz igazodjon.
 
+### Kész (2026. 11. 16., headless Edge-ben és képernyőképen, 375 és 1440 px)
+- **`src/components/content/FizetesiLogok.astro`:**
+    - A `src/assets/fizetes/*.svg` fájlokat `import.meta.glob`-bal veszi, fájlnév szerinti sorrendben; új logóhoz elég egy új fájl.
+    - Az `alt` szöveg egy névtáblából jön (Visa, Mastercard, Maestro, UnionPay, JCB, American Express, Apple Pay); ismeretlen fájlnévnél a fájlnévből képzi.
+    - Lista `aria-label="Elfogadott kártyák"`, a Lumos `Img` komponensével (az SVG változatlanul megy ki, eredeti színekkel).
+    - Magasság: mobilon 21 px, 48 rem felett 26 px; a szélesség az arányból jön (31,5, illetve 39 px). A sor `flex-wrap`, darabszám nélkül.
+    - A logók gyári lekerekítése maradt (hivatalos elfogadási jelek, nem rajzoljuk át – Norman jóváhagyta).
+- **`GyorsInfo.astro`, `ArakFejlec.astro`:** a 8 üres keret és a hozzá tartozó CSS helyére ez a komponens került. A Gyors infó logói eddig 28 × 18 px-esek voltak, most egyformán 26/21 px magasak.
+- **Ellenőrizve:**
+    - Mind a 4 helyen (főoldal, `/arak` × 375/1440) 7 logó, a jó sorrendben és `alt` szöveggel, betöltve, konzolhiba nélkül. A buildben `/_astro/…svg`.
+    - Az `/arak`-on mindkét méretben, a főoldalon 375 px-en egy sorban.
+    - **A főoldalon 1440 px-en két sorban:** a Gyors infó cellája 299 px széles, a 7 logó 26 px magassággal 321 px-et kér, ezért az Apple Pay új sorba kerül.
+- **Mellékes lelet (nem ettől a körtől):** a főoldalon 1440 px-en a Tavak és a Szállás kifutó képei 8 px-re (a görgetősáv szélessége) túlnyúlnak a viewporton (`scrollWidth` 1433 / 1425).
+
 ## Árak oldal (/arak) – körök (Norman, 2026. 11. 15.)
 Terv: `docs/BCM_arak_oldal.md`, Figma „04 · Árak oldal (/arak)” (desktop 909:281, mobil 915:280). Körök: 0. előkészítés · 1. tartalommodell (arlista → „egy fájl = egy ár”) · 2. az oldal · 3. aktív menüpont.
 

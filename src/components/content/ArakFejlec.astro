@@ -1,5 +1,6 @@
 ---
 import { beallitasok, napijegyTol } from "@/utils/bcm.ts";
+import FizetesiLogok from "@/components/content/FizetesiLogok.astro";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -40,9 +41,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
         Pártoló jegyet váltasz, ha halat vinnél haza, sportjegyet, ha visszaengeded. Jegyet a
         halőrháznál veszel, bankkártyával vagy OTP SZÉP-kártyával is.
       </p>
-      <ul class="arak-fejlec_logos" role="list" aria-label="Elfogadott kártyák (helykitöltő)">
-        {Array.from({ length: 8 }, () => <li class="arak-fejlec_logo" />)}
-      </ul>
+      <FizetesiLogok class="arak-fejlec_logos" />
       <p class="arak-fejlec_pay text-style-small">Fizetés a halőrháznál: {fizetes}</p>
     </div>
     <div class="arak-fejlec_need">
@@ -105,23 +104,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
     }
 
     .arak-fejlec_logos {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.375rem;
       margin-top: var(--space-6);
-      @media (width >= 48rem) {
-        gap: 0.5rem;
-      }
-    }
-
-    .arak-fejlec_logo {
-      width: 2rem;
-      height: 1.3125rem;
-      border: var(--border-width) solid color-mix(in lab, currentcolor 50%, transparent);
-      @media (width >= 48rem) {
-        width: 2.5rem;
-        height: 1.625rem;
-      }
     }
 
     .arak-fejlec_pay {
