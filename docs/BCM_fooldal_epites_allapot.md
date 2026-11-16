@@ -135,10 +135,21 @@ Szabály minden oldalra: az oldalon belüli ugrólinkeken (gyorslinkeken) **ninc
     - Nincs vízszintes görgetés és nincs konzolhiba. `astro check` 0 hiba.
 - **Szállás:** az oldal építésénél, a fenti szabály szerint.
 
-## Dupla koppintásos nagyítás kikapcsolása (Norman, 2026. 11. 16.)
+## Dupla koppintásos nagyítás kikapcsolása (Norman, 2026. 11. 16.) – kész, a valódi eszközös teszt nyitott
 - `touch-action: manipulation` a `html` elemen (`base.css`). Ez csak a dupla koppintásos nagyítást kapcsolja ki (és vele a koppintás kb. 300 ms-os késését); a **két ujjas nagyítás megmarad**, így nem sérti az akadálymentességet (WCAG 1.4.4).
 - **Tilos** a viewport metában a `user-scalable=no` és a `maximum-scale=1` – ezek a csípéses nagyítást is letiltanák, ami akadálymentességi hiba. A mostani `<meta name="viewport">` maradjon `width=device-width, initial-scale=1`.
 - Ellenőrzés: iOS Safari és Android Chrome, dupla koppintás nem nagyít, két ujjal nagyítható.
+
+### Kész (2026. 11. 16., headless Edge, főoldal és `/arak`, 375 és 1440 px)
+- **`base.css`:** új `html { touch-action: manipulation; }` szabály a „Reset & base” szakaszban, a `*` és a `body` között. Eddig a `html` elemnek nem volt saját szabálya, a meglévők nem változtak.
+- **Viewport meta** (`BaseHead.astro`): változatlanul `width=device-width, initial-scale=1`, nincs benne `user-scalable=no` és `maximum-scale`.
+- **Ütközés:** a projektben máshol nincs `touch-action` (gombok, Szállás-görgető, Slider, mobilmenü, GYIK modal), így semmi nem írja felül. A Szállás-görgető és a Slider saját húzása csak egérre fut; érintésre a natív görgetés és a `scroll-snap` dolgozik, amit a `manipulation` megenged.
+- **Ellenőrizve:**
+    - A `html` számított `touch-action` értéke mindenhol `manipulation`, a viewport meta változatlan.
+    - A Szállás-görgető egérrel húzható (0 → 556 px). Érintéssel is lapoz (0 → 296 px, egy kép), a szabállyal és nélküle ugyanúgy.
+    - A mobilmenü nyílik, a Horgászat lenyílik, a menü zárul.
+    - Nincs konzolhiba. `astro check` 0 hiba.
+- **Nyitott (Norman):** valódi iOS Safarin és Android Chrome-on: a dupla koppintás nem nagyít, két ujjal nagyítható.
 
 ## Horgászat-megamenü v2, kompakt (Norman, 2026. 11. 16.)
 Figma: `07 · Navigáció` szekció, „Megamenü · Horgászat v2” (`951:281`); az eredeti (`771:142`) érintetlen.

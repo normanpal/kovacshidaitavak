@@ -378,6 +378,12 @@
   margin: 0;
 }
 
+/* Turns off double-tap zoom (and with it the ~300 ms tap delay); pinch zoom stays
+   (WCAG 1.4.4) – the viewport meta must not get user-scalable=no or maximum-scale. */
+html {
+  touch-action: manipulation;
+}
+
 body {
   display: flex;
   flex-direction: column;
