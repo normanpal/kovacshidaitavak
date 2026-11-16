@@ -29,7 +29,6 @@ const ugrok = [
   { href: "#tagsag", hosszu: "Tagság" },
   { href: "#nyitvatartas", hosszu: "Nyitvatartás" },
 ];
-const nr = (i: number) => String(i + 1).padStart(2, "0");
 ---
 
 {render && (
@@ -53,17 +52,16 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
     </div>
     <nav class="arak-fejlec_jump" aria-label="Az oldal szakaszai">
       <ul class="arak-fejlec_jump_list" role="list">
-        {ugrok.map((u, i) => (
+        {/* Only the section's name: no number, no arrow (rule for every in-page link). */}
+        {ugrok.map((u) => (
           <li>
             <a class="link text-style-eyebrow" href={u.href}>
-              {nr(i)}{" "}
               {u.rovid
                 ? [
                     <span class="arak-fejlec_long">{u.hosszu}</span>,
                     <span class="arak-fejlec_short">{u.rovid}</span>,
                   ]
-                : u.hosszu}{" "}
-              <span aria-hidden="true">↓</span>
+                : u.hosszu}
             </a>
           </li>
         ))}

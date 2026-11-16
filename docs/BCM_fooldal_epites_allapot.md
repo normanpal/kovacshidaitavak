@@ -116,11 +116,24 @@ Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telep
 ## Szállás oldal + foglaltsági naptár (Norman, 2026. 11. 16.)
 Terv: `docs/BCM_szallas_oldal.md` (Figma `955:280`). Foglaltság: saját naptár a CMS-ből; szerkesztés kattintós Keystatic-mezővel (D), tartalékként dátumpáros űrlap (A).
 
-## Ugrólinkek: sorszám és nyíl nélkül (Norman, 2026. 11. 16.) – fejlesztésre vár
+## Ugrólinkek: sorszám és nyíl nélkül (Norman, 2026. 11. 16.) – Árak: kész · Szállás: az oldal építésénél
 Szabály minden oldalra: az oldalon belüli ugrólinkeken (gyorslinkeken) **nincs sorszám (01, 02 …) és nincs lefelé mutató nyíl (↓)**, csak a szakasz neve.
 - **Árak (`src/components/content/ArakFejlec.astro`):** a `.arak-fejlec_jump` linkjeiből vedd ki a `{nr(i)}` sorszámot és a `<span aria-hidden="true">↓</span>` nyilat; a `nr` segédfüggvény ezután törölhető, ha máshol nem kell. Marad: Napijegyek · Területi engedélyek (mobilon Engedélyek) · Díjak · Horgászidő · Tagság · Nyitvatartás. A link stílusa (eyebrow, aláhúzás hoverre) változatlan; a sorköz igazodjon, hogy ne maradjon üres hely a szám helyén.
 - **Szállás (építéskor):** ugrólinkek ugyanígy: Vendégház · Foglaltság · Sátrazás · Lakókocsi és áram. A szakaszcímek (Vendégház, Sátrazás, Lakókocsi és áram) és a felső áttekintő kártyák fölött/mellett **sincs sorszám**, mert az ikon mellett zavaró; csak cím + ikon (Figma `955:281`, `957:305` frissítve).
 - Ellenőrzés 375 és 1440 px-en.
+
+### Árak – kész (2026. 11. 16., headless Edge, 375 és 1440 px)
+- **`ArakFejlec.astro`:** az ugrólinkekből kikerült a sorszám és a ↓ nyíl, csak a szakasz neve maradt. Az `nr` segédfüggvény törölve; máshol nem használta semmi.
+- **Változatlan:**
+    - a linkek stílusa (eyebrow, aláhúzás hoverre) és a horgonyok;
+    - a mobilon rövidebb „Engedélyek” felirat;
+    - a sor hézaga: a szám helyén nem maradt üres hely, mert a hézag a linkek között van.
+- **Elrendezés:** 1440 px-en egy sor, 375 px-en két sor.
+- **Ellenőrizve:**
+    - Képernyőkép a teljes fejlécről mindkét méretben.
+    - Mind a 6 link kattintással kipróbálva: a cél szakasz címe a nav alatt látszik (1440 px-en 133–137 px, 375 px-en 119–123 px, a nav alja 57 px), a hash helyes.
+    - Nincs vízszintes görgetés és nincs konzolhiba. `astro check` 0 hiba.
+- **Szállás:** az oldal építésénél, a fenti szabály szerint.
 
 ## Dupla koppintásos nagyítás kikapcsolása (Norman, 2026. 11. 16.)
 - `touch-action: manipulation` a `html` elemen (`base.css`). Ez csak a dupla koppintásos nagyítást kapcsolja ki (és vele a koppintás kb. 300 ms-os késését); a **két ujjas nagyítás megmarad**, így nem sérti az akadálymentességet (WCAG 1.4.4).
