@@ -113,6 +113,14 @@ Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telep
     - **Egyéb:** nincs vízszintes görgetés és nincs konzolhiba; a navban a „Horgászat” aktív. `astro check` 0 hiba, `astro build` hibátlan, a sitemapben ott a három URL.
 - **Hátra:** a tisztázandó kérdések (`docs/BCM_tisztazando.md` 1–4., 9., 11–12.); a végleges szöveget a titkárral közösen kell átnézni.
 
+## Horgászat-megamenü v2, kompakt (Norman, 2026. 11. 16.)
+Figma: `07 · Navigáció` szekció, „Megamenü · Horgászat v2” (`951:281`); az eredeti (`771:142`) érintetlen.
+- **Desktop:** a nagy (H3-as, 84 px-es) sorokban csak három pont, ebben a sorrendben: **01 Jegyek és árak · 02 Telepítések · 03 Tavak** (segédsoruk marad).
+- Alattuk **egy kisebb sor:** a három szabályzat egymás mellett, `text-style-ui` linkként (Horgászrend · Házirend · Alapszabály), jobbra „Szabályzatok” címke a segédsorok helyén; fölötte és alatta vékony vonal.
+- Utána a meglévő állapotsor (ma nyitva + „Minden ár egy oldalon →”). Az előnézeti kép a három nagy sor és a szabályzatsor magasságáig ér. A panel így kb. 490 px (eddig 612).
+- **Mobil menü:** a kinézet marad, csak a sorrend: Jegyek és árak, Telepítések, Tavak, Horgászrend, Házirend, Alapszabály. A lábléc Horgászat/Információk oszlopai nem változnak.
+- A menüpontok a közös adatból (nav-tömb) jöjjenek, hogy desktop és mobil sorrendje egy helyen változzon.
+
 ## Fizetési logók (Norman, 2026. 11. 16.)
 **7 logó** a Gyors infóban és az Árak fejlécben (eddig 8 helykitöltő). A SZÉP-kártyához nincs hivatalos digitális logó: **nem rajzolunk helyette**, csak a felirat említi („Fizetés a halőrháznál: bankkártya, OTP SZÉP-kártya”). A fájlok helye: `src/assets/fizetes/` (`01-…svg` … `07-…svg`, a sorrend a fájlnévből); eredeti színek, egyforma magasság, `alt` szöveg a nevével. Közös komponens a két helyre; a sor a darabszámhoz igazodjon.
 
