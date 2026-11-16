@@ -24,6 +24,9 @@ const now = () => {
   };
 };
 
+/** Today in Budapest as "YYYY-MM-DD". */
+export const maIso = () => now().stamp.slice(0, 10);
+
 const parse = (value: string): Ymd => value.slice(0, 10).split("-").map(Number) as Ymd;
 const dayNumber = ([y, m, d]: Ymd) => Date.UTC(y, m - 1, d) / 86_400_000;
 const diff = (from: Ymd, to: Ymd) => Math.round(dayNumber(to) - dayNumber(from));
@@ -111,6 +114,17 @@ export function frissitDatumok() {
 
   document.querySelectorAll<HTMLElement>("[data-ev]").forEach((el) => {
     el.textContent = String(today[0]);
+  });
+
+  // Occupancy calendar: today's cell gets data-ma (and its hidden ", ma"), earlier days
+  // data-elmult (dimmed). The build marks them for the build day; this keeps them current.
+  const todayIso = stamp.slice(0, 10);
+  document.querySelectorAll<HTMLElement>("[data-naptar-nap]").forEach((el) => {
+    const day = el.dataset.naptarNap ?? "";
+    el.toggleAttribute("data-ma", day === todayIso);
+    el.toggleAttribute("data-elmult", day < todayIso);
+    const ma = el.querySelector<HTMLElement>("[data-naptar-ma]");
+    if (ma) ma.hidden = day !== todayIso;
   });
 }
 

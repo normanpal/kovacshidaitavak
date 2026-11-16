@@ -1,0 +1,375 @@
+---
+import {
+  foglalasok,
+  naptarHonapok,
+  most,
+  ymdToString,
+  datumHosszu,
+  parseYmd,
+  HONAPOK,
+  type NapAllapot,
+  type NaptarNap,
+} from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** The lodging: its file in src/content/foglalasok/ (without .yaml). */
+  szallas?: string;
+  /** Anchor for the in-page links. */
+  id?: string;
+  /** Label over the title. */
+  cimke?: string;
+  /** Title (H2). */
+  cim?: string;
+  /** Utility classes. */
+  class?: string;
+}
+
+const {
+  render = true,
+  szallas = "vendeghaz",
+  id = "foglaltsag",
+  cimke = "Foglaltság",
+  cim = "Mikor szabad a vendégház?",
+  class: className,
+} = Astro.props;
+
+// The build month and the 12 after it. Without JS the first three show; with JS the
+// strip starts at the browser's month and pages up to 12 months ahead of it.
+const HONAPOK_SZAMA = 13;
+const ma = most().datum;
+const maIso = ymdToString(ma);
+const { frissitve, lista } = await foglalasok(szallas);
+const honapok = naptarHonapok(lista, { y: ma.y, m: ma.m, d: 1 }, HONAPOK_SZAMA);
+
+const NAPOK = [
+  ["H", "hétfő"],
+  ["K", "kedd"],
+  ["Sze", "szerda"],
+  ["Cs", "csütörtök"],
+  ["P", "péntek"],
+  ["Szo", "szombat"],
+  ["V", "vasárnap"],
+];
+const ALLAPOT: Record<NapAllapot, string> = {
+  szabad: "szabad",
+  foglalt: "foglalt",
+  erkezes: "érkezés napja, 14.00-tól foglalt",
+  tavozas: "távozás napja, 11.00-ig foglalt",
+};
+// The year shows on the first month and on every January (design).
+const honapCim = (h: (typeof honapok)[number], i: number) =>
+  i === 0 || h.ho === 1 ? `${h.ev}. ${HONAPOK[h.ho - 1]}` : HONAPOK[h.ho - 1];
+const hetek = (h: (typeof honapok)[number]) => {
+  const cellak: (NaptarNap | null)[] = [...Array<null>(h.eltolas).fill(null), ...h.napok];
+  return Array.from({ length: Math.ceil(cellak.length / 7) }, (_, w) => cellak.slice(w * 7, w * 7 + 7));
+};
+---
+
+{render && (
+  <div class:list={["foglaltsag", className]} id={id} data-foglaltsag>
+    <div class="foglaltsag_fej">
+      <div>
+        <p class="foglaltsag_cimke text-style-eyebrow">{cimke}</p>
+        <h2 class="text-style-h2">{cim}</h2>
+        {frissitve && <p class="foglaltsag_frissitve text-style-small">Frissítve: {datumHosszu(parseYmd(frissitve))}</p>}
+      </div>
+      {/* JS only: without it the first three months show, with nothing to page. */}
+      <div class="foglaltsag_lapozo" data-lapozo hidden>
+        <button type="button" class="foglaltsag_gomb link text-style-ui" data-elozo>
+          <span aria-hidden="true">←</span> Előző<span class="sr-only"> hónap</span>
+        </button>
+        <button type="button" class="foglaltsag_gomb link text-style-ui" data-kovetkezo>
+          Következő<span class="sr-only"> hónap</span> <span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+    <p class="sr-only" aria-live="polite" data-latszik></p>
+
+    <div class="foglaltsag_honapok" data-honapok role="group" aria-label="Hónapok">
+      {honapok.map((h, i) => (
+        <section class="foglaltsag_honap" data-honap={h.kulcs} aria-label={`${h.ev}. ${HONAPOK[h.ho - 1]}`}>
+          <table class="foglaltsag_tabla">
+            <caption class="foglaltsag_honap_cim text-style-h5">{honapCim(h, i)}</caption>
+            <thead>
+              <tr>
+                {NAPOK.map(([rovid, teljes]) => (
+                  <th scope="col" abbr={teljes} class="text-style-eyebrow">{rovid}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {hetek(h).map((het) => (
+                <tr>
+                  {het.map((nap) =>
+                    nap ? (
+                      <td
+                        class:list={["foglaltsag_nap", `is-${nap.allapot}`]}
+                        data-naptar-nap={nap.datum}
+                        data-ma={nap.datum === maIso ? "" : undefined}
+                        data-elmult={nap.datum < maIso ? "" : undefined}
+                      >
+                        <span class="foglaltsag_szam tabular-nums" aria-hidden="true">{nap.nap}</span>
+                        <span class="sr-only">
+                          {HONAPOK[h.ho - 1]} {nap.nap}., {ALLAPOT[nap.allapot]}
+                          <span data-naptar-ma hidden={nap.datum !== maIso}>, ma</span>
+                        </span>
+                      </td>
+                    ) : (
+                      <td class="foglaltsag_ures" />
+                    ),
+                  )}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+      ))}
+    </div>
+
+    <ul class="foglaltsag_jelmagyarazat text-style-small" role="list" aria-label="Jelmagyarázat">
+      <li><span class="foglaltsag_minta is-szabad" aria-hidden="true" />Szabad</li>
+      <li><span class="foglaltsag_minta is-foglalt" aria-hidden="true" />Foglalt</li>
+      <li><span class="foglaltsag_minta is-erkezes" aria-hidden="true" />Érkezés vagy távozás napja (14.00 / 11.00)</li>
+      <li><span class="foglaltsag_minta-ma signal-square" aria-hidden="true" />Ma</li>
+    </ul>
+  </div>
+)}
+
+<script>
+  import { maIso } from "@/scripts/datumok.ts";
+
+  // Paging: the months become a scroll-snap strip (swipe on touch screens comes with
+  // it); the buttons step one month. The strip starts at the browser's month – earlier
+  // months (an older build) are hidden – and ends 12 months later.
+  for (const root of document.querySelectorAll<HTMLElement>("[data-foglaltsag]")) {
+    const sav = root.querySelector<HTMLElement>("[data-honapok]");
+    const lapozo = root.querySelector<HTMLElement>("[data-lapozo]");
+    const elozo = root.querySelector<HTMLButtonElement>("[data-elozo]");
+    const kovetkezo = root.querySelector<HTMLButtonElement>("[data-kovetkezo]");
+    const latszik = root.querySelector<HTMLElement>("[data-latszik]");
+    if (!sav || !lapozo || !elozo || !kovetkezo) continue;
+
+    const mostHonap = maIso().slice(0, 7);
+    const osszes = [...sav.querySelectorAll<HTMLElement>("[data-honap]")];
+    const kezdo = Math.max(0, osszes.findIndex((h) => h.dataset.honap === mostHonap));
+    osszes.forEach((h, i) => (h.hidden = i < kezdo || i > kezdo + 12));
+    const honapok = osszes.filter((h) => !h.hidden);
+
+    root.classList.add("is-lapozhato");
+    lapozo.hidden = false;
+
+    const lepes = () => (honapok[1] ? honapok[1].offsetLeft - honapok[0].offsetLeft : sav.clientWidth);
+    const lathato = () => Math.max(1, Math.round(sav.clientWidth / lepes()));
+    const aktualis = () => Math.round(sav.scrollLeft / lepes());
+    const frissit = () => {
+      const i = aktualis();
+      const n = lathato();
+      elozo.disabled = i <= 0;
+      kovetkezo.disabled = i >= honapok.length - n;
+      if (latszik) {
+        const nevek = honapok.slice(i, i + n).map((h) => h.getAttribute("aria-label"));
+        latszik.textContent = nevek.length > 1 ? `${nevek[0]} – ${nevek.at(-1)}` : (nevek[0] ?? "");
+      }
+    };
+    const ugrik = (irany: number) => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      sav.scrollTo({ left: (aktualis() + irany) * lepes(), behavior: reduce ? "auto" : "smooth" });
+    };
+    elozo.addEventListener("click", () => ugrik(-1));
+    kovetkezo.addEventListener("click", () => ugrik(1));
+    let idozito = 0;
+    sav.addEventListener(
+      "scroll",
+      () => {
+        window.clearTimeout(idozito);
+        idozito = window.setTimeout(frissit, 120);
+      },
+      { passive: true },
+    );
+    window.addEventListener("resize", frissit, { passive: true });
+    sav.scrollLeft = 0;
+    frissit();
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .foglaltsag {
+      width: 100%;
+      scroll-margin-top: calc(var(--nav-height) + var(--space-4));
+      --_szabad: color-mix(in lab, var(--text) 9%, var(--background));
+      --_foglalt: var(--text);
+    }
+
+    .foglaltsag_fej {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: start;
+      justify-content: space-between;
+      gap: var(--space-5) var(--site-gutter);
+      margin-bottom: var(--space-7);
+    }
+
+    .foglaltsag_cimke {
+      margin-bottom: var(--space-3);
+      color: var(--text-2);
+    }
+
+    .foglaltsag_frissitve {
+      margin-top: var(--space-4);
+      color: var(--text-2);
+    }
+
+    .foglaltsag_lapozo {
+      display: flex;
+      gap: var(--space-7);
+      &[hidden] {
+        display: none;
+      }
+      @media (width >= 64rem) {
+        padding-top: var(--space-7);
+      }
+    }
+
+    .foglaltsag_gomb {
+      padding: 0;
+      background: none;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+      &:disabled {
+        cursor: default;
+        opacity: 0.35;
+        text-decoration: none;
+      }
+    }
+
+    /* Without JS: the first three months, side by side from 64rem, stacked below it.
+       With JS (.is-lapozhato): a scroll-snap strip, one month a view below 64rem, three
+       from it. Two gutters between the months (design). */
+    .foglaltsag_honapok {
+      --_hezag: calc(var(--site-gutter) * 2);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-7);
+      @media (width >= 64rem) {
+        flex-direction: row;
+        gap: var(--_hezag);
+      }
+      .foglaltsag:not(.is-lapozhato) & > :nth-child(n + 4) {
+        display: none;
+      }
+      .is-lapozhato & {
+        flex-direction: row;
+        gap: var(--_hezag);
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+        &::-webkit-scrollbar {
+          display: none;
+        }
+      }
+    }
+
+    .foglaltsag_honap {
+      flex: 0 0 100%;
+      min-width: 0;
+      scroll-snap-align: start;
+      &[hidden] {
+        display: none;
+      }
+      @media (width >= 64rem) {
+        flex-basis: calc((100% - 2 * var(--_hezag)) / 3);
+      }
+    }
+
+    .foglaltsag_tabla {
+      /* The 4 px spacing outside the cells is pulled back at the sides only: the strip
+         clips anything above its top edge (the month title). */
+      width: calc(100% + 0.5rem);
+      margin-inline: -0.25rem;
+      border-collapse: separate;
+      border-spacing: 0.25rem;
+      table-layout: fixed;
+      th {
+        padding: 0 0 0.25rem;
+        text-align: start;
+        font-weight: var(--primary-regular);
+        color: var(--text-2);
+      }
+    }
+
+    .foglaltsag_honap_cim {
+      margin: 0 0.25rem var(--space-4);
+      text-align: start;
+    }
+
+    /* Square cells, no border: free light, booked graphite with off-white digits, the
+       arrival day's lower-right half and the departure day's upper-left half graphite. */
+    .foglaltsag_nap {
+      position: relative;
+      height: 2.6875rem;
+      padding: 0.375rem 0.5rem;
+      vertical-align: top;
+      background: var(--_szabad);
+      &.is-foglalt {
+        background: var(--_foglalt);
+        color: var(--background);
+      }
+      &.is-erkezes {
+        background: linear-gradient(to top left, var(--_foglalt) 50%, var(--_szabad) 50%);
+      }
+      &.is-tavozas {
+        background: linear-gradient(to bottom right, var(--_foglalt) 50%, var(--_szabad) 50%);
+        color: var(--background);
+      }
+      &[data-elmult] {
+        opacity: 0.4;
+      }
+      &[data-ma]::after {
+        content: "";
+        position: absolute;
+        top: 0.5rem;
+        right: 0.5rem;
+        width: 0.5rem;
+        aspect-ratio: 1;
+        background-color: var(--signal-500);
+      }
+    }
+
+    .foglaltsag_szam {
+      font-size: var(--text-main);
+      font-weight: var(--primary-medium);
+      line-height: 1.25;
+    }
+
+    .foglaltsag_jelmagyarazat {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3) var(--space-7);
+      margin-top: var(--space-7);
+      padding-top: var(--space-4);
+      border-top: var(--border-width) solid var(--border);
+      li {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+      }
+    }
+
+    .foglaltsag_minta {
+      width: 1.5rem;
+      height: 1.25rem;
+      background: var(--_szabad);
+      &.is-foglalt {
+        background: var(--_foglalt);
+      }
+      &.is-erkezes {
+        background: linear-gradient(to top left, var(--_foglalt) 50%, var(--_szabad) 50%);
+      }
+    }
+  }
+</style>

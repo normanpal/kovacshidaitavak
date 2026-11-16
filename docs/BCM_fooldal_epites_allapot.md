@@ -144,6 +144,42 @@ Körök: 1. adat és CMS (A változat) · 2. `Foglaltsag` komponens · 3. a `/sz
     - Az ideiglenes tesztoldal (`zz-foglalas-teszt`) törölve; a buildben és a sitemapben nincs nyoma.
 - **Nyitott:** a 14.00 / 11.00 idősáv egyeztetése (`docs/BCM_tisztazando.md` 18.).
 
+### 2. kör – kész (2026. 11. 16.): `Foglaltsag` naptárkomponens
+- **`src/components/content/Foglaltsag.astro`** (`szallas="vendeghaz"`, Figma `956:299`):
+    - fejléc: címke, H2, „Frissítve: …” a `frissitve` mezőből, jobbra „← Előző / Következő →”;
+    - hónaponként egy `<table>`;
+    - jelmagyarázat vékony vonal alatt.
+    - A „Foglalni telefonon tudsz…” sor és a Hívás gomb az oldalé (3. kör).
+- **Cellaállapotok** (`naptarHonapok()` a `bcm.ts`-ben, az éjszakákból: egy éjszaka foglalt, ha érkezés ≤ nap < távozás):
+    - mindkét éjszaka foglalt → foglalt;
+    - csak az aznapi → érkezés (jobb alsó átlós fél);
+    - csak az előző → távozás (bal felső átlós fél);
+    - egyik sem → szabad.
+    - Egymásba érő foglalásnál (pl. nov. 23.) a nap foglalt, mert arra a napra nem jöhet más.
+- **Megjelenés:** szögletes cellák 4 px réssel, keret nélkül; a foglalt grafit, tört fehér számmal; az átlós felek CSS-gradiensből. A mai nap sarkában narancs négyzet, az elmúlt napok halványak. Desktopon 3 hónap, két gutternyi hézaggal, mobilon 1.
+- **Mai nap és elmúlt napok:** a build a saját napját jelöli (`data-ma`, `data-elmult` a `data-naptar-nap` cellákon); a `src/scripts/datumok.ts` a böngészőben a valódi mai naphoz igazítja (a rejtett „, ma” szöveggel együtt). Új export: `maIso()`.
+- **Lapozás:**
+    - A HTML-ben a build hónapja és az utána következő 12 hónap van.
+    - JS nélkül az első 3 hónap látszik: desktopon egymás mellett, mobilon egymás alatt, a lapozó rejtve.
+    - JS-sel a hónapok `scroll-snap`-es sávba kerülnek, mobilon húzással is lapozható. A gombok egy hónapot léptetnek.
+    - A sáv a böngésző szerinti hónapnál indul (a korábbi hónapok rejtve), a határokon a gomb `disabled`.
+    - Egy rejtett `aria-live` régió kimondja a látható hónapokat.
+- **Akadálymentesség:**
+    - `<caption>` hónapnévvel, `th abbr="hétfő"…`.
+    - Minden cellában rejtett szöveges állapot, pl. „november 20., érkezés napja, 14.00-tól foglalt”, a mai napnál „, ma”.
+    - A görgethető sáv `role="group"` „Hónapok” névvel.
+- **Ellenőrizve (ideiglenes tesztoldalon a mintaadattal, headless Edge, 375 és 1440 px; az oldal utána törölve, a buildben és a sitemapben nincs nyoma):**
+    - A cellák állapota és szövege a mintaadat szerint: nov. 20. érkezés, 21–24. foglalt, 25. távozás; dec. 27. érkezés … jan. 2. távozás. Nov. 16. „ma”, a korábbi napok halványak.
+    - 1440 px:
+        - 12× „Következő” után 2027. szeptember – november, a „Következő” tiltva;
+        - vissza a novemberig, ott az „Előző” tiltva;
+        - billentyűzettel (Enter a „Következő”-n) is lapoz.
+    - 375 px: 1 hónap, érintéses húzással a következő hónapra lapoz.
+    - JS nélkül 3 hónap (1440 px-en egymás mellett, 375 px-en egymás alatt), lapozó nélkül.
+    - Nincs vízszintes görgetés és nincs konzolhiba. `astro check` 0 hiba, a build hibátlan.
+- **Javítva menet közben:** a hónapcím teteje levágódott a görgethető sávban (a tábla felső negatív margója); most csak oldalra húzódik ki.
+- **Megjegyzés:** egy régebbi build mellett a sáv a böngésző hónapjától legfeljebb a build + 12. hónapig lapozható; ezt a napi újraépítés (`docs/BCM_atadas_fejlesztes.md`) oldaná meg.
+
 ## Ugrólinkek: sorszám és nyíl nélkül (Norman, 2026. 11. 16.) – Árak: kész · Szállás: az oldal építésénél
 Szabály minden oldalra: az oldalon belüli ugrólinkeken (gyorslinkeken) **nincs sorszám (01, 02 …) és nincs lefelé mutató nyíl (↓)**, csak a szakasz neve.
 - **Árak (`src/components/content/ArakFejlec.astro`):** a `.arak-fejlec_jump` linkjeiből vedd ki a `{nr(i)}` sorszámot és a `<span aria-hidden="true">↓</span>` nyilat; a `nr` segédfüggvény ezután törölhető, ha máshol nem kell. Marad: Napijegyek · Területi engedélyek (mobilon Engedélyek) · Díjak · Horgászidő · Tagság · Nyitvatartás. A link stílusa (eyebrow, aláhúzás hoverre) változatlan; a sorköz igazodjon, hogy ne maradjon üres hely a szám helyén.

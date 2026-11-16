@@ -362,6 +362,62 @@ export async function foglalasok(szallas: string) {
   return { frissitve: entry.data.frissitve, lista };
 }
 
+export type NapAllapot = "szabad" | "foglalt" | "erkezes" | "tavozas";
+export type NaptarNap = { datum: string; nap: number; allapot: NapAllapot };
+export type NaptarHonap = {
+  /** "2026-11" */
+  kulcs: string;
+  ev: number;
+  ho: number;
+  /** Empty cells before the 1st (the week starts on Monday). */
+  eltolas: number;
+  napok: NaptarNap[];
+};
+
+const napHozzaad = ({ y, m, d }: Ymd, n: number): Ymd => {
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
+};
+
+/**
+ * Months for the occupancy calendar, from `kezdo`'s month on, `darab` of them. A night is
+ * booked when arrival ≤ day < departure; a day's state comes from the night before and
+ * its own night: both booked = foglalt, only its own = érkezés (booked from 14.00), only
+ * the one before = távozás (booked until 11.00), neither = szabad. A day between two
+ * bookings back to back (one leaves, the next arrives) is foglalt: nobody else can come.
+ */
+export function naptarHonapok(lista: { erkezes: string; tavozas: string }[], kezdo: Ymd, darab: number) {
+  const ejszakak = new Set<string>();
+  for (const f of lista) {
+    for (let nap = parseYmd(f.erkezes); ymdToString(nap) < f.tavozas; nap = napHozzaad(nap, 1)) {
+      ejszakak.add(ymdToString(nap));
+    }
+  }
+  const honapok: NaptarHonap[] = [];
+  for (let i = 0; i < darab; i++) {
+    const elso = new Date(Date.UTC(kezdo.y, kezdo.m - 1 + i, 1));
+    const ev = elso.getUTCFullYear();
+    const ho = elso.getUTCMonth() + 1;
+    const hossz = new Date(Date.UTC(ev, ho, 0)).getUTCDate();
+    const napok: NaptarNap[] = [];
+    for (let d = 1; d <= hossz; d++) {
+      const nap = { y: ev, m: ho, d };
+      const ma = ejszakak.has(ymdToString(nap));
+      const tegnap = ejszakak.has(ymdToString(napHozzaad(nap, -1)));
+      const allapot: NapAllapot = ma && tegnap ? "foglalt" : ma ? "erkezes" : tegnap ? "tavozas" : "szabad";
+      napok.push({ datum: ymdToString(nap), nap: d, allapot });
+    }
+    honapok.push({
+      kulcs: `${ev}-${String(ho).padStart(2, "0")}`,
+      ev,
+      ho,
+      eltolas: (elso.getUTCDay() + 6) % 7,
+      napok,
+    });
+  }
+  return honapok;
+}
+
 /* Competitions */
 
 export type Verseny = CollectionEntry<"versenyek">;
