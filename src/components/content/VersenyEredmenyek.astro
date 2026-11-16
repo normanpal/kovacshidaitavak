@@ -1,0 +1,166 @@
+---
+import { getEntry } from "astro:content";
+import EvesArchivum from "@/components/content/EvesArchivum.astro";
+import { versenyek, versenyAllapot, versenyStatok, versenyNapok, parseYmd, szam, most, HONAPOK_ROVID } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Years shown open; older ones fold. */
+  nyitottEvek?: number;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, nyitottEvek = 2, class: className } = Astro.props;
+
+// Finished competitions only, newest first, by the year they started in.
+const ma = most();
+const lezart = (await versenyek()).filter((v) => versenyAllapot(v, ma) === "lezart").reverse();
+const evek = [...new Set(lezart.map((v) => parseYmd(v.data.kezdes).y))].sort((a, b) => b - a);
+// A placeholder such as "[helykitöltő]" shows orange, like the other placeholders.
+const helykitolto = (s: string) => /^\[.*\]$/.test(s);
+
+const evAdatok = await Promise.all(
+  evek.map(async (ev) => {
+    const lista = lezart.filter((v) => parseYmd(v.data.kezdes).y === ev);
+    return {
+      ev,
+      statok: versenyStatok(lista),
+      sorok: await Promise.all(
+        lista.map(async (v) => {
+          const k = parseYmd(v.data.kezdes);
+          const to = (await getEntry(v.data.to))?.data.nev ?? "";
+          const fogas = v.data.fogottKg != null ? `${szam(v.data.fogottKg)} kg` : "–";
+          const hal = v.data.legnagyobbHal != null ? `${szam(v.data.legnagyobbHal)} kg` : "–";
+          const blog = v.data.beszamolo ? await getEntry(v.data.beszamolo) : undefined;
+          return {
+            id: v.id,
+            nap: String(k.d).padStart(2, "0"),
+            honap: HONAPOK_ROVID[k.m - 1],
+            nev: v.data.nev,
+            al: [to, `${versenyNapok(v)} nap`].filter(Boolean).join(" · "),
+            gyoztes: v.data.gyoztes ?? "–",
+            fogas,
+            hal,
+            beszamolo: blog ? `/blog/${blog.id}` : undefined,
+          };
+        }),
+      ),
+    };
+  }),
+);
+
+const OSZLOPOK = [
+  { cim: "Dátum", hasab: "1 / span 2" },
+  { cim: "Verseny", hasab: "3 / span 3" },
+  { cim: "Győztes", hasab: "6 / span 3" },
+  { cim: "Fogás", hasab: "9" },
+  { cim: "Legnagyobb hal", hasab: "10" },
+];
+---
+
+{render && evAdatok.length > 0 && (
+  <div class:list={["verseny-eredmenyek", className]} id="eredmenyek">
+    <p class="verseny-eredmenyek_cimke text-style-eyebrow">Archívum</p>
+    <h2 class="verseny-eredmenyek_cim text-style-h2">Eredmények</h2>
+
+    {evAdatok.map((ev, i) => (
+      <EvesArchivum ev={ev.ev} oszlopok={OSZLOPOK} osszecsukva={i >= nyitottEvek}>
+        <ul class="verseny-eredmenyek_statok" role="list" slot="elotte">
+          {ev.statok.map((s) => (
+            <li class="verseny-eredmenyek_stat">
+              <p class="text-style-eyebrow">{s.cim}</p>
+              <p class="text-style-h2 tabular-nums">{s.ertek ?? "–"}</p>
+            </li>
+          ))}
+        </ul>
+        {ev.sorok.map((sor) => (
+          <div class="archivum_sor" role="row" id={sor.id}>
+            <span class="archivum_datum" role="cell">
+              <span class="text-style-h3 tabular-nums">{sor.nap}</span>
+              <span class="archivum_datum_honap text-style-eyebrow">{sor.honap}</span>
+            </span>
+            <span class="archivum_fo" role="cell" style="--_hasab: 3 / span 3">
+              <span class="text-style-h5">{sor.nev}</span>
+              <span class="archivum_al text-style-small">{sor.al}</span>
+            </span>
+            <span class:list={["archivum_cella text-style-main", helykitolto(sor.gyoztes) && "is-helykitolto"]} role="cell" style="--_hasab: 6 / span 3">{sor.gyoztes}</span>
+            <span class="archivum_cella text-style-main tabular-nums" role="cell" style="--_hasab: 9">{sor.fogas}</span>
+            <span class="archivum_cella text-style-main tabular-nums" role="cell" style="--_hasab: 10">{sor.hal}</span>
+            <span class="archivum_mobil text-style-small">Fogás {sor.fogas} · Legnagyobb hal {sor.hal}</span>
+            <span class="archivum_mobil text-style-small">
+              Győztes: <span class:list={[helykitolto(sor.gyoztes) && "is-helykitolto"]}>{sor.gyoztes}</span>
+            </span>
+            {sor.beszamolo && (
+              <a class="archivum_link text-style-ui link" href={sor.beszamolo} style="--_hasab: 11 / span 2">
+                Beszámoló <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            )}
+          </div>
+        ))}
+      </EvesArchivum>
+    ))}
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .verseny-eredmenyek {
+      width: 100%;
+      scroll-margin-top: calc(var(--nav-height) + var(--space-4));
+    }
+
+    .verseny-eredmenyek_cimke {
+      margin-bottom: var(--space-3);
+      color: var(--text-2);
+    }
+
+    .verseny-eredmenyek_cim {
+      margin-bottom: var(--space-8);
+    }
+
+    /* The season in numbers: 2 × 2 on mobile, one row of four (3 columns each) from
+       48rem, a line between the cells. */
+    .verseny-eredmenyek_statok {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-bottom: var(--space-7);
+      border-top: var(--border-width) solid currentcolor;
+      border-bottom: var(--border-width) solid var(--border);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .verseny-eredmenyek_stat {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+      padding: var(--space-4) var(--space-3) var(--space-5) 0;
+      .text-style-eyebrow {
+        color: var(--text-2);
+      }
+      &:nth-child(even) {
+        padding-inline-start: var(--space-3);
+        border-inline-start: var(--border-width) solid var(--border);
+      }
+      &:nth-child(-n + 2) {
+        border-bottom: var(--border-width) solid var(--border);
+      }
+      @media (width >= 48rem) {
+        &:nth-child(n) {
+          border-bottom: 0;
+        }
+        & + & {
+          padding-inline-start: var(--space-3);
+          border-inline-start: var(--border-width) solid var(--border);
+        }
+      }
+    }
+
+    .is-helykitolto {
+      color: var(--signal-500);
+    }
+  }
+</style>

@@ -1,0 +1,200 @@
+---
+import EvesArchivum from "@/components/content/EvesArchivum.astro";
+import {
+  telepitesek,
+  telepitesTavak,
+  telepitesMennyisegek,
+  telepitesReszlet,
+  telepitesEvOsszesito,
+  tavak,
+  parseYmd,
+  HONAPOK_ROVID,
+} from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Years shown open; older ones go behind "Régebbi évek". */
+  nyitottEvek?: number;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, nyitottEvek = 2, class: className } = Astro.props;
+
+const lista = await telepitesek();
+const tavakLista = await tavak();
+const evek = [...new Set(lista.map((t) => parseYmd(t.data.datum).y))].sort((a, b) => b - a);
+const evAdatok = await Promise.all(
+  evek.map(async (ev) => {
+    const evLista = lista.filter((t) => parseYmd(t.data.datum).y === ev);
+    return {
+      ev,
+      osszesito: telepitesEvOsszesito(evLista),
+      sorok: await Promise.all(
+        evLista.map(async (t) => {
+          const d = parseYmd(t.data.datum);
+          const ide = await telepitesTavak(t);
+          const to = ide.length ? ide.map((x) => x.data.nev).join(", ") : "Tavaink";
+          const reszlet = await telepitesReszlet(t);
+          return {
+            id: t.id,
+            nap: String(d.d).padStart(2, "0"),
+            honap: HONAPOK_ROVID[d.m - 1],
+            tavak: ide.map((x) => x.id).join(" "),
+            to,
+            hal: telepitesMennyisegek(t).join(" · "),
+            reszlet,
+            mobil: [to, reszlet].filter(Boolean).join(" · "),
+            blog: t.data.blogbejegyzes ? `/blog/${t.data.blogbejegyzes.id}` : undefined,
+          };
+        }),
+      ),
+    };
+  }),
+);
+const OSZLOPOK = [
+  { cim: "Dátum", hasab: "1 / span 2" },
+  { cim: "Tó", hasab: "3 / span 3" },
+  { cim: "Hal", hasab: "6 / span 3" },
+  { cim: "Részlet", hasab: "9 / span 3" },
+];
+---
+
+{render && lista.length > 0 && (
+  <div class:list={["telepites-archivum", className]} data-telepites-archivum>
+    <div class="telepites-archivum_fej">
+      <div>
+        <p class="telepites-archivum_cimke text-style-eyebrow">Archívum</p>
+        <h2 class="text-style-h2">Korábbi telepítések</h2>
+      </div>
+      {/* JS only: without it every row shows and there is nothing to filter. */}
+      <div class="telepites-archivum_szuro" role="group" aria-label="Szűrés tó szerint" data-szuro hidden>
+        <button type="button" class="telepites-archivum_gomb text-style-ui" data-to="" aria-pressed="true">Mind</button>
+        {tavakLista.map((to) => (
+          <button type="button" class="telepites-archivum_gomb text-style-ui" data-to={to.id} aria-pressed="false">
+            {to.data.nev}
+          </button>
+        ))}
+      </div>
+    </div>
+
+    {evAdatok.map((ev, i) => (
+      <EvesArchivum ev={ev.ev} osszesito={ev.osszesito} oszlopok={OSZLOPOK} osszecsukva={i >= nyitottEvek}>
+        {ev.sorok.map((sor) => (
+          <div class="archivum_sor" role="row" id={sor.id} data-tavak={sor.tavak}>
+            <span class="archivum_datum" role="cell">
+              <span class="text-style-h3 tabular-nums">{sor.nap}</span>
+              <span class="archivum_datum_honap text-style-eyebrow">{sor.honap}</span>
+            </span>
+            <span class="archivum_cella text-style-ui" role="cell" style="--_hasab: 3 / span 3">{sor.to}</span>
+            <span class="archivum_fo" role="cell" style="--_hasab: 6 / span 3">
+              <span class="text-style-h5">{sor.hal}</span>
+            </span>
+            <span class="archivum_cella text-style-ui" role="cell" style="--_hasab: 9 / span 3">{sor.reszlet}</span>
+            {sor.mobil && <span class="archivum_mobil text-style-small">{sor.mobil}</span>}
+            {sor.blog && (
+              <a class="archivum_link text-style-ui link" href={sor.blog} style="--_hasab: 12">
+                Fotók <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            )}
+          </div>
+        ))}
+      </EvesArchivum>
+    ))}
+  </div>
+)}
+
+<script>
+  // Lake filter: a row shows when its lakes include the chosen one ("" = all);
+  // a year with no row left hides with it.
+  for (const root of document.querySelectorAll<HTMLElement>("[data-telepites-archivum]")) {
+    const szuro = root.querySelector<HTMLElement>("[data-szuro]");
+    if (!szuro) continue;
+    szuro.hidden = false;
+    const gombok = [...szuro.querySelectorAll<HTMLButtonElement>("button")];
+    const valaszt = (to: string) => {
+      for (const g of gombok) g.setAttribute("aria-pressed", String(g.dataset.to === to));
+      for (const sor of root.querySelectorAll<HTMLElement>("[data-tavak]")) {
+        sor.hidden = to !== "" && !sor.dataset.tavak!.split(" ").includes(to);
+      }
+      for (const ev of root.querySelectorAll<HTMLElement>("[data-archivum-ev]")) {
+        ev.hidden = !ev.querySelector("[data-tavak]:not([hidden])");
+      }
+    };
+    for (const g of gombok) g.addEventListener("click", () => valaszt(g.dataset.to ?? ""));
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .telepites-archivum {
+      width: 100%;
+      scroll-margin-top: calc(var(--nav-height) + var(--space-4));
+    }
+
+    .telepites-archivum_fej {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-6);
+      margin-bottom: var(--space-8);
+      @media (width >= 48rem) {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        align-items: end;
+        & > :first-child {
+          grid-column: 1 / span 6;
+        }
+        .telepites-archivum_szuro {
+          grid-column: 7 / -1;
+        }
+      }
+    }
+
+    .telepites-archivum_cimke {
+      margin-bottom: var(--space-3);
+      color: var(--text-2);
+    }
+
+    /* Mobile: one row that scrolls sideways, bleeding to the screen edge. */
+    .telepites-archivum_szuro {
+      display: flex;
+      gap: 0.5rem;
+      overflow-x: auto;
+      margin-inline-end: calc(var(--site-margin) * -1);
+      padding-inline-end: var(--site-margin);
+      scrollbar-width: none;
+      &[hidden] {
+        display: none;
+      }
+      @media (width >= 48rem) {
+        flex-wrap: wrap;
+        overflow: visible;
+        margin-inline-end: 0;
+        padding-inline-end: 0;
+      }
+    }
+
+    .telepites-archivum_gomb {
+      flex: none;
+      padding: 0.5rem 1rem;
+      border: var(--border-width) solid currentcolor;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      transition:
+        background-color var(--hover-duration) var(--hover-ease),
+        color var(--hover-duration) var(--hover-ease);
+      &[aria-pressed="true"] {
+        background-color: var(--text);
+        color: var(--background);
+      }
+      @media (hover: hover) {
+        &[aria-pressed="false"]:hover {
+          color: var(--brand-500);
+        }
+      }
+    }
+  }
+</style>

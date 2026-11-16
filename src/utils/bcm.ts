@@ -285,6 +285,55 @@ export async function telepitesLeiras(t: Telepites) {
   return `${hova}${db ? `, kb. ${szam(db, 0)} hal` : ""}.`;
 }
 
+/** Lake name without "-tó", for tight places: "Kertalja-tó" → "Kertalja". */
+export const toRovid = (nev: string) => nev.replace(/-tó$/, "");
+
+/**
+ * The archive's "Részlet": average weight(s), the fish count when it can be
+ * reckoned, and the split by lake when one species went to several lakes:
+ * "á. 2,5 kg · kb. 320 hal", "á. 1 kg / 4 kg", "2 000 db Kertalja · 1 000 db Szödönyi".
+ */
+export async function telepitesReszlet(t: Telepites) {
+  const tetelek = t.data.tetelek;
+  const reszek: string[] = [];
+  const sulyok = [...new Set(tetelek.filter((x) => x.atlagsuly != null).map((x) => `${sulySzoveg(x)} kg`))];
+  if (sulyok.length) reszek.push(`á. ${sulyok.join(" / ")}`);
+  const egy = tetelek.length === 1 ? tetelek[0] : undefined;
+  if (egy?.kg != null && egy.atlagsuly != null && !egy.atlagsulyIg) {
+    reszek.push(`kb. ${szam(kerekit10(egy.kg / egy.atlagsuly), 0)} hal`);
+  }
+  // Split: the same species and unit in more than one lake (or lake group).
+  const tonevek = new Map((await tavak()).map((to) => [to.id, toRovid(to.data.nev)]));
+  const csoport = (x: TelepitesTetel) => `${x.halfaj}|${x.kg != null ? "kg" : "db"}`;
+  const megosztott = tetelek.filter(
+    (x) =>
+      tetelek.filter((y) => csoport(y) === csoport(x)).length > 1 &&
+      new Set(tetelek.filter((y) => csoport(y) === csoport(x)).map((y) => tetelTavak(t, y).join())).size > 1,
+  );
+  for (const x of megosztott) {
+    const mennyiseg = x.kg != null ? `${szam(x.kg, 0)} kg` : `${szam(x.db as number, 0)} db`;
+    const hol = tetelTavak(t, x).map((id) => tonevek.get(id) ?? id).join(", ");
+    reszek.push(hol ? `${mennyiseg} ${hol}` : mennyiseg);
+  }
+  return reszek.join(" · ");
+}
+
+/** "9 telepítés · 5 640 kg + 3 000 db süllő" for one year's stockings. */
+export function telepitesEvOsszesito(lista: Telepites[]) {
+  const kg = lista.reduce((s, t) => s + telepitesKg(t), 0);
+  const db = new Map<string, number>();
+  for (const t of lista) for (const x of telepitesDb(t)) db.set(x.halfaj, (db.get(x.halfaj) ?? 0) + x.db);
+  const darabos = [...db].map(([halfaj, n]) => `${szam(n, 0)} db ${halfaj}`);
+  return [
+    `${szam(lista.length, 0)} telepítés`,
+    kg ? `${szam(kg, 0)} kg` : "",
+    ...darabos.map((d) => `+ ${d}`),
+  ]
+    .filter(Boolean)
+    .join(" · ")
+    .replaceAll(" · +", " +");
+}
+
 export function kovetkezoTelepites(value: string) {
   const [y, m, d] = value.split("-").map(Number);
   return d ? datumHosszu({ y, m, d }) : `${y}. ${HONAPOK[m - 1]}`;
@@ -327,6 +376,21 @@ export function versenyIdotartam(v: Verseny) {
 
 export function versenyNapok(v: Verseny) {
   return napKulonbseg(parseYmd(v.data.kezdes), parseYmd(v.data.vege)) + 1;
+}
+
+/**
+ * A season in numbers: Versenyek, Versenynapok, Összes fogás, Legnagyobb hal. The last
+ * two are `undefined` when no competition of the list has the figure.
+ */
+export function versenyStatok(lista: Verseny[]) {
+  const kgList = lista.map((v) => v.data.fogottKg).filter((x): x is number => x != null);
+  const halList = lista.map((v) => v.data.legnagyobbHal).filter((x): x is number => x != null);
+  return [
+    { cim: "Versenyek", ertek: szam(lista.length, 0) },
+    { cim: "Versenynapok", ertek: szam(lista.reduce((s, v) => s + versenyNapok(v), 0), 0) },
+    { cim: "Összes fogás", ertek: kgList.length ? `${szam(kgList.reduce((s, x) => s + x, 0))} kg` : undefined },
+    { cim: "Legnagyobb hal", ertek: halList.length ? `${szam(Math.max(...halList))} kg` : undefined },
+  ];
 }
 
 /** "nov. 7–9." or "máj. 31. – jún. 2." */

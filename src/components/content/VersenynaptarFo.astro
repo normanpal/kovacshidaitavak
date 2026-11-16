@@ -8,7 +8,7 @@ import {
   versenyek,
   versenyAllapot,
   versenyIdotartam,
-  versenyNapok,
+  versenyStatok,
   parseYmd,
   napKulonbseg,
   hetNapja,
@@ -16,24 +16,35 @@ import {
   HONAPOK,
   HONAPOK_ROVID,
   most,
-  szam,
 } from "@/utils/bcm.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
   render?: boolean;
+  /** List every upcoming competition, not only the next four (the Versenyek page). */
+  osszes?: boolean;
+  /** Title over the list of the competitions after the next one. */
+  utanaCim?: string;
+  /** Show the links to the full calendar (off on the calendar page itself). */
+  osszesLink?: boolean;
   /** Utility classes. */
   class?: string;
 }
 
-const { render = true, class: className } = Astro.props;
+const {
+  render = true,
+  osszes: mindet = false,
+  utanaCim = "Utána jön",
+  osszesLink = true,
+  class: className,
+} = Astro.props;
 
 const ma = most();
 const beall = await beallitasok();
 const osszes = await versenyek();
 const jovo = osszes.filter((v) => versenyAllapot(v, ma) !== "lezart");
 const kovetkezo = jovo[0];
-const utana = jovo.slice(1, 5);
+const utana = mindet ? jovo.slice(1) : jovo.slice(1, 5);
 
 const toNev = async (v: (typeof osszes)[number]) => (await getEntry(v.data.to))?.data.nev ?? "";
 const ics = (id: string) => `/versenyek/${id}.ics`;
@@ -90,14 +101,7 @@ const sorok = await Promise.all(
 /* Empty state: the season that just ended. */
 const lezartEv = ma.datum.y;
 const szezon = osszes.filter((v) => parseYmd(v.data.kezdes).y === lezartEv);
-const kgList = szezon.map((v) => v.data.fogottKg).filter((x): x is number => x != null);
-const halList = szezon.map((v) => v.data.legnagyobbHal).filter((x): x is number => x != null);
-const statok = [
-  { cim: "Versenyek", ertek: szam(szezon.length, 0) },
-  { cim: "Versenynapok", ertek: szam(szezon.reduce((s, v) => s + versenyNapok(v), 0), 0) },
-  kgList.length ? { cim: "Összes fogás", ertek: `${szam(kgList.reduce((s, x) => s + x, 0))} kg` } : undefined,
-  halList.length ? { cim: "Legnagyobb hal", ertek: `${szam(Math.max(...halList))} kg` } : undefined,
-].filter((s): s is { cim: string; ertek: string } => Boolean(s));
+const statok = versenyStatok(szezon).filter((s): s is { cim: string; ertek: string } => s.ertek != null);
 const beszamolok = (
   await Promise.all(
     szezon
@@ -118,10 +122,10 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
         <span>{fo.kezdoNap}</span>{fo.vegNap && <span class="versenynaptar_days_end">–{fo.vegNap}</span>}
       </p>
       <p class="versenynaptar_month text-style-eyebrow">{fo.honapNapok}</p>
-      <a class="versenynaptar_all text-style-eyebrow link" href="/versenyek">Teljes versenynaptár <span class="arrow" aria-hidden="true">→</span></a>
+      {osszesLink && <a class="versenynaptar_all text-style-eyebrow link" href="/versenyek">Teljes versenynaptár <span class="arrow" aria-hidden="true">→</span></a>}
     </div>
 
-    <div class="versenynaptar_main">
+    <div class="versenynaptar_main" id={mindet ? fo.id : undefined}>
       <Eyebrow variant="signal" tag="p">
         <span data-meg-nap={fo.kezdesDatum}>Még {fo.megNap} nap</span>
       </Eyebrow>
@@ -138,13 +142,13 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       </dl>
       <div class="versenynaptar_actions">
         <Button element="link" href={telHref(beall.telefon)}>Nevezés: hívás</Button>
-        <a class="text-style-eyebrow link" href={ics(fo.id)} download>+ Naptárba</a>
+        <Button element="link" href={ics(fo.id)} emphasis="secondary" download>+ Naptárba</Button>
       </div>
     </div>
 
     {sorok.length > 0 && (
       <div class="versenynaptar_next">
-        <p class="text-style-eyebrow">Utána jön</p>
+        <p class="text-style-eyebrow">{utanaCim}</p>
         <div class="versenynaptar_table" role="table" aria-label="A következő versenyek">
           <div class="versenynaptar_row is-head text-style-eyebrow" role="row">
             <span role="columnheader">Dátum</span>
@@ -154,7 +158,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
             <span role="columnheader">Naptár</span>
           </div>
           {sorok.map((sor) => (
-            <div class="versenynaptar_row" role="row">
+            <div class="versenynaptar_row" role="row" id={mindet ? sor.id : undefined}>
               <span class="versenynaptar_date" role="cell">
                 <span class="text-style-h3 tabular-nums">{sor.nap}</span>
                 <span class="versenynaptar_date_month text-style-eyebrow">{sor.honap}</span>
@@ -172,10 +176,12 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
             </div>
           ))}
         </div>
-        <a class="versenynaptar_more text-style-ui link" href="/versenyek">
-          <span class="versenynaptar_more_long">Teljes versenynaptár és eredmények <span class="arrow" aria-hidden="true">→</span></span>
-          <span class="versenynaptar_more_short text-style-eyebrow">Teljes versenynaptár <span class="arrow" aria-hidden="true">→</span></span>
-        </a>
+        {osszesLink && (
+          <a class="versenynaptar_more text-style-ui link" href="/versenyek">
+            <span class="versenynaptar_more_long">Teljes versenynaptár és eredmények <span class="arrow" aria-hidden="true">→</span></span>
+            <span class="versenynaptar_more_short text-style-eyebrow">Teljes versenynaptár <span class="arrow" aria-hidden="true">→</span></span>
+          </a>
+        )}
       </div>
     )}
   </div>
@@ -269,6 +275,11 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
         display: inline;
         margin-top: var(--space-8);
       }
+    }
+
+    .versenynaptar_main,
+    .versenynaptar_row {
+      scroll-margin-top: calc(var(--nav-height) + var(--space-4));
     }
 
     .versenynaptar_main {

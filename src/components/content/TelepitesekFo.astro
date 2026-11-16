@@ -20,11 +20,13 @@ import {
 interface Props {
   /** Set to `false` to omit the component. */
   render?: boolean;
+  /** Show the "Összes telepítés" links (off on the Telepítések page itself). */
+  osszesLink?: boolean;
   /** Utility classes. */
   class?: string;
 }
 
-const { render = true, class: className } = Astro.props;
+const { render = true, osszesLink = true, class: className } = Astro.props;
 
 const ma = most().datum;
 const lista = await telepitesek();
@@ -91,7 +93,7 @@ const szamSzoveg = (napok: number) =>
     <div class="telepitesek-fo_head">
       <p class="telepitesek-fo_eyebrow text-style-eyebrow">Telepítések {adat.ev}</p>
       <h2 class="telepitesek-fo_title text-style-h2">Legutóbbi telepítés</h2>
-      <a class="telepitesek-fo_all telepitesek-fo_all-top text-style-eyebrow link" href="/telepitesek">Összes telepítés <span class="arrow" aria-hidden="true">→</span></a>
+      {osszesLink && <a class="telepitesek-fo_all telepitesek-fo_all-top text-style-eyebrow link" href="/telepitesek">Összes telepítés <span class="arrow" aria-hidden="true">→</span></a>}
     </div>
 
     <div class="telepitesek-fo_when">
@@ -129,7 +131,7 @@ const szamSzoveg = (napok: number) =>
       </div>
     </dl>
 
-    <a class="telepitesek-fo_all telepitesek-fo_all-bottom text-style-ui link" href="/telepitesek">Összes telepítés <span class="arrow" aria-hidden="true">→</span></a>
+    {osszesLink && <a class="telepitesek-fo_all telepitesek-fo_all-bottom text-style-ui link" href="/telepitesek">Összes telepítés <span class="arrow" aria-hidden="true">→</span></a>}
   </div>
 )}
 

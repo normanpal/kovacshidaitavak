@@ -1,0 +1,91 @@
+---
+import { beallitasok, telHref } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+const { telefon } = await beallitasok();
+
+const SOROK = [
+  "Helyek száma versenyenként korlátozott.",
+  "A nevezési díjat és a kiírást a verseny bejegyzésénél találod.",
+  "Versenyek idején a horgászrend egyes pontjai alól felmentés adható.",
+];
+---
+
+{/* Versenyek page, on the forest-green section: how to enter. */}
+{render && (
+  <div class:list={["nevezes_wrap", className]} id="nevezes">
+    <div class="nevezes_bal">
+      <p class="nevezes_cimke text-style-eyebrow">Nevezés</p>
+      <h2 class="text-style-h2">Nevezni a halőrháznál vagy telefonon tudsz.</h2>
+    </div>
+    <div class="nevezes_jobb">
+      <p class="nevezes_cimke text-style-eyebrow">Halőrház</p>
+      <a class="nevezes_tel text-style-h3 tabular-nums" href={telHref(telefon)}>{telefon}</a>
+      <ul class="nevezes_sorok" role="list">
+        {SOROK.map((s) => <li>{s}</li>)}
+      </ul>
+    </div>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .nevezes_wrap {
+      width: 100%;
+      display: grid;
+      row-gap: var(--space-7);
+      scroll-margin-top: calc(var(--nav-height) + var(--space-4));
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .nevezes_bal {
+      @media (width >= 48rem) {
+        grid-column: 1 / span 6;
+      }
+    }
+
+    .nevezes_jobb {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      @media (width >= 48rem) {
+        grid-column: 8 / span 5;
+      }
+    }
+
+    .nevezes_cimke {
+      margin-bottom: var(--space-3);
+      color: var(--text-2);
+    }
+
+    .nevezes_tel {
+      text-decoration: none;
+      @media (hover: hover) {
+        &:hover {
+          text-decoration: underline;
+          text-underline-offset: var(--link-underline-offset);
+        }
+      }
+    }
+
+    .nevezes_sorok {
+      align-self: stretch;
+      margin-top: var(--space-5);
+      border-top: var(--border-width) solid var(--border);
+      & li {
+        padding-block: var(--space-4);
+        border-bottom: var(--border-width) solid var(--border);
+      }
+    }
+  }
+</style>

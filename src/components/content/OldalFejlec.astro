@@ -1,0 +1,44 @@
+---
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Label over the title, e.g. "Horgászat · Telepítések". */
+  cimke: string;
+  /** Page title (H1). */
+  cim: string;
+  /** Lead under the title. */
+  bevezeto?: string;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, cimke, cim, bevezeto, class: className } = Astro.props;
+---
+
+{/* Page header: label, H1, lead (Telepítések, Versenyek). */}
+{render && (
+  <header class:list={["oldal-fejlec", className]}>
+    <p class="oldal-fejlec_cimke text-style-eyebrow">{cimke}</p>
+    <h1 class="text-style-h1">{cim}</h1>
+    {bevezeto && <p class="oldal-fejlec_bevezeto text-style-large">{bevezeto}</p>}
+  </header>
+)}
+
+<style is:global>
+  @layer components {
+    .oldal-fejlec {
+      width: 100%;
+    }
+
+    .oldal-fejlec_cimke {
+      margin-bottom: var(--space-4);
+      color: var(--text-2);
+    }
+
+    .oldal-fejlec_bevezeto {
+      /* 6 columns at 1440 (design). */
+      max-width: 40rem;
+      margin-top: var(--space-6);
+    }
+  }
+</style>

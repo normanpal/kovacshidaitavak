@@ -171,6 +171,46 @@ Terv: `docs/BCM_telepitesek_versenyek_oldal.md` (Figma `937:280`). Körök:
 - **Megjegyzés:** a `TelepitesekFo` a 13–17. javítások óta nincs a főoldalon; a 2. körben a `/telepitesek` oldalon kerül vissza.
 - **A 3. körhöz:** a meglévő 5 bejegyzés mintaadat, nem egyezik az élő oldal 2026-os telepítéseivel; erről a 3. kör tervében kell döntés.
 
+### 2. kör – kész (2026. 11. 16.): a `/telepitesek` és a `/versenyek` oldal
+- **`/telepitesek`** (`src/pages/telepitesek.astro`):
+    - Fejléc (`OldalFejlec`).
+    - `TelepitesekFo` erdőzöld szakaszban, az „Összes telepítés” link nélkül (új `osszesLink` prop).
+    - `FotoSav`.
+    - `TelepitesArchivum`: „Korábbi telepítések” szűrőgombokkal (Mind és a tavak a gyűjteményből).
+        - Sor: dátum · tó · hal · részlet · „Fotók →”, ha van blogbejegyzés.
+        - A szűrő a sor `data-tavak` attribútuma szerint dolgozik (egy sor több tóhoz is tartozhat), a gombokon `aria-pressed`. Ahol egy évben nem marad sor, az év is eltűnik.
+        - JS nélkül nincs szűrő, és minden sor látszik. Mobilon a gombsor vízszintesen görgethető.
+- **`/versenyek`** (`src/pages/versenyek/index.astro`, a meglévő `.ics` útvonal mellett):
+    - Fejléc.
+    - `VersenynaptarFo` új propokkal: `osszes` (minden jövőbeli verseny), `utanaCim="Idén még"`, `osszesLink={false}`.
+    - `FotoSav`.
+    - `Nevezes` (erdőzöld, halőrház telefon a CMS-ből).
+    - `VersenyEredmenyek`: évenként 4 statisztika-cella (mobilon 2 × 2), majd sorok: dátum · verseny + tó · napok · győztes · fogás · legnagyobb hal · „Beszámoló →”. A hiányzó érték „–”, a „[helykitöltő]” győztes narancs.
+    - A naptároldalon a következő verseny és az „Idén még” sorai `id`-t kapnak, így a főoldali `/versenyek#…` linkek a helyükre ugranak.
+- **Közös:**
+    - `EvesArchivum`: egy év évfejléccel, összesítővel, oszlopfejléccel, a sor-CSS egy helyen.
+        - A 2 legutóbbi év nyitva, a régebbiek `<details>` (`osszecsukva` prop): az évsor a kapcsoló, a „+” „×”-re fordul.
+        - Desktopon a 12 hasábos rács, a cellák a `--_hasab` szerint; mobilon dátum + fő cella és kis szöveges sorok.
+    - `OldalFejlec`: címke, H1, bevezető.
+- **`bcm.ts`:**
+    - `telepitesReszlet`: „á. 2,5 kg · kb. 320 hal”, „á. 1 kg / 4 kg”, megosztásnál „2 000 db Kertalja · 1 000 db Szödönyi”.
+    - `telepitesEvOsszesito`: „9 telepítés · 5 640 kg + 3 000 db süllő”.
+    - `versenyStatok`: a főoldali üres állapot is ezt használja.
+    - `toRovid`.
+- **„+ Naptárba”:** a következő versenynél másodlagos gomb lett (keretes, mobilon teljes szélességben, a „Nevezés: hívás” alatt). A `VersenynaptarFo` jelenleg nincs a főoldalon, így ott nem látszik.
+- **Ellenőrizve (headless Edge, 375 és 1440 px; ideiglenes 2025-ös, 2024-es és 2022-es telepítéssel és 2 régi versennyel, utána törölve):**
+    - A két legutóbbi év nyitva, a régebbiek csukva és nyithatók. Az évösszesítők helyesek, a darabos süllő külön („+ 3 000 db süllő”).
+    - A szűrő mind a 4 gombnál csak a jó sorokat mutatja, az üres évek eltűnnek, „Mind”-re minden visszajön.
+    - Versenyek:
+        - az „Idén még” mind a 4 hátralévő versenyt mutatja;
+        - a „Teljes versenynaptár” linkek nincsenek;
+        - a `/versenyek#…` horgonyok a nav alá érkeznek;
+        - a `.ics` 200, `text/calendar`;
+        - a statisztika az adatból jön.
+    - A navban „Horgászat”, illetve „Versenyek” aktív. Nincs vízszintes görgetés és nincs konzolhiba. Képernyőképen összevetve a Figmával.
+    - A főoldal buildelt HTML-je változatlan. `astro check` 0 hiba, a build hibátlan, a sitemapben ott a `/telepitesek` és a `/versenyek`.
+- **Hátra:** a 3. kör (az élő telepítések átköltöztetése); valódi fotók a helykitöltők helyére.
+
 ## Árak oldal (/arak) – körök (Norman, 2026. 11. 15.)
 Terv: `docs/BCM_arak_oldal.md`, Figma „04 · Árak oldal (/arak)” (desktop 909:281, mobil 915:280). Körök: 0. előkészítés · 1. tartalommodell (arlista → „egy fájl = egy ár”) · 2. az oldal · 3. aktív menüpont.
 
