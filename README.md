@@ -60,6 +60,7 @@ A tartalom fájlként a repóban van (Markdown, JSON). Az árakat, a nyitvatart�
 | [`docs/BCM_arak_oldal.md`](docs/BCM_arak_oldal.md) | Az Árak oldal felépítése és tartalommodellje |
 | [`docs/BCM_szabalyzat_oldalak.md`](docs/BCM_szabalyzat_oldalak.md) | Horgászrend, Házirend, Alapszabály – közös sablon |
 | [`docs/BCM_telepitesek_versenyek_oldal.md`](docs/BCM_telepitesek_versenyek_oldal.md) | Telepítések és Versenyek oldal |
+| [`docs/BCM_szallas_oldal.md`](docs/BCM_szallas_oldal.md) | Szállás oldal és foglaltsági naptár |
 | [`docs/BCM_gyik_gyujtes.md`](docs/BCM_gyik_gyujtes.md) | Gyűjtőlista a GYIK oldalhoz |
 | [`docs/BCM_tisztazando.md`](docs/BCM_tisztazando.md) | Tisztázandó tartalmi kérdések (a projekt végén) |
 | [`LUMOS.md`](LUMOS.md), [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md) | Kódkonvenciók és munkaszabályok |

@@ -113,6 +113,9 @@ Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telep
     - **Egyéb:** nincs vízszintes görgetés és nincs konzolhiba; a navban a „Horgászat” aktív. `astro check` 0 hiba, `astro build` hibátlan, a sitemapben ott a három URL.
 - **Hátra:** a tisztázandó kérdések (`docs/BCM_tisztazando.md` 1–4., 9., 11–12.); a végleges szöveget a titkárral közösen kell átnézni.
 
+## Szállás oldal + foglaltsági naptár (Norman, 2026. 11. 16.)
+Terv: `docs/BCM_szallas_oldal.md` (Figma `955:280`). Foglaltság: saját naptár a CMS-ből; szerkesztés kattintós Keystatic-mezővel (D), tartalékként dátumpáros űrlap (A).
+
 ## Dupla koppintásos nagyítás kikapcsolása (Norman, 2026. 11. 16.)
 - `touch-action: manipulation` a `html` elemen (`base.css`). Ez csak a dupla koppintásos nagyítást kapcsolja ki (és vele a koppintás kb. 300 ms-os késését); a **két ujjas nagyítás megmarad**, így nem sérti az akadálymentességet (WCAG 1.4.4).
 - **Tilos** a viewport metában a `user-scalable=no` és a `maximum-scale=1` – ezek a csípéses nagyítást is letiltanák, ami akadálymentességi hiba. A mostani `<meta name="viewport">` maradjon `width=device-width, initial-scale=1`.
