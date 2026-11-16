@@ -55,6 +55,7 @@ Koncepció: Figma `957:540`.
 - Ha a D változat több mint egy környi munka, előbb az A változat menjen élesbe, a D utána.
 
 ## Ikonok
+- A szakaszcímek és az áttekintő kártyák fölött nincs sorszám (01–03), csak cím + ikon (Norman, 2026. 11. 16.).
 - Új ikon a készletben: `ikon/agy` (Figma Graphics oldal, `959:487`), a meglévők rácsán (96 px, 6 px-es szögletes vonal). SVG-exportja a `src/assets/icons/` közé kerüljön.
 - Az ikonok méretezése arányos (a vonalvastagság is skálázódik: 42 px-en kb. 2,6 px, 33 px-en kb. 2 px), ahogy a főoldalon.
 
