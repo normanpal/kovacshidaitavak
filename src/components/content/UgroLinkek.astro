@@ -1,0 +1,69 @@
+---
+interface Ugro {
+  /** In-page anchor, e.g. "#napijegyek". */
+  href: string;
+  /** The section's name. */
+  hosszu: string;
+  /** Shorter name below 48rem, e.g. "Engedélyek". */
+  rovid?: string;
+}
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** The links, in page order. */
+  ugrok: Ugro[];
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, ugrok, class: className } = Astro.props;
+---
+
+{/* In-page links (Árak, Szállás): only the section's name – no number, no arrow (rule for
+    every in-page link). A thin line above; the space above it is the page's to set. */}
+{render && ugrok.length > 0 && (
+  <nav class:list={["ugro-linkek", className]} aria-label="Az oldal szakaszai">
+    <ul class="ugro-linkek_lista" role="list">
+      {ugrok.map((u) => (
+        <li>
+          <a class="link text-style-eyebrow" href={u.href}>
+            {u.rovid
+              ? [
+                  <span class="ugro-linkek_hosszu">{u.hosszu}</span>,
+                  <span class="ugro-linkek_rovid">{u.rovid}</span>,
+                ]
+              : u.hosszu}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style is:global>
+  @layer components {
+    .ugro-linkek {
+      padding-top: var(--space-4);
+      border-top: var(--border-width) solid var(--border);
+    }
+
+    .ugro-linkek_lista {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3) var(--space-5);
+    }
+
+    .ugro-linkek_rovid {
+      @media (width >= 48rem) {
+        display: none;
+      }
+    }
+
+    .ugro-linkek_hosszu {
+      @media (width < 48rem) {
+        display: none;
+      }
+    }
+  }
+</style>

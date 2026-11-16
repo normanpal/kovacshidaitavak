@@ -1,0 +1,139 @@
+---
+import Icon from "@/components/media/Icon.astro";
+import vendeghaz from "@/assets/icons/ikon-vendeghaz.svg";
+import sator from "@/assets/icons/ikon-sator.svg";
+import lakokocsi from "@/assets/icons/ikon-lakokocsi.svg";
+import { arlista, ft, arOsszeg } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+
+// The three ways to stay, from the price list's Szállás category (as on the front page).
+const IKONOK: Record<string, typeof vendeghaz> = { vendeghaz, satrazas: sator, "lakokocsi-aram": lakokocsi };
+const lehetosegek = (await arlista("szallas")).map(({ id, data: t }) => ({
+  ikon: IKONOK[id] ?? vendeghaz,
+  nev: t.nev,
+  leiras: t.megjegyzes ?? "",
+  ar: ft(arOsszeg(t)),
+  egyseg: t.egyseg ? `/ ${t.egyseg}` : "",
+}));
+---
+
+{render && lehetosegek.length > 0 && (
+  <ul class:list={["szallas-attekintes", className]} role="list" aria-label="Szállási lehetőségek">
+    {lehetosegek.map((l) => (
+      <li class="szallas-attekintes_elem">
+        <div class="szallas-attekintes_fej">
+          {/* Not a heading: the same three get their own H2 sections further down. */}
+          <p class="szallas-attekintes_nev text-style-h3">{l.nev}</p>
+          <span class="szallas-attekintes_ikon"><Icon src={l.ikon} /></span>
+        </div>
+        {l.leiras && <p class="szallas-attekintes_leiras">{l.leiras}</p>}
+        <p class="szallas-attekintes_ar text-style-h3 tabular-nums">{l.ar}</p>
+        {l.egyseg && <p class="szallas-attekintes_egyseg text-style-small">{l.egyseg}</p>}
+      </li>
+    ))}
+  </ul>
+)}
+
+<style is:global>
+  @layer components {
+    /* Mobile: a list – name and price on one line, the rest under it. From 64rem: three
+       4-column cards, a line between them in the gutter, the icon right of the name. */
+    .szallas-attekintes {
+      width: 100%;
+      display: grid;
+      border-top: var(--border-width) solid currentcolor;
+      border-bottom: var(--border-width) solid var(--border);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .szallas-attekintes_elem {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--space-4);
+      align-items: baseline;
+      padding-block: var(--space-4);
+      & + & {
+        border-top: var(--border-width) solid var(--border);
+      }
+      @media (width >= 64rem) {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        padding-block: var(--space-4) var(--space-7);
+        & + & {
+          border-top: 0;
+          margin-inline-start: calc(var(--site-gutter) / -2);
+          padding-inline-start: calc(var(--site-gutter) / 2);
+          border-inline-start: var(--border-width) solid var(--border);
+        }
+      }
+    }
+
+    .szallas-attekintes_fej {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    .szallas-attekintes_nev {
+      @media (width < 64rem) {
+        font-size: var(--h5);
+      }
+    }
+
+    /* 42 px on desktop (1.5em of 1.75rem); no icon in the mobile list (design). */
+    .szallas-attekintes_ikon {
+      display: none;
+      color: var(--brand-500);
+      font-size: 1.75rem;
+      @media (width >= 64rem) {
+        display: block;
+      }
+    }
+
+    .szallas-attekintes_leiras {
+      grid-column: 1 / -1;
+      grid-row: 2;
+      margin-top: var(--space-1);
+      color: var(--text-2);
+      font-size: var(--text-small);
+      @media (width >= 64rem) {
+        margin-top: var(--space-4);
+        color: inherit;
+        font-size: var(--text-main);
+      }
+    }
+
+    .szallas-attekintes_ar {
+      grid-column: 2;
+      grid-row: 1;
+      white-space: nowrap;
+      @media (width < 64rem) {
+        font-size: var(--h5);
+      }
+      @media (width >= 64rem) {
+        margin-top: var(--space-7);
+      }
+    }
+
+    .szallas-attekintes_egyseg {
+      grid-column: 1 / -1;
+      color: var(--text-2);
+      @media (width >= 64rem) {
+        margin-top: var(--space-2);
+      }
+    }
+  }
+</style>

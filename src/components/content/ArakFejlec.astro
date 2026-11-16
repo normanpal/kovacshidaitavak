@@ -1,6 +1,7 @@
 ---
 import { beallitasok, napijegyTol } from "@/utils/bcm.ts";
 import FizetesiLogok from "@/components/content/FizetesiLogok.astro";
+import UgroLinkek from "@/components/content/UgroLinkek.astro";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -50,23 +51,7 @@ const ugrok = [
       </ul>
       {beall.kulsosSor && <p class="arak-fejlec_kulsos text-style-small">{beall.kulsosSor}</p>}
     </div>
-    <nav class="arak-fejlec_jump" aria-label="Az oldal szakaszai">
-      <ul class="arak-fejlec_jump_list" role="list">
-        {/* Only the section's name: no number, no arrow (rule for every in-page link). */}
-        {ugrok.map((u) => (
-          <li>
-            <a class="link text-style-eyebrow" href={u.href}>
-              {u.rovid
-                ? [
-                    <span class="arak-fejlec_long">{u.hosszu}</span>,
-                    <span class="arak-fejlec_short">{u.rovid}</span>,
-                  ]
-                : u.hosszu}
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    <UgroLinkek ugrok={ugrok} class="arak-fejlec_jump" />
   </div>
 )}
 
@@ -134,31 +119,12 @@ const ugrok = [
       color: var(--text-2);
     }
 
+    /* The links themselves: UgroLinkek.astro (shared with the Szállás page). */
     .arak-fejlec_jump {
       grid-column: 1 / -1;
       margin-top: var(--space-4);
-      padding-top: var(--space-4);
-      border-top: var(--border-width) solid var(--border);
       @media (width >= 64rem) {
         margin-top: var(--space-8);
-      }
-    }
-
-    .arak-fejlec_jump_list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--space-3) var(--space-5);
-    }
-
-    .arak-fejlec_short {
-      @media (width >= 48rem) {
-        display: none;
-      }
-    }
-
-    .arak-fejlec_long {
-      @media (width < 48rem) {
-        display: none;
       }
     }
   }

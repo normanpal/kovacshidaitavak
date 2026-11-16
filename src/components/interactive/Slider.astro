@@ -30,6 +30,15 @@ type Props = HTMLAttributes<"div"> & {
    * @min 1
    * @max 12 */
   large?: number;
+  /* BCM addition: the screen-reader texts, translatable. Defaults are Lumos's own. */
+  /** Previous button. Defaults to `Previous slide`. */
+  prevLabel?: string;
+  /** Next button. Defaults to `Next slide`. */
+  nextLabel?: string;
+  /** Each slide; `{n}` and `{total}` are replaced. Defaults to `{n} of {total}`. */
+  slideLabel?: string;
+  /** Each marker; `{n}` is replaced. Defaults to `Go to slide {n}`. */
+  markerLabel?: string;
 };
 
 const {
@@ -40,6 +49,10 @@ const {
   small,
   medium,
   large,
+  prevLabel = "Previous slide",
+  nextLabel = "Next slide",
+  slideLabel = "{n} of {total}",
+  markerLabel = "Go to slide {n}",
   class: className,
   ...rest
 } = Astro.props;
@@ -76,6 +89,8 @@ const slides = await slotContent(Astro.slots);
   <div
     class:list={["slider_wrap", variant !== "bleed" && variant, className]}
     style={visible}
+    data-slide-label={slideLabel}
+    data-marker-label={markerLabel}
     {...rest}
   >
     <div class="slider_list" role="group" aria-label={label} tabindex="0">
@@ -89,13 +104,13 @@ const slides = await slotContent(Astro.slots);
           variant="arrow"
           emphasis="secondary"
           direction="back"
-          label="Previous slide"
+          label={prevLabel}
           data-step="-1"
         />
         <Button
           variant="arrow"
           emphasis="secondary"
-          label="Next slide"
+          label={nextLabel}
           data-step="1"
         />
       </div>
@@ -118,9 +133,14 @@ const slides = await slotContent(Astro.slots);
     const slides = [...list.children] as HTMLElement[];
     if (slides.length === 0) continue;
 
+    const slideLabel = slider.dataset.slideLabel ?? "{n} of {total}";
+    const markerLabel = slider.dataset.markerLabel ?? "Go to slide {n}";
     slides.forEach((slide, i) => {
       slide.setAttribute("role", "group");
-      slide.setAttribute("aria-label", `${i + 1} of ${slides.length}`);
+      slide.setAttribute(
+        "aria-label",
+        slideLabel.replace("{n}", String(i + 1)).replace("{total}", String(slides.length)),
+      );
     });
 
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -162,7 +182,7 @@ const slides = await slotContent(Astro.slots);
           const marker = document.createElement("button");
           marker.type = "button";
           marker.className = "slider_marker";
-          marker.setAttribute("aria-label", `Go to slide ${i + 1}`);
+          marker.setAttribute("aria-label", markerLabel.replace("{n}", String(i + 1)));
           marker.addEventListener("click", () =>
             list.scrollTo({ left: i * stride(), behavior: behavior() }),
           );

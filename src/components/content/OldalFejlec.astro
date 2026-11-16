@@ -1,4 +1,6 @@
 ---
+import UgroLinkek from "@/components/content/UgroLinkek.astro";
+
 interface Props {
   /** Set to `false` to omit the component. */
   render?: boolean;
@@ -8,11 +10,13 @@ interface Props {
   cim: string;
   /** Lead under the title. */
   bevezeto?: string;
+  /** In-page links under the lead (shared with the Árak header). */
+  ugrok?: { href: string; hosszu: string; rovid?: string }[];
   /** Utility classes. */
   class?: string;
 }
 
-const { render = true, cimke, cim, bevezeto, class: className } = Astro.props;
+const { render = true, cimke, cim, bevezeto, ugrok = [], class: className } = Astro.props;
 ---
 
 {/* Page header: label, H1, lead (Telepítések, Versenyek). */}
@@ -21,6 +25,7 @@ const { render = true, cimke, cim, bevezeto, class: className } = Astro.props;
     <p class="oldal-fejlec_cimke text-style-eyebrow">{cimke}</p>
     <h1 class="text-style-h1">{cim}</h1>
     {bevezeto && <p class="oldal-fejlec_bevezeto text-style-large">{bevezeto}</p>}
+    <UgroLinkek ugrok={ugrok} class="oldal-fejlec_ugrok" />
   </header>
 )}
 
@@ -33,6 +38,13 @@ const { render = true, cimke, cim, bevezeto, class: className } = Astro.props;
     .oldal-fejlec_cimke {
       margin-bottom: var(--space-4);
       color: var(--text-2);
+    }
+
+    .oldal-fejlec_ugrok {
+      margin-top: var(--space-7);
+      @media (width >= 64rem) {
+        margin-top: var(--space-8);
+      }
     }
 
     .oldal-fejlec_bevezeto {

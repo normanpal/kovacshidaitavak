@@ -1,0 +1,374 @@
+---
+import Icon from "@/components/media/Icon.astro";
+import Img from "@/components/media/Img.astro";
+import Modal from "@/components/interactive/Modal.astro";
+import Slider from "@/components/interactive/Slider.astro";
+import vendeghaz from "@/assets/icons/ikon-vendeghaz.svg";
+import horgaszhely from "@/assets/icons/ikon-horgaszhely.svg";
+import agy from "@/assets/icons/ikon-agy.svg";
+import aram from "@/assets/icons/ikon-aram.svg";
+import sator from "@/assets/icons/ikon-sator.svg";
+import lakokocsi from "@/assets/icons/ikon-lakokocsi.svg";
+import { szallasOldal, arlista, ft, arOsszeg } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+
+const { vendeghaz: v } = await szallasOldal();
+const ar = (await arlista("szallas")).find((t) => t.id === "vendeghaz")?.data;
+// "{ár}" in a rule's text: the guesthouse's price from the price list ("[ár] Ft" until set).
+const arral = (s: string) => s.replaceAll("{ár}", ft(ar ? arOsszeg(ar) : null));
+const IKONOK = { vendeghaz, horgaszhely, agy, aram, sator, lakokocsi };
+
+// While there are no photos in the CMS: 12 grey placeholders (design: "Mind a 12 fotó").
+const HELYKITOLTOK = ["a vendégház és a terasz", "hálószoba, 3 ágy", "konyha, étkező"];
+const fotok =
+  v.fotok.length > 0
+    ? v.fotok.map((f) => ({ kep: f.kep, felirat: f.felirat ?? "" }))
+    : Array.from({ length: 12 }, (_, i) => ({ kep: undefined, felirat: HELYKITOLTOK[i] ?? "" }));
+const db = fotok.length;
+const MODAL = "vendeghaz-fotok";
+---
+
+{render && (
+  <div class:list={["szallas-vh", className]} id="vendeghaz">
+    <div class="szallas-vh_fej">
+      <h2 class="text-style-h2">Vendégház, saját horgászhellyel</h2>
+      <p class="szallas-vh_bevezeto text-style-large">{v.bevezeto}</p>
+    </div>
+
+    {/* Gallery: from 48rem one big + two small, with a link to all; below it a strip of all. */}
+    <div class="szallas-vh_galeria" id="vendeghaz-galeria" data-galeria>
+      <div class="szallas-vh_racs">
+        {fotok.slice(0, 3).map((f, i) => (
+          <figure class:list={["szallas-vh_kep", i === 0 && "is-nagy"]}>
+            {f.kep ? (
+              <Img src={f.kep} alt={f.felirat} variant="constrained" />
+            ) : (
+              <div class="szallas-vh_hely placeholder text-style-eyebrow" aria-hidden="true">Fotó{f.felirat && ` · ${f.felirat}`}</div>
+            )}
+          </figure>
+        ))}
+        <a class="szallas-vh_mind link text-style-ui" href="#vendeghaz-galeria" data-modal-open={MODAL}>
+          Mind a {db} fotó <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <div class="szallas-vh_mobil" data-galeria-sav>
+        <Slider
+          variant="contained"
+          label="A vendégház fotói"
+          prevLabel="Előző fotó"
+          nextLabel="Következő fotó"
+          slideLabel="{n}. fotó ({total} közül)"
+          markerLabel="{n}. fotó"
+        >
+          {fotok.map((f) => (
+            <figure class="szallas-vh_dia">
+              {f.kep ? (
+                <Img src={f.kep} alt={f.felirat} variant="constrained" />
+              ) : (
+                <div class="szallas-vh_hely placeholder text-style-eyebrow" aria-hidden="true">Fotó{f.felirat && ` · ${f.felirat}`}</div>
+              )}
+            </figure>
+          ))}
+        </Slider>
+        <p class="szallas-vh_szamlalo text-style-eyebrow tabular-nums" data-galeria-szamlalo>1 / {db}</p>
+      </div>
+    </div>
+
+    <Modal id={MODAL} variant="full-screen" label="Vendégház fotói">
+      <div class="szallas-vh_lightbox" data-galeria-sav>
+        <Slider
+          variant="contained"
+          label="Vendégház fotói"
+          prevLabel="Előző fotó"
+          nextLabel="Következő fotó"
+          slideLabel="{n}. fotó ({total} közül)"
+          markerLabel="{n}. fotó"
+        >
+          {fotok.map((f) => (
+            <figure class="szallas-vh_dia">
+              {f.kep ? (
+                <Img src={f.kep} alt={f.felirat} variant="constrained" />
+              ) : (
+                <div class="szallas-vh_hely placeholder text-style-eyebrow" aria-hidden="true">Fotó{f.felirat && ` · ${f.felirat}`}</div>
+              )}
+              {f.felirat && <figcaption class="szallas-vh_felirat text-style-small">{f.felirat}</figcaption>}
+            </figure>
+          ))}
+        </Slider>
+        <p class="szallas-vh_szamlalo text-style-eyebrow tabular-nums" aria-live="polite" data-galeria-szamlalo>1 / {db}</p>
+      </div>
+    </Modal>
+
+    {v.jellemzok.length > 0 && (
+      <ul class="szallas-vh_jellemzok" role="list">
+        {v.jellemzok.map((j) => (
+          <li class="szallas-vh_jellemzo">
+            <span class="szallas-vh_ikon"><Icon src={IKONOK[j.ikon]} /></span>
+            <h3 class="text-style-h5">{j.cim}</h3>
+            <p class="szallas-vh_jellemzo_szoveg">{j.szoveg}</p>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {v.szabalyok.length > 0 && (
+      <ul class="szallas-vh_szabalyok" role="list">
+        {v.szabalyok.map((s) => (
+          <li class="szallas-vh_szabaly">
+            <h3 class="szallas-vh_szabaly_cim text-style-eyebrow">{s.cim}</h3>
+            <p class="szallas-vh_szabaly_szoveg">{arral(s.szoveg)}</p>
+            {s.kiegeszites && <p class="szallas-vh_szabaly_kieg text-style-small">{arral(s.kiegeszites)}</p>}
+          </li>
+        ))}
+      </ul>
+    )}
+
+    {v.fontos && (
+      <p class="szallas-vh_fontos">
+        <span class="signal-square" aria-hidden="true" />
+        <span>{v.fontos}</span>
+      </p>
+    )}
+  </div>
+)}
+
+<script>
+  // "3 / 12" under a photo strip: follows the Slider's scroll (the lightbox's is read out).
+  for (const sav of document.querySelectorAll<HTMLElement>("[data-galeria-sav]")) {
+    const lista = sav.querySelector<HTMLElement>(".slider_list");
+    const szamlalo = sav.querySelector<HTMLElement>("[data-galeria-szamlalo]");
+    if (!lista || !szamlalo) continue;
+    const db = lista.children.length;
+    let utolso = -1;
+    const frissit = () => {
+      const elso = lista.children[0] as HTMLElement | undefined;
+      const masodik = lista.children[1] as HTMLElement | undefined;
+      const lepes = elso && masodik ? masodik.offsetLeft - elso.offsetLeft : lista.clientWidth;
+      const i = Math.min(db - 1, Math.max(0, Math.round(lista.scrollLeft / (lepes || 1))));
+      if (i === utolso) return;
+      utolso = i;
+      szamlalo.textContent = `${i + 1} / ${db}`;
+    };
+    let keret = 0;
+    lista.addEventListener(
+      "scroll",
+      () => {
+        cancelAnimationFrame(keret);
+        keret = requestAnimationFrame(frissit);
+      },
+      { passive: true },
+    );
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .szallas-vh {
+      width: 100%;
+      scroll-margin-top: calc(var(--nav-height) + var(--space-4));
+    }
+
+    .szallas-vh_fej {
+      @media (width >= 64rem) {
+        max-width: calc((100% - 11 * var(--site-gutter)) / 12 * 6 + 5 * var(--site-gutter));
+      }
+    }
+
+    .szallas-vh_bevezeto {
+      max-width: 40ch;
+      margin-top: var(--space-6);
+    }
+
+    .szallas-vh_galeria {
+      margin-top: var(--space-8);
+      scroll-margin-top: calc(var(--nav-height) + var(--space-4));
+    }
+
+    /* From 48rem: one big photo (8 columns) and two stacked (4 columns), the link under
+       them. Below 48rem the strip of all photos instead – and no "Mind a … fotó" link. */
+    .szallas-vh_racs {
+      display: none;
+      @media (width >= 48rem) {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-template-rows: auto auto auto;
+        gap: var(--site-gutter);
+      }
+    }
+
+    .szallas-vh_kep {
+      grid-column: 9 / -1;
+      aspect-ratio: 417 / 267;
+      &.is-nagy {
+        grid-column: 1 / span 8;
+        grid-row: 1 / span 2;
+        aspect-ratio: auto;
+      }
+      > *,
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    .szallas-vh_hely {
+      height: 100%;
+      place-items: end start;
+      text-align: start;
+    }
+
+    .szallas-vh_mind {
+      grid-column: 9 / -1;
+      justify-self: start;
+    }
+
+    .szallas-vh_mobil {
+      @media (width >= 48rem) {
+        display: none;
+      }
+      .slider_markers {
+        display: none;
+      }
+    }
+
+    .szallas-vh_dia {
+      aspect-ratio: 4 / 3;
+      > .szallas-vh_hely,
+      img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    .szallas-vh_szamlalo {
+      margin-top: var(--space-3);
+      color: var(--text-2);
+    }
+
+    /* Lightbox: one photo a view, as big as the screen allows. */
+    .szallas-vh_lightbox {
+      .slider_markers {
+        display: none;
+      }
+      .szallas-vh_dia {
+        aspect-ratio: 3 / 2;
+        max-height: 70svh;
+      }
+    }
+
+    .szallas-vh_felirat {
+      margin-top: var(--space-3);
+      color: var(--text-2);
+    }
+
+    /* Four features: a lined list without icons below 48rem (design), 2 × 2 with icons
+       from 48rem, one row from 64rem with a line between. */
+    .szallas-vh_jellemzok {
+      display: grid;
+      margin-top: var(--space-8);
+      border-top: var(--border-width) solid var(--border);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .szallas-vh_jellemzo {
+      padding-block: var(--space-4);
+      @media (width < 48rem) {
+        & + & {
+          border-top: var(--border-width) solid var(--border);
+        }
+      }
+      @media (width >= 48rem) {
+        padding-block: var(--space-5);
+        h3 {
+          margin-top: var(--space-4);
+        }
+      }
+      @media (width >= 64rem) {
+        & + & {
+          margin-inline-start: calc(var(--site-gutter) / -2);
+          padding-inline-start: calc(var(--site-gutter) / 2);
+          border-inline-start: var(--border-width) solid var(--border);
+        }
+      }
+    }
+
+    /* 33 px (1.5em of 1.375rem); the stroke scales with it. */
+    .szallas-vh_ikon {
+      display: none;
+      color: var(--brand-500);
+      font-size: 1.375rem;
+      @media (width >= 48rem) {
+        display: block;
+      }
+    }
+
+    .szallas-vh_jellemzo_szoveg {
+      margin-top: var(--space-2);
+      color: var(--text-2);
+      font-size: var(--text-small);
+    }
+
+    /* Three rules: stacked below 64rem, columns 1, 5 and 9 from it. */
+    .szallas-vh_szabalyok {
+      display: grid;
+      row-gap: var(--space-6);
+      margin-top: var(--space-6);
+      padding-top: var(--space-7);
+      border-top: var(--border-width) solid var(--border);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .szallas-vh_szabaly {
+      @media (width >= 64rem) {
+        grid-column: span 4;
+        padding-inline-end: var(--site-gutter);
+      }
+    }
+
+    .szallas-vh_szabaly_cim {
+      color: var(--text-2);
+    }
+
+    .szallas-vh_szabaly_szoveg {
+      margin-top: var(--space-3);
+      font-weight: var(--primary-medium);
+    }
+
+    .szallas-vh_szabaly_kieg {
+      margin-top: var(--space-3);
+      color: var(--text-2);
+    }
+
+    .szallas-vh_fontos {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-3);
+      margin-top: var(--space-7);
+      font-weight: var(--primary-medium);
+      .signal-square {
+        width: 0.625rem;
+        transform: translateY(-0.05em);
+      }
+    }
+  }
+</style>

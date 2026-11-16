@@ -339,6 +339,23 @@ export function kovetkezoTelepites(value: string) {
   return d ? datumHosszu({ y, m, d }) : `${y}. ${HONAPOK[m - 1]}`;
 }
 
+/* Szállás oldal */
+
+/** The Szállás page's texts and photos (src/content/szallas/index.yaml, Keystatic). */
+export async function szallasOldal() {
+  const entry = await getEntry("szallas", "index");
+  if (!entry) throw new Error("Hiányzik: src/content/szallas/index.yaml");
+  return entry.data;
+}
+
+const IDOSZAK_EGYSEG = { eves: "év", egyszeri: "alkalom", naponta: "nap" } as const;
+
+/** A price list item as "35 000 Ft / év" ("[ár] Ft" while it has no price). */
+export function arEgyseggel(t: Ar) {
+  const egyseg = t.data.egyseg ?? (t.data.idoszak ? IDOSZAK_EGYSEG[t.data.idoszak] : undefined);
+  return egyseg ? `${ft(arOsszeg(t.data))} / ${egyseg}` : ft(arOsszeg(t.data));
+}
+
 /* Bookings (foglaltság) */
 
 /**

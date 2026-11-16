@@ -1,0 +1,76 @@
+---
+import { beallitasok, telHref } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+const { telefon } = await beallitasok();
+---
+
+{/* Light, with a strong line on top: the forest-green footer comes right after it. */}
+{render && (
+  <div class:list={["szallas-foglalas", className]} id="foglalas">
+    <div class="szallas-foglalas_bal">
+      <p class="szallas-foglalas_cimke text-style-eyebrow">Foglalás</p>
+      <h2 class="text-style-h2">Hívd a halőrházat, megnézzük együtt, mikor jöhetsz.</h2>
+    </div>
+    <div class="szallas-foglalas_jobb">
+      <a class="szallas-foglalas_tel text-style-h3 tabular-nums" href={telHref(telefon)}>{telefon}</a>
+      <p class="szallas-foglalas_megj">Nyitvatartási időben, minden nap.</p>
+    </div>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .szallas-foglalas {
+      width: 100%;
+      display: grid;
+      row-gap: var(--space-6);
+      padding-top: var(--space-8);
+      border-top: var(--border-width) solid currentcolor;
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .szallas-foglalas_bal {
+      @media (width >= 64rem) {
+        grid-column: 1 / span 7;
+      }
+    }
+
+    .szallas-foglalas_jobb {
+      @media (width >= 64rem) {
+        grid-column: 9 / -1;
+        padding-top: var(--space-6);
+      }
+    }
+
+    .szallas-foglalas_cimke {
+      margin-bottom: var(--space-3);
+      color: var(--text-2);
+    }
+
+    .szallas-foglalas_tel {
+      text-decoration: none;
+      @media (hover: hover) {
+        &:hover {
+          text-decoration: underline;
+          text-underline-offset: var(--link-underline-offset);
+        }
+      }
+    }
+
+    .szallas-foglalas_megj {
+      margin-top: var(--space-3);
+      color: var(--text-2);
+    }
+  }
+</style>

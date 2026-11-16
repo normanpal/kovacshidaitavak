@@ -130,6 +130,30 @@ const foglalasok = defineCollection({
   }),
 });
 
+// A Szállás oldal szövegei és fotói (src/content/szallas/index.yaml, Keystatic-singleton).
+// Az árak nem itt vannak, hanem az arlistában; a szabályok szövegében a „{ár}” helyére
+// a vendégház arlistás ára kerül.
+export const SZALLAS_IKONOK = ["vendeghaz", "horgaszhely", "agy", "aram", "sator", "lakokocsi"] as const;
+const szallas = defineCollection({
+  loader: glob({ pattern: "index.yaml", base: "./src/content/szallas" }),
+  schema: ({ image }) =>
+    z.object({
+      vendeghaz: z.object({
+        bevezeto: z.string(),
+        jellemzok: z
+          .array(z.object({ ikon: z.enum(SZALLAS_IKONOK), cim: z.string(), szoveg: z.string() }))
+          .default([]),
+        szabalyok: z
+          .array(z.object({ cim: z.string(), szoveg: z.string(), kiegeszites: z.string().optional() }))
+          .default([]),
+        fontos: z.string().optional(),
+        fotok: z.array(z.object({ kep: image(), felirat: z.string().optional() })).default([]),
+      }),
+      satrazas: z.object({ bevezeto: z.string(), feltetelek: z.array(z.string()).default([]) }),
+      lakokocsi: z.object({ bevezeto: z.string(), feltetelek: z.array(z.string()).default([]) }),
+    }),
+});
+
 const tavak = defineCollection({
   // Mappánkénti: <slug>/index.md, a bejegyzés saját képeivel együtt (Keystatic).
   loader: glob({ pattern: "*/index.md", base: "./src/content/tavak" }),
@@ -259,6 +283,7 @@ export const collections = {
   beallitasok,
   arlista,
   foglalasok,
+  szallas,
   tavak,
   telepitesek,
   versenyek,

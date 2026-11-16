@@ -1,0 +1,38 @@
+vendeghaz:
+  bevezeto: A nemrég felújított vendégház közvetlenül a Szödönyi-tó partján áll. Előtte a horgászhely csak a vendégházban lakóké.
+  jellemzok:
+    - ikon: vendeghaz
+      cim: 6 ágy, két szoba
+      szoveg: Szobánként 3 ágy. Konyha, étkező, zuhanyzó, mosdó, WC.
+    - ikon: horgaszhely
+      cim: Saját horgászhely
+      szoveg: Közvetlenül a vendégház előtt, a Szödönyi-tavon.
+    - ikon: agy
+      cim: Ágynemű és huzat
+      szoveg: A vendégház biztosítja.
+    - ikon: aram
+      cim: Klíma
+      szoveg: A bérleti díj tartalmazza a klíma használatát.
+  szabalyok:
+    - cim: Bérleti díj
+      szoveg: '{ár} / éjszaka, legfeljebb 6 főre. A díj tartalmazza a klíma használatát.'
+      kiegeszites: Nagyobb csoportnál további 6 fő a fürdőt és a konyhát fejenként napi 500 Ft-ért használhatja; a szállásukról (sátor, lakókocsi) maguk gondoskodnak.
+    - cim: Érkezés és távozás
+      szoveg: Érkezés az első éjszaka napján 14.00-tól, távozás az utolsó éjszaka utáni délelőtt 11.00-ig.
+      kiegeszites: A szállást és környékét átvételkori állapotában kell átadni.
+    - cim: Fenntartott horgászhely
+      szoveg: A vendégház előtti horgászhelyen a vendégházban lakók elsőbbséget élveznek.
+      kiegeszites: Ha érvényes területi engedéllyel vagy napijeggyel rendelkeznek, és jelzik, a helyen horgászónak másik helyet kell választania.
+  fontos: A vendégházba állatot bevinni tilos.
+  fotok: []
+satrazas:
+  bevezeto: Sátrat a parton, a horgászhelyed mellett verhetsz.
+  feltetelek:
+    - '[Helykitöltő: hol lehet sátrat verni.]'
+    - Tüzet csak a kijelölt helyen gyújthatsz.
+    - A fürdőt és a konyhát [feltétel szerint] használhatod.
+lakokocsi:
+  bevezeto: Lakókocsival a partig behajthatsz, áramot a kijelölt pontokon vételezhetsz.
+  feltetelek:
+    - '[Helykitöltő: áramvételezés díja, csatlakozó típusa.]'
+    - '[Helykitöltő: hová állhatsz be.]'

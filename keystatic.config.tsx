@@ -147,6 +147,88 @@ export default config({
         ),
       },
     }),
+
+    // A Szállás oldal szövegei és fotói. Az árak az Árlistában vannak (Szállás és
+    // kiegészítő díjak); a szakaszcímek az oldal kódjában.
+    // Záró "/": mappás singleton (index.yaml), a fotók a mellé kerülnek.
+    szallas: singleton({
+      label: "Szállás oldal",
+      path: "src/content/szallas/",
+      format: "yaml",
+      schema: {
+        vendeghaz: fields.object(
+          {
+            bevezeto: fields.text({ label: "Bevezető", multiline: true, validation: { isRequired: true } }),
+            jellemzok: fields.array(
+              fields.object({
+                ikon: fields.select({
+                  label: "Ikon",
+                  options: [
+                    { label: "Vendégház", value: "vendeghaz" },
+                    { label: "Horgászhely", value: "horgaszhely" },
+                    { label: "Ágy", value: "agy" },
+                    { label: "Áram", value: "aram" },
+                    { label: "Sátor", value: "sator" },
+                    { label: "Lakókocsi", value: "lakokocsi" },
+                  ],
+                  defaultValue: "vendeghaz",
+                }),
+                cim: fields.text({ label: "Cím", validation: { isRequired: true } }),
+                szoveg: fields.text({ label: "Szöveg", multiline: true, validation: { isRequired: true } }),
+              }),
+              { label: "Jellemzők (ikonnal)", itemLabel: (p) => p.fields.cim.value || "Jellemző" },
+            ),
+            szabalyok: fields.array(
+              fields.object({
+                cim: fields.text({ label: "Cím", validation: { isRequired: true } }),
+                szoveg: fields.text({
+                  label: "Szöveg",
+                  description: "A „{ár}” helyére a vendégház ára kerül az Árlistából.",
+                  multiline: true,
+                  validation: { isRequired: true },
+                }),
+                kiegeszites: fields.text({ label: "Kiegészítés (kisebb betűvel)", multiline: true }),
+              }),
+              { label: "Szabályok (három hasáb)", itemLabel: (p) => p.fields.cim.value || "Szabály" },
+            ),
+            fontos: fields.text({ label: "Fontos (narancs jellel kiemelt sor)" }),
+            fotok: fields.array(
+              fields.object({
+                // Nincs directory: a kép a singleton mappájába kerül.
+                kep: fields.image({ label: "Kép", validation: { isRequired: true } }),
+                felirat: fields.text({ label: "Felirat" }),
+              }),
+              {
+                label: "Fotók (galéria)",
+                description: "Az első három a galériában látszik, mind a „Mind a … fotó” nézetben. Amíg nincs fotó, szürke helykitöltő látszik.",
+                itemLabel: (p) => p.fields.felirat.value || "Fotó",
+              },
+            ),
+          },
+          { label: "Vendégház" },
+        ),
+        satrazas: fields.object(
+          {
+            bevezeto: fields.text({ label: "Bevezető", multiline: true, validation: { isRequired: true } }),
+            feltetelek: fields.array(fields.text({ label: "Feltétel" }), {
+              label: "Feltételek",
+              itemLabel: (p) => p.value || "Feltétel",
+            }),
+          },
+          { label: "Sátrazás" },
+        ),
+        lakokocsi: fields.object(
+          {
+            bevezeto: fields.text({ label: "Bevezető", multiline: true, validation: { isRequired: true } }),
+            feltetelek: fields.array(fields.text({ label: "Feltétel" }), {
+              label: "Feltételek",
+              itemLabel: (p) => p.value || "Feltétel",
+            }),
+          },
+          { label: "Lakókocsi és áram" },
+        ),
+      },
+    }),
   },
 
   collections: {

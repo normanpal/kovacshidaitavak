@@ -180,6 +180,38 @@ Körök: 1. adat és CMS (A változat) · 2. `Foglaltsag` komponens · 3. a `/sz
 - **Javítva menet közben:** a hónapcím teteje levágódott a görgethető sávban (a tábla felső negatív margója); most csak oldalra húzódik ki.
 - **Megjegyzés:** egy régebbi build mellett a sáv a böngésző hónapjától legfeljebb a build + 12. hónapig lapozható; ezt a napi újraépítés (`docs/BCM_atadas_fejlesztes.md`) oldaná meg.
 
+### 3. kör – kész (2026. 11. 16.): a `/szallas` oldal (Figma `955:281`, mobil `957:305`)
+- **Tartalom a CMS-ből:** új `szallas` gyűjtemény és Keystatic-singleton „Szállás oldal” (`src/content/szallas/index.yaml`, mappás, a fotók mellé kerülnek).
+    - `vendeghaz`: `bevezeto`, `jellemzok` (ikon + cím + szöveg), `szabalyok` (cím + szöveg + kiegészítés; a szövegben a `{ár}` helyére az arlista ára kerül), `fontos`, `fotok` (kép + felirat).
+    - `satrazas`, `lakokocsi`: `bevezeto`, `feltetelek`.
+    - A szövegek a Figmából, változatlanul; a Sátrazás és a Lakókocsi helykitöltői is.
+    - A szakaszcímek a kódban maradnak (mint az Árakon).
+- **Árak az arlistából:** az áttekintő kártyák a `szallas` kategóriából, a Lakókocsi sorai a `kiegeszito` `lakokocsi` (1 000 Ft / nap) és `lakokocsi-behajtasi-dij` (35 000 Ft / év) tételéből. **Kitöltendő a CMS-ben:** a `vendeghaz`, a `satrazas` és a `lakokocsi-aram` ára üres, ezért „[ár] Ft” látszik (a kártyákon, a Bérleti díj szövegében és a Sátorhely sorban).
+- **Új komponensek:** `UgroLinkek`, `SzallasAttekintes`, `SzallasVendeghaz`, `SzallasSatorLakokocsi`, `SzallasFoglalas`; új ikon `ikon-agy.svg` (Figma `959:487`).
+- **Módosult:**
+    - `OldalFejlec`: nem kötelező `ugrok` prop. A Telepítések és a Versenyek nem adja meg, náluk nem változik semmi.
+    - `ArakFejlec`: a közös `UgroLinkek`-et használja, a saját ugrólink-CSS kikerült. A képernyőkép előtte és utána bájtra azonos 375 és 1440 px-en.
+    - Lumos `Slider`: nem kötelező `prevLabel`, `nextLabel`, `slideLabel`, `markerLabel` propok magyar feliratokhoz; az alapértékek a Lumoséi.
+- **Galéria és lightbox:**
+    - Desktopon 1 nagy + 2 kis kép és „Mind a {db} fotó →”. A link a Lumos `Modal`-t nyitja (`full-screen`, `aria-label` „Vendégház fotói”), benne `Slider` és `aria-live` számláló.
+    - Mobilon `Slider` az összes fotóval és „1 / 12” számlálóval, „Mind” link nélkül.
+    - Amíg a `fotok` üres, 12 szürke helykitöltő látszik.
+- **Hívás:** a naptár alatti gomb és a Foglalás szakasz száma is a `beallitasok.telefon` mezőből jön.
+- **Ellenőrizve (headless Edge, 375 és 1440 px):**
+    - Teljes oldali képernyőkép, összevetve a Figmával.
+    - Mind a 4 ugrólink a saját szakaszára visz, a cím a nav alatt (1440 px-en 108–133 px, 375 px-en 104–123 px; a nav alja 57 px).
+    - Lightbox:
+        - nyílik, a fókusz bent van;
+        - 2× „Következő fotó” után „3 / 12”, a dia neve „3. fotó (12 közül)”;
+        - Tabbal a fókusz nem kerül az oldal mögötti elemeire (a natív `<dialog>` a böngésző felületére engedi ki, ez a megszokott viselkedés);
+        - Esc-re zárul, a fókusz visszakerül a „Mind a 12 fotó →” linkre.
+    - Mobil galéria: érintéses húzással lapoz („2 / 12”).
+    - JS nélkül: a naptár 3 hónapja látszik, a „Mind” link a `#vendeghaz-galeria` horgonyra visz.
+    - Nav: a „Szállás” aktív. A főoldal (nav, `SzallasFo`) és az Árak utalása a `/szallas`-ra mutat.
+    - Nincs vízszintes görgetés és nincs konzolhiba. `astro check` 0 hiba, a build hibátlan, a `/szallas` a sitemapben.
+- **Eltérés a Figmától:** a H1 („Vízpart, amihez visszatérsz.”) 1440 px-en egy sorban fér el, a Figmában két sor.
+- **Hátra:** a 4. kör (kattintós naptármező, Figma `957:540`); valódi fotók és árak a CMS-ben.
+
 ## Ugrólinkek: sorszám és nyíl nélkül (Norman, 2026. 11. 16.) – Árak: kész · Szállás: az oldal építésénél
 Szabály minden oldalra: az oldalon belüli ugrólinkeken (gyorslinkeken) **nincs sorszám (01, 02 …) és nincs lefelé mutató nyíl (↓)**, csak a szakasz neve.
 - **Árak (`src/components/content/ArakFejlec.astro`):** a `.arak-fejlec_jump` linkjeiből vedd ki a `{nr(i)}` sorszámot és a `<span aria-hidden="true">↓</span>` nyilat; a `nr` segédfüggvény ezután törölhető, ha máshol nem kell. Marad: Napijegyek · Területi engedélyek (mobilon Engedélyek) · Díjak · Horgászidő · Tagság · Nyitvatartás. A link stílusa (eyebrow, aláhúzás hoverre) változatlan; a sorköz igazodjon, hogy ne maradjon üres hely a szám helyén.
@@ -197,7 +229,7 @@ Szabály minden oldalra: az oldalon belüli ugrólinkeken (gyorslinkeken) **ninc
     - Képernyőkép a teljes fejlécről mindkét méretben.
     - Mind a 6 link kattintással kipróbálva: a cél szakasz címe a nav alatt látszik (1440 px-en 133–137 px, 375 px-en 119–123 px, a nav alja 57 px), a hash helyes.
     - Nincs vízszintes görgetés és nincs konzolhiba. `astro check` 0 hiba.
-- **Szállás:** az oldal építésénél, a fenti szabály szerint.
+- **Szállás:** kész a Szállás 3. körében (közös `UgroLinkek` komponens).
 
 ## Dupla koppintásos nagyítás kikapcsolása (Norman, 2026. 11. 16.) – kész, a valódi eszközös teszt nyitott
 - `touch-action: manipulation` a `html` elemen (`base.css`). Ez csak a dupla koppintásos nagyítást kapcsolja ki (és vele a koppintás kb. 300 ms-os késését); a **két ujjas nagyítás megmarad**, így nem sérti az akadálymentességet (WCAG 1.4.4).

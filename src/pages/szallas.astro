@@ -1,0 +1,100 @@
+---
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/wrapper/Section.astro";
+import Button from "@/components/Button.astro";
+import OldalFejlec from "@/components/content/OldalFejlec.astro";
+import FotoSav from "@/components/content/FotoSav.astro";
+import SzallasAttekintes from "@/components/content/SzallasAttekintes.astro";
+import SzallasVendeghaz from "@/components/content/SzallasVendeghaz.astro";
+import Foglaltsag from "@/components/content/Foglaltsag.astro";
+import SzallasSatorLakokocsi from "@/components/content/SzallasSatorLakokocsi.astro";
+import SzallasFoglalas from "@/components/content/SzallasFoglalas.astro";
+import { beallitasok, telHref } from "@/utils/bcm.ts";
+
+// Both "Hívás" buttons/links on the page take the number from the same CMS field.
+const { telefon } = await beallitasok();
+---
+
+<Layout
+  title="Szállás"
+  description="Vendégház saját horgászhellyel, sátrazás és lakókocsi árammal a kovácshidai horgásztavak partján – foglaltsági naptár, árak, foglalás telefonon."
+>
+  <Section paddingBottom="small" aria-label="Szállás">
+    <OldalFejlec
+      cimke="Szállás"
+      cim="Vízpart, amihez visszatérsz."
+      bevezeto="Több napra jönnél? Aludj a vendégházban, sátorban vagy lakókocsiban – mindhárom a part mellett, a halőrház közelében."
+      ugrok={[
+        { href: "#vendeghaz", hosszu: "Vendégház" },
+        { href: "#foglaltsag", hosszu: "Foglaltság" },
+        { href: "#satrazas", hosszu: "Sátrazás" },
+        { href: "#lakokocsi", hosszu: "Lakókocsi és áram" },
+      ]}
+    />
+  </Section>
+  <FotoSav felirat="a vendégház a Szödönyi-tó partján, előtte a saját horgászhely, alkonyat" />
+
+  <Section aria-label="Szállási lehetőségek">
+    <SzallasAttekintes />
+  </Section>
+
+  <Section paddingTop="none" aria-label="Vendégház">
+    <SzallasVendeghaz />
+  </Section>
+
+  <Section paddingTop="none" aria-label="Foglaltság">
+    <div class="szallas-foglaltsag">
+      <Foglaltsag />
+      <div class="szallas-hivas">
+        <p class="text-style-h4">Foglalni telefonon tudsz vagy a halőrháznál.</p>
+        <Button element="link" href={telHref(telefon)} class="szallas-hivas_gomb">Hívás: {telefon}</Button>
+      </div>
+    </div>
+  </Section>
+
+  <FotoSav felirat="sátor és lakókocsi a parton, este" />
+
+  <Section aria-label="Sátrazás, lakókocsi és áram">
+    <SzallasSatorLakokocsi />
+  </Section>
+
+  <Section paddingTop="none" aria-label="Foglalás">
+    <SzallasFoglalas />
+  </Section>
+</Layout>
+
+<style is:global>
+  @layer components {
+    /* The calendar under a strong line (design), the call row under the legend. */
+    .szallas-foglaltsag {
+      width: 100%;
+      padding-top: var(--space-8);
+      border-top: var(--border-width) solid currentcolor;
+    }
+
+    .szallas-hivas {
+      display: grid;
+      row-gap: var(--space-5);
+      margin-top: var(--space-8);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        align-items: center;
+        > p {
+          grid-column: 1 / span 7;
+        }
+        > .szallas-hivas_gomb {
+          grid-column: 9 / -1;
+          justify-self: start;
+        }
+      }
+    }
+
+    /* Full width on mobile (design). */
+    .szallas-hivas_gomb {
+      @media (width < 64rem) {
+        width: 100%;
+      }
+    }
+  }
+</style>

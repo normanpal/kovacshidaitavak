@@ -1,0 +1,143 @@
+---
+import Icon from "@/components/media/Icon.astro";
+import sator from "@/assets/icons/ikon-sator.svg";
+import lakokocsi from "@/assets/icons/ikon-lakokocsi.svg";
+import { szallasOldal, arlista, arEgyseggel } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+
+const tartalom = await szallasOldal();
+const arak = [...(await arlista("szallas")), ...(await arlista("kiegeszito"))];
+const ar = (id: string) => {
+  const t = arak.find((x) => x.id === id);
+  return t ? arEgyseggel(t) : undefined;
+};
+// Prices from the price list: the tent pitch from Szállás, the caravan and its yearly
+// entry fee from the extra fees.
+const hasabok = [
+  {
+    id: "satrazas",
+    cim: "Sátrazás",
+    ikon: sator,
+    ...tartalom.satrazas,
+    sorok: [{ nev: "Sátorhely", ar: ar("satrazas") }],
+  },
+  {
+    id: "lakokocsi",
+    cim: "Lakókocsi és áram",
+    ikon: lakokocsi,
+    ...tartalom.lakokocsi,
+    sorok: [
+      { nev: "Lakókocsi", ar: ar("lakokocsi") },
+      { nev: "Behajtási díj", ar: ar("lakokocsi-behajtasi-dij") },
+    ],
+  },
+];
+---
+
+{render && (
+  <div class:list={["szallas-kh", className]}>
+    {hasabok.map((h) => (
+      <section class="szallas-kh_hasab" id={h.id} aria-labelledby={`${h.id}-cim`}>
+        <div class="szallas-kh_fej">
+          <h2 class="text-style-h2" id={`${h.id}-cim`}>{h.cim}</h2>
+          <span class="szallas-kh_ikon"><Icon src={h.ikon} /></span>
+        </div>
+        <p class="szallas-kh_bevezeto text-style-large">{h.bevezeto}</p>
+        <dl class="szallas-kh_arak">
+          {h.sorok.filter((s) => s.ar).map((s) => (
+            <div class="szallas-kh_sor">
+              <dt class="text-style-h5">{s.nev}</dt>
+              <dd class="text-style-h5 tabular-nums">{s.ar}</dd>
+            </div>
+          ))}
+        </dl>
+        {h.feltetelek.length > 0 && (
+          <ul class="szallas-kh_feltetelek" role="list">
+            {h.feltetelek.map((f) => <li>{f}</li>)}
+          </ul>
+        )}
+      </section>
+    ))}
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    /* Two columns from 64rem (1–6 and 7–12), a line in the gutter between them; stacked below. */
+    .szallas-kh {
+      width: 100%;
+      display: grid;
+      row-gap: var(--space-8);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: calc(var(--site-gutter) * 2 + (100% - 11 * var(--site-gutter)) / 12);
+      }
+    }
+
+    .szallas-kh_hasab {
+      scroll-margin-top: calc(var(--nav-height) + var(--space-4));
+      @media (width >= 64rem) {
+        & + & {
+          position: relative;
+          &::before {
+            content: "";
+            position: absolute;
+            inset-block: 0;
+            inset-inline-start: calc((var(--site-gutter) * 2 + (100% - 11 * var(--site-gutter)) / 12) / -2);
+            border-inline-start: var(--border-width) solid var(--border);
+          }
+        }
+      }
+    }
+
+    .szallas-kh_fej {
+      display: flex;
+      align-items: start;
+      justify-content: space-between;
+      gap: var(--space-4);
+    }
+
+    /* 42 px, the stroke scales with it. */
+    .szallas-kh_ikon {
+      display: block;
+      color: var(--brand-500);
+      font-size: 1.75rem;
+    }
+
+    .szallas-kh_bevezeto {
+      max-width: 40ch;
+      margin-top: var(--space-5);
+    }
+
+    .szallas-kh_arak {
+      margin-top: var(--space-6);
+      border-top: var(--border-width) solid currentcolor;
+    }
+
+    .szallas-kh_sor {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-4);
+      padding-block: var(--space-4);
+      border-bottom: var(--border-width) solid var(--border);
+      dd {
+        white-space: nowrap;
+      }
+    }
+
+    .szallas-kh_feltetelek {
+      display: grid;
+      gap: var(--space-3);
+      margin-top: var(--space-6);
+    }
+  }
+</style>
