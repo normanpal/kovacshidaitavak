@@ -9,7 +9,7 @@
 - A napijegyek megjelenése: **kártyák** (B változat; Norman, 2026. 11. 13.: a tábla túl egyhangú lenne). Kártyánként: név, feltételek soronként, alul „Ár, bruttó” + ár; a kártyákat függőleges vonal választja el (rés nélkül, a főoldali listák mintájára). Pártoló jegyek 4 × 3 hasáb, sportjegyek 3 × 4 hasáb. Az engedélyek, a kiegészítő díjak és a nyitvatartás vonalas tábla marad.
 - **Frissítés dátuma:** a Napijegyek címe alatt „Minden ár bruttó. Frissítve: [dátum].” – a dátum a CMS-ből jön (a `beallitasok` › `arakFrissitve` mező, vagy automatikusan az `arlista` legutóbb módosított bejegyzéséből). A kártyákon nincs külön „Ár, bruttó” címke.
 - **Pártoló jegyek neve** mindig „… pártoló jegy” (Norman: nem szép, de fontos), a sportjegyeké „… sportjegy”.
-- **Ugrólinkek** a fejléc alján (oldalon belüli horgonyok): 01 Napijegyek · 02 Területi engedélyek · 03 Díjak · 04 Horgászidő · 05 Tagság · 06 Nyitvatartás; mobilon tördelve.
+- **Ugrólinkek** a fejléc alján (oldalon belüli horgonyok): Napijegyek · Területi engedélyek · Díjak · Horgászidő · Tagság · Nyitvatartás; mobilon tördelve. **Sorszám és lefelé mutató nyíl nélkül** (Norman, 2026. 11. 16. – minden oldal ugrólinkjeire érvényes).
 - **Aktív menüpont** (minden aloldalra): a nav cellájában a felirat erdőzöld, a cella alján 3 px-es erdőzöld vonal. Az Árak oldalon a „Horgászat” aktív.
 - A Horgászidő a kiegészítő díjak után, a tagság (halasítás) előtt.
 - Több fotó (a szöveges oldal miatt), mind **teljes képszélességű, kifutó**: a fejléc alján, a Napijegyek és a Területi engedélyek között, és a Horgászidő elején.

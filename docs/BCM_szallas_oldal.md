@@ -12,9 +12,9 @@
 | Rész | Tartalom |
 |---|---|
 | Nav | „Szállás” aktív |
-| Fejléc | Címke „Szállás”, H1 „Vízpart, amihez visszatérsz.” (3. tagline), bevezető; ugrólinkek (01 Vendégház · Foglaltság · 02 Sátrazás · 03 Lakókocsi és áram); kifutó fotó |
+| Fejléc | Címke „Szállás”, H1 „Vízpart, amihez visszatérsz.” (3. tagline), bevezető; ugrólinkek sorszám és nyíl nélkül (Vendégház · Foglaltság · Sátrazás · Lakókocsi és áram); kifutó fotó |
 | Három lehetőség | 3 × 4 hasáb, vonalas: sorszám, ikon (vendégház, sátor, lakókocsi), név, egy sor, ár + egység (az `arlista` Szállás kategóriájából) |
-| 01 Vendégház | H2 + bevezető; galéria: 1 nagy (8 hasáb) + 2 kisebb (4 hasáb) + „Mind a 12 fotó →” (lightbox); 4 jellemző ikonnal (6 ágy, saját horgászhely, ágynemű, klíma); 3 hasábos szabályok (Bérleti díj, Érkezés és távozás, Fenntartott horgászhely); „Fontos” sor: állat nem vihető be |
+| 01 Vendégház | H2 + bevezető; galéria: 1 nagy (8 hasáb) + 2 kisebb (4 hasáb) + „Mind a 12 fotó →” (lightbox); 4 jellemző ikonnal (vendégház, horgászhely, **új `ikon/agy`** az ágyneműhöz, áram a klímához); 3 hasábos szabályok (Bérleti díj, Érkezés és távozás, Fenntartott horgászhely); „Fontos” sor: állat nem vihető be |
 | Foglaltság | H2 „Mikor szabad a vendégház?”, „Frissítve: [dátum]”; **3 hónap** egymás mellett, „← Előző / Következő →”; jelmagyarázat; „Foglalni telefonon tudsz” + Hívás gomb |
 | Fotó | kifutó (sátor és lakókocsi a parton) |
 | 02 Sátrazás / 03 Lakókocsi és áram | két hasáb: H2, bevezető, árak (vonalas sorok), feltételek |
@@ -53,6 +53,10 @@ Koncepció: Figma `957:540`.
 - Figyelmeztetés a mező alatt: „Nevet, telefonszámot ide ne írj – a naptár nyilvános.”
 - **Kockázat:** a Keystatic egyedi mezőinek felülete nem hivatalosan dokumentált; egy Keystatic-frissítésnél karbantartást igényelhet. **Tartalék (A változat):** `fields.array(fields.object({ erkezes: fields.date(), tavozas: fields.date() }))` – egy sor cserével, adatvesztés nélkül.
 - Ha a D változat több mint egy környi munka, előbb az A változat menjen élesbe, a D utána.
+
+## Ikonok
+- Új ikon a készletben: `ikon/agy` (Figma Graphics oldal, `959:487`), a meglévők rácsán (96 px, 6 px-es szögletes vonal). SVG-exportja a `src/assets/icons/` közé kerüljön.
+- Az ikonok méretezése arányos (a vonalvastagság is skálázódik: 42 px-en kb. 2,6 px, 33 px-en kb. 2 px), ahogy a főoldalon.
 
 ## Megépítés (Claude Code)
 1. Adat: `foglalasok` (Zod-séma: dátumok, `tavozas > erkezes`), Keystatic: előbb az A változat (űrlap), majd az egyedi naptármező (D).
