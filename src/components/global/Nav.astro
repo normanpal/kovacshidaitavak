@@ -39,7 +39,12 @@ const kategoriak = Object.entries(KATEGORIAK)
   }))
   .filter((k) => k.db > 0);
 
-type Sub = { href: string; label: string; note: string; preview?: string };
+/**
+ * A submenu item. `csoport`: in the mega menu the item goes in a smaller row under the
+ * big ones, side by side with the rest of its group, under the group's name (desktop).
+ * Grouped items come last, so the one array gives the same order on desktop and mobile.
+ */
+type Sub = { href: string; label: string; note: string; preview?: string; csoport?: string };
 type Item = {
   label: string;
   href?: string;
@@ -53,23 +58,25 @@ const menu: Item[] = [
     label: "Horgászat",
     panel: "mega",
     intro: "Három tó, egy rend. Minden, ami a parton kell – egy helyen.",
+    // Megamenü v2 (Figma 951:281): three big rows, then the rule books in one small row.
+    // The order here is the order on desktop and in the mobile menu alike.
     items: [
-      { href: "/tavak", label: "Tavak", note: "Szödönyi · Kertalja · Új-tó", preview: "Tavak · Szödönyi-, Kertalja- és Új-tó" },
       {
         href: "/arak",
         label: "Jegyek és árak",
         note: `Napijegy ${napijegy}`,
         preview: `Jegyek és árak · napijegy ${napijegy} · 24 órás ${ft(ejszakai?.ar)}`,
       },
-      { href: "/horgaszrend", label: "Horgászrend", note: "Mit, mikor, mivel", preview: "Horgászrend · módszerek, darabszám, méretkorlát" },
-      { href: "/hazirend", label: "Házirend", note: "Part, sátor, hulladék", preview: "Házirend · part, sátor, hulladék, csend" },
-      { href: "/alapszabaly", label: "Alapszabály", note: "Egyesület, tagság", preview: "Alapszabály · az egyesület működése, tagság" },
       {
         href: "/telepitesek",
         label: "Telepítések",
         note: utolso ? `Utolsó: ${datumPontos(parseYmd(utolso.data.datum))}` : "Telepítések",
         preview: "Telepítések · a legutóbbi telepítés fotói",
       },
+      { href: "/tavak", label: "Tavak", note: "Szödönyi · Kertalja · Új-tó", preview: "Tavak · Szödönyi-, Kertalja- és Új-tó" },
+      { href: "/horgaszrend", label: "Horgászrend", note: "Mit, mikor, mivel", preview: "Horgászrend · módszerek, darabszám, méretkorlát", csoport: "Szabályzatok" },
+      { href: "/hazirend", label: "Házirend", note: "Part, sátor, hulladék", preview: "Házirend · part, sátor, hulladék, csend", csoport: "Szabályzatok" },
+      { href: "/alapszabaly", label: "Alapszabály", note: "Egyesület, tagság", preview: "Alapszabály · az egyesület működése, tagság", csoport: "Szabályzatok" },
     ],
   },
   { label: "Szállás", href: "/szallas" },
@@ -107,6 +114,12 @@ const jelenlegi = (item: Item) => {
   return aktiv ? "true" : undefined;
 };
 const nr = (i: number) => String(i + 1).padStart(2, "0");
+// The ungrouped items (the big rows), then each group in order of first appearance.
+const csoportok = (items: Sub[]) =>
+  [...new Set(items.flatMap((s) => (s.csoport ? [s.csoport] : [])))].map((cim) => ({
+    cim,
+    items: items.filter((s) => s.csoport === cim),
+  }));
 ---
 
 {render && (
@@ -182,26 +195,36 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
                           <p class="nav_mega_intro_text">{item.intro}</p>
                         </div>
                       )}
-                      <ul class="nav_sub" role="list">
-                        {item.items.map((sub, j) => (
-                          <li>
-                            <a
-                              class="nav_sub_link"
-                              href={sub.href}
-                              aria-current={isCurrent(sub.href) ? "page" : undefined}
-                              data-preview={sub.preview}
-                            >
-                              <span class="nav_sub_nr text-style-eyebrow">{nr(j)}</span>
-                              <span class="nav_sub_label">
-                                {sub.label}
-                                <span class="nav_sub_arrow" aria-hidden="true"> <span class="arrow">→</span></span>
-                              </span>
-                              <span class="nav_sub_note text-style-eyebrow">{sub.note}</span>
-                              <span class="nav_sub_mark arrow" aria-hidden="true">→</span>
-                            </a>
-                          </li>
-                        ))}
-                      </ul>
+                      <div class="nav_sub_wrap">
+                        {[{ cim: undefined, items: item.items.filter((s) => !s.csoport) }, ...csoportok(item.items)].map(
+                          (csoport) =>
+                            csoport.items.length > 0 && (
+                              <div class:list={[csoport.cim && "nav_sub_csoport"]}>
+                                <ul class:list={["nav_sub", csoport.cim && "nav_sub-kicsi"]} role="list" aria-label={csoport.cim}>
+                                  {csoport.items.map((sub, j) => (
+                                    <li>
+                                      <a
+                                        class="nav_sub_link"
+                                        href={sub.href}
+                                        aria-current={isCurrent(sub.href) ? "page" : undefined}
+                                        data-preview={sub.preview}
+                                      >
+                                        <span class="nav_sub_nr text-style-eyebrow">{nr(j)}</span>
+                                        <span class="nav_sub_label">
+                                          {sub.label}
+                                          <span class="nav_sub_arrow" aria-hidden="true"> <span class="arrow">→</span></span>
+                                        </span>
+                                        <span class="nav_sub_note text-style-eyebrow">{sub.note}</span>
+                                        <span class="nav_sub_mark arrow" aria-hidden="true">→</span>
+                                      </a>
+                                    </li>
+                                  ))}
+                                </ul>
+                                {csoport.cim && <p class="nav_sub_csoportcim text-style-eyebrow" aria-hidden="true">{csoport.cim}</p>}
+                              </div>
+                            ),
+                        )}
+                      </div>
                       {item.panel === "mega" && (
                         <Fragment>
                           <div class="nav_mega_foot text-style-eyebrow">
@@ -213,7 +236,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
                               Fotó · a rámutatott ponthoz
                             </div>
                             <figcaption class="nav_mega_caption text-style-small" data-nav-preview>
-                              {item.items[1]?.preview}
+                              {item.items[0]?.preview}
                             </figcaption>
                           </figure>
                         </Fragment>
@@ -691,7 +714,8 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
     .nav_mega_foot,
     .nav_mega_preview,
     .nav_sub_nr,
-    .nav_sub_arrow {
+    .nav_sub_arrow,
+    .nav_sub_csoportcim {
       display: none;
     }
 
@@ -700,6 +724,18 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       flex-direction: column;
       padding-inline: calc(var(--site-margin) + 2rem) var(--site-margin);
       border-bottom: var(--border-width) solid var(--border);
+    }
+
+    /* A list followed by a group (mega v2) reads as one list: no full-width line between
+       them – on mobile the last item gets the usual inset line, on desktop the group row
+       draws its own. */
+    .nav_sub_wrap > div:not(:last-child) > .nav_sub {
+      border-bottom: 0;
+      @media (width < 64rem) {
+        li:last-child > .nav_sub_link {
+          border-bottom: var(--border-width) solid var(--border);
+        }
+      }
     }
 
     .nav_sub_link {
@@ -745,8 +781,10 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       }
 
       .nav_panel.mega {
-        .nav_sub {
+        .nav_sub_wrap {
           grid-column: 3 / span 6;
+        }
+        .nav_sub {
           padding: 0;
         }
         .nav_sub_link {
@@ -786,6 +824,54 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
             }
           }
         }
+
+        /* v2 (Figma 951:281): a group (the rule books) in one smaller row under the big
+           ones – links side by side, their labels in line with the big titles, the
+           group's name on the right where the big rows have their notes. */
+        .nav_sub_csoport {
+          display: flex;
+          align-items: center;
+          gap: var(--space-4);
+          min-height: 3.5rem;
+          /* The big rows' left padding + number column + column gap. */
+          padding-inline-start: calc(1rem + 3.875rem + var(--space-3));
+          border-block: var(--border-width) solid var(--border);
+        }
+        .nav_sub-kicsi {
+          flex-direction: row;
+          flex-wrap: wrap;
+          column-gap: 2rem;
+          border-bottom: 0;
+          .nav_sub_link {
+            display: inline;
+            min-height: 0;
+            padding: 0;
+            border-top: 0;
+            .nav_sub_label {
+              font-size: var(--text-main);
+              font-weight: var(--primary-medium);
+              line-height: var(--line-height-large);
+              letter-spacing: var(--letter-spacing-normal);
+              text-decoration-line: underline;
+              text-decoration-thickness: var(--link-underline-thickness);
+              text-underline-offset: var(--link-underline-offset);
+            }
+            .nav_sub_nr,
+            .nav_sub_note,
+            .nav_sub_mark,
+            &:is(:hover, :focus-visible) .nav_sub_arrow {
+              display: none;
+            }
+            &[aria-current="page"] .nav_sub_label {
+              color: var(--brand-500);
+            }
+          }
+        }
+        .nav_sub_csoportcim {
+          display: block;
+          margin-inline-start: auto;
+          color: var(--text-2);
+        }
       }
 
       .nav_mega_foot {
@@ -795,15 +881,17 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
         justify-content: space-between;
         gap: var(--space-4);
         padding-inline-start: 1rem;
-        margin-top: calc(var(--space-2) * -1);
+        /* v2: right under the rule-book row (≈ 26 px from its line, design). */
+        margin-top: calc(var(--space-7) * -1 + var(--space-5));
       }
 
       .nav_mega_preview {
         display: block;
         grid-column: 9 / span 4;
-        grid-row: 1 / span 2;
+        /* As tall as the three big rows and the rule-book row (3 × 84 + 56 px). */
+        grid-row: 1;
         .nav_mega_image {
-          aspect-ratio: 417 / 378;
+          aspect-ratio: 417 / 308;
         }
         .nav_mega_caption {
           margin-top: var(--space-3);

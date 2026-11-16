@@ -126,6 +126,22 @@ Figma: `07 · Navigáció` szekció, „Megamenü · Horgászat v2” (`951:281`
 - **Mobil menü:** a kinézet marad, csak a sorrend: Jegyek és árak, Telepítések, Tavak, Horgászrend, Házirend, Alapszabály. A lábléc Horgászat/Információk oszlopai nem változnak.
 - A menüpontok a közös adatból (nav-tömb) jöjjenek, hogy desktop és mobil sorrendje egy helyen változzon.
 
+### Kész (2026. 11. 16., headless Edge-ben, 375 és 1440 px)
+- **`Nav.astro`, közös adat:**
+    - A Horgászat elemei új sorrendben: Jegyek és árak, Telepítések, Tavak, Horgászrend, Házirend, Alapszabály. Ez a desktop és a mobil sorrend egyaránt.
+    - Új, nem kötelező mező: `csoport` (a szabályzatoknál „Szabályzatok”). A csoport nélküli elemek a nagy sorok (sorszám 01–03), a csoportosak egy kisebb sor. A csoportos elemek a lista végén vannak.
+- **Desktop:**
+    - A 3 nagy sor alatt egy 56 px-es sor: Horgászrend · Házirend · Alapszabály aláhúzott `text-style-ui` linkként, a nagy címekkel egy vonalban (mindkettő 384 px-nél kezdődik), jobbra a „Szabályzatok” címke. Fölötte és alatta egy-egy vékony vonal.
+    - Az aktív oldal linkje (pl. `/horgaszrend`) erdőzöld.
+    - Az előnézet 417 : 308 arányú, alja a szabályzatsor aljával egy vonalban (507 px). Alapfelirata a Jegyek és áraké, hoverre és fókuszra a kis sor linkjeinél is vált.
+    - Az állapotsor a szabályzatsor alá húzódott (≈ 26 px, Figma).
+    - **A panel 692 px helyett 514 px.** A Figma 488 px-éhez képest a különbség a panel meglévő alsó belső margója.
+- **Mobil:** a kinézet ugyanaz, csak a sorrend új. A két lista egy folytonos listának látszik, behúzott elválasztóval (képernyőképpel előtte és utána összevetve).
+- **Ellenőrizve:**
+    - A Tab-sorrend egyezik a vizuális sorrenddel.
+    - A Blog és a Kapcsolat legördülő menüje változatlan.
+    - Nincs konzolhiba. `astro check` 0 hiba, a build hibátlan.
+
 ## Fizetési logók (Norman, 2026. 11. 16.)
 **7 logó** a Gyors infóban és az Árak fejlécben (eddig 8 helykitöltő). A SZÉP-kártyához nincs hivatalos digitális logó: **nem rajzolunk helyette**, csak a felirat említi („Fizetés a halőrháznál: bankkártya, OTP SZÉP-kártya”). A fájlok helye: `src/assets/fizetes/` (`01-…svg` … `07-…svg`, a sorrend a fájlnévből); eredeti színek, egyforma magasság, `alt` szöveg a nevével. Közös komponens a két helyre; a sor a darabszámhoz igazodjon.
 
