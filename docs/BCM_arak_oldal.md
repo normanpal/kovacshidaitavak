@@ -13,14 +13,14 @@
 - **Aktív menüpont** (minden aloldalra): a nav cellájában a felirat erdőzöld, a cella alján 3 px-es erdőzöld vonal. Az Árak oldalon a „Horgászat” aktív.
 - A Horgászidő a kiegészítő díjak után, a tagság (halasítás) előtt.
 - Több fotó (a szöveges oldal miatt), mind **teljes képszélességű, kifutó**: a fejléc alján, a Napijegyek és a Területi engedélyek között, és a Horgászidő elején.
-- A fejlécben a bevezető alatt a **8 fizetési logó** (desktop 40 × 26, mobil 32 × 21 px) + „Fizetés a halőrháznál: bankkártya, OTP SZÉP-kártya”.
+- A fejlécben a bevezető alatt a **7 fizetési logó** (desktop 40 × 26, mobil 32 × 21 px; a SZÉP-kártyához nincs hivatalos digitális logó, az csak a feliratban szerepel – Norman, 2026. 11. 16.) + „Fizetés a halőrháznál: bankkártya, OTP SZÉP-kártya”.
 - A H1-ben nem törő szóköz és kötőjel: `Napijegy 2&nbsp;500&nbsp;Ft&#8209;tól.` (mobilon „Ft-/tól” törés volt).
 - Mobil: a napijegy-kártyák 2 hasábban (vonallal elválasztva), a táblák soronként: név + ár egy sorban, a részletek alatta kis szöveggel.
 
 ## Felépítés (desktop)
 | # | Szakasz | Tartalom |
 |---|---|---|
-| – | Fejléc | Címke „Horgászat · Jegyek és árak”, H1 „Napijegy 2 500 Ft-tól.”, bevezető, 8 fizetési logó; jobbra „Mi kell a napijegyhez?” (állami horgászjegy, egyesületi tagság, személyazonosító okmány) + a külsős sor; kifutó fotó (a halőrház vagy a part) |
+| – | Fejléc | Címke „Horgászat · Jegyek és árak”, H1 „Napijegy 2 500 Ft-tól.”, bevezető, 7 fizetési logó; jobbra „Mi kell a napijegyhez?” (állami horgászjegy, egyesületi tagság, személyazonosító okmány) + a külsős sor; kifutó fotó (a halőrház vagy a part) |
 | 01 | Napijegyek | Kártyák két csoportban (pártoló / sport) |
 | – | Fotó | Kifutó, teljes szélességű (a part és a víz, horgászok) |
 | 02 | Éves területi engedélyek | I., II., Ifi és kedvezményes, Gyermek – összetevőkkel és végösszeggel |

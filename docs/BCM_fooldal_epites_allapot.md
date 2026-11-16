@@ -113,6 +113,9 @@ Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telep
     - **Egyéb:** nincs vízszintes görgetés és nincs konzolhiba; a navban a „Horgászat” aktív. `astro check` 0 hiba, `astro build` hibátlan, a sitemapben ott a három URL.
 - **Hátra:** a tisztázandó kérdések (`docs/BCM_tisztazando.md` 1–4., 9., 11–12.); a végleges szöveget a titkárral közösen kell átnézni.
 
+## Fizetési logók (Norman, 2026. 11. 16.)
+**7 logó** a Gyors infóban és az Árak fejlécben (eddig 8 helykitöltő). A SZÉP-kártyához nincs hivatalos digitális logó: **nem rajzolunk helyette**, csak a felirat említi („Fizetés a halőrháznál: bankkártya, OTP SZÉP-kártya”). A fájlok helye: `src/assets/fizetes/` (`01-…svg` … `07-…svg`, a sorrend a fájlnévből); eredeti színek, egyforma magasság, `alt` szöveg a nevével. Közös komponens a két helyre; a sor a darabszámhoz igazodjon.
+
 ## Árak oldal (/arak) – körök (Norman, 2026. 11. 15.)
 Terv: `docs/BCM_arak_oldal.md`, Figma „04 · Árak oldal (/arak)” (desktop 909:281, mobil 915:280). Körök: 0. előkészítés · 1. tartalommodell (arlista → „egy fájl = egy ár”) · 2. az oldal · 3. aktív menüpont.
 
