@@ -116,6 +116,34 @@ Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telep
 ## Szállás oldal + foglaltsági naptár (Norman, 2026. 11. 16.)
 Terv: `docs/BCM_szallas_oldal.md` (Figma `955:280`). Foglaltság: saját naptár a CMS-ből; szerkesztés kattintós Keystatic-mezővel (D), tartalékként dátumpáros űrlap (A).
 
+Körök: 1. adat és CMS (A változat) · 2. `Foglaltsag` komponens · 3. a `/szallas` oldal · 4. kattintós naptármező a Keystatic-ben (D változat).
+
+### 1. kör – kész (2026. 11. 16.): foglaltsági adat és CMS (A változat)
+- **Adat:** `src/content/foglalasok/vendeghaz.yaml`, mezők: `frissitve` és `foglalasok` (`erkezes`, `tavozas` dátumpárok). Személyes adat nincs benne.
+- **MINTAADAT – élesítés előtt cserélendő:**
+    - a 3 foglalás (nov. 20–23., nov. 23–25., 2026. dec. 27. – 2027. jan. 2.) a naptár tesztjéhez van: egymásba érő foglalás, valamint hónap- és évhatár;
+    - a fájlba írt komment nem marad meg, mert a Keystatic mentéskor törli; ezért itt jelölöm.
+- **Séma (`src/content.config.ts`, `foglalasok` gyűjtemény):**
+    - a `frissitve` kötelező; minden foglaláson `tavozas > erkezes`, különben a build a magyar üzenettel áll le („A távozásnak az érkezés utáni napra vagy későbbre kell esnie.”);
+    - a dátumok a meglévő `datum` előfeldolgozóval stringként jönnek.
+- **`foglalasok(szallas)`** (`src/utils/bcm.ts`): érkezés szerint rendezett lista + `frissitve`. Átfedő foglalásnál a buildnaplóba ír figyelmeztetést (`[foglalasok/vendeghaz] Átfedő foglalás: …`), a build nem áll le.
+- **Keystatic:** „Foglaltság – vendégház” singleton (`format: yaml`).
+    - Kötelező „Frissítve” dátum, „Foglalások” lista (Érkezés, Távozás).
+    - Súgó: „Nevet, telefonszámot ide ne írj – a naptár nyilvános. Érkezés napján 14.00-tól, távozás napján 11.00-ig foglalt; …”.
+    - A listaelem címkéje „2026. nov. 20. – nov. 23.”; más évre eső távozásnál annak is van éve („2026. dec. 27. – 2027. jan. 2.”).
+- **„Frissítve” dátum forrása: a `frissitve` mező, nem a git-módosítási idő.**
+    - A Cloudflare a repót sekély klónnal is hozhatja, a mélységet nem mi állítjuk. 1 mélységű klónban minden fájl „utolsó módosítása” a HEAD commit ideje, így bármelyik másik mentés (blog, ár) átírná a naptár dátumát.
+    - A `git fetch --unshallow` lassítana, és a Cloudflare beállításától függne.
+    - A mező mindenhol ugyanazt adja, és az Árak `arakFrissitve` mintáját követi.
+    - Hátránya: kézzel kell átírni (súgó + titkári útmutató).
+- **A 4. kör (D változat) követelménye:** ütközésfigyelmeztetés a CMS-ben átfedő foglalásnál. Az A változat ezt nem tudja, ott csak a buildnapló jelez.
+- **Ellenőrizve:**
+    - `astro check` 0 hiba, a build hibátlan.
+    - Ideiglenes átfedő foglalással a build lefut, és figyelmeztet; fordított dátummal a magyar hibával áll le. Mindkettő után visszaállítva.
+    - Keystatic helyben (headless Edge): a singleton a 3 foglalással nyílik. Egy foglalás (2027. márc. 10–14.) felvétele és mentése után a fájlban szerepel, törlés és mentés után a fájl bájtra azonos az eredetivel (a komment nélkül): a formátum körbeér.
+    - Az ideiglenes tesztoldal (`zz-foglalas-teszt`) törölve; a buildben és a sitemapben nincs nyoma.
+- **Nyitott:** a 14.00 / 11.00 idősáv egyeztetése (`docs/BCM_tisztazando.md` 18.).
+
 ## Ugrólinkek: sorszám és nyíl nélkül (Norman, 2026. 11. 16.) – Árak: kész · Szállás: az oldal építésénél
 Szabály minden oldalra: az oldalon belüli ugrólinkeken (gyorslinkeken) **nincs sorszám (01, 02 …) és nincs lefelé mutató nyíl (↓)**, csak a szakasz neve.
 - **Árak (`src/components/content/ArakFejlec.astro`):** a `.arak-fejlec_jump` linkjeiből vedd ki a `{nr(i)}` sorszámot és a `<span aria-hidden="true">↓</span>` nyilat; a `nr` segédfüggvény ezután törölhető, ha máshol nem kell. Marad: Napijegyek · Területi engedélyek (mobilon Engedélyek) · Díjak · Horgászidő · Tagság · Nyitvatartás. A link stílusa (eyebrow, aláhúzás hoverre) változatlan; a sorköz igazodjon, hogy ne maradjon üres hely a szám helyén.

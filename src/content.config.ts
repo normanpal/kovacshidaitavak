@@ -109,6 +109,27 @@ const arlista = defineCollection({
     }),
 });
 
+// Foglaltság szállásonként: src/content/foglalasok/<szállás>.yaml (most: vendeghaz).
+// Csak dátumok – a fájl és a naptár nyilvános, személyes adat nincs benne. Az érkezés
+// és a távozás közti éjszakák foglaltak. Az átfedést nem a séma, hanem a
+// `foglalasok()` függvény jelzi (figyelmeztetés, a build nem áll le).
+const foglalasok = defineCollection({
+  loader: glob({ pattern: "*.yaml", base: "./src/content/foglalasok" }),
+  schema: z.object({
+    frissitve: datum,
+    foglalasok: z
+      .array(
+        z
+          .object({ erkezes: datum, tavozas: datum })
+          .refine((f) => f.tavozas > f.erkezes, {
+            message: "A távozásnak az érkezés utáni napra vagy későbbre kell esnie.",
+            path: ["tavozas"],
+          }),
+      )
+      .default([]),
+  }),
+});
+
 const tavak = defineCollection({
   // Mappánkénti: <slug>/index.md, a bejegyzés saját képeivel együtt (Keystatic).
   loader: glob({ pattern: "*/index.md", base: "./src/content/tavak" }),
@@ -237,6 +258,7 @@ const oldalak = defineCollection({
 export const collections = {
   beallitasok,
   arlista,
+  foglalasok,
   tavak,
   telepitesek,
   versenyek,

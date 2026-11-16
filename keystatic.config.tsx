@@ -18,6 +18,19 @@ const storage = import.meta.env.PROD
 const honapNapMinta = { regex: /^\d{2}-\d{2}$/, message: "HH-NN" };
 const oraMinta = { regex: /^\d{2}:\d{2}$/, message: "ÓÓ:PP" };
 
+/** Foglalás a listában: „2026. nov. 20. – nov. 23.”; más évre eső távozásnál
+ *  annak is van éve: „2026. dec. 27. – 2027. jan. 2.”. */
+const HONAP_ROVID = ["jan.", "febr.", "márc.", "ápr.", "máj.", "jún.", "júl.", "aug.", "szept.", "okt.", "nov.", "dec."];
+function foglalasCimke(erkezes: string | null, tavozas: string | null) {
+  const bont = (d: string) => d.split("-").map(Number);
+  if (!erkezes) return "Új foglalás";
+  const [ey, em, ed] = bont(erkezes);
+  const tol = `${ey}. ${HONAP_ROVID[em - 1]} ${ed}.`;
+  if (!tavozas) return `${tol} –`;
+  const [ty, tm, td] = bont(tavozas);
+  return `${tol} – ${ty !== ey ? `${ty}. ` : ""}${HONAP_ROVID[tm - 1]} ${td}.`;
+}
+
 /** A BCM-jel (01_logo/Vector.svg, sugarak + hal), a Keystatic admin márkajelzéséhez.
  *  currentColor: a Keystatic sötét témájában is látszik. */
 function BcmJel() {
@@ -108,6 +121,32 @@ export default config({
       },
     }),
 
+    // A változat (dátumpáros űrlap). A 4. körben ugyanerre az adatra kattintós
+    // naptármező jöhet (D változat) – a fájl formátuma nem változik.
+    foglaltsagVendeghaz: singleton({
+      label: "Foglaltság – vendégház",
+      path: "src/content/foglalasok/vendeghaz",
+      format: "yaml",
+      schema: {
+        frissitve: fields.date({
+          label: "Frissítve",
+          description: "Mentés előtt állítsd a mai napra – az oldalon ez a dátum jelenik meg.",
+          validation: { isRequired: true },
+        }),
+        foglalasok: fields.array(
+          fields.object({
+            erkezes: fields.date({ label: "Érkezés", validation: { isRequired: true } }),
+            tavozas: fields.date({ label: "Távozás", validation: { isRequired: true } }),
+          }),
+          {
+            label: "Foglalások",
+            description:
+              "Nevet, telefonszámot ide ne írj – a naptár nyilvános. Érkezés napján 14.00-tól, távozás napján 11.00-ig foglalt; a két dátum közti éjszakák foglaltak.",
+            itemLabel: (props) => foglalasCimke(props.fields.erkezes.value, props.fields.tavozas.value),
+          },
+        ),
+      },
+    }),
   },
 
   collections: {

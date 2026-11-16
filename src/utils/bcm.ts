@@ -339,6 +339,29 @@ export function kovetkezoTelepites(value: string) {
   return d ? datumHosszu({ y, m, d }) : `${y}. ${HONAPOK[m - 1]}`;
 }
 
+/* Bookings (foglaltság) */
+
+/**
+ * A lodging's bookings (src/content/foglalasok/<szallas>.yaml), sorted by arrival, and
+ * its "Frissítve" date. Nights from arrival up to (not including) departure are booked.
+ * Overlapping bookings do not stop the build: they are reported in the build log.
+ */
+export async function foglalasok(szallas: string) {
+  const entry = await getEntry("foglalasok", szallas);
+  if (!entry) return { frissitve: undefined, lista: [] as { erkezes: string; tavozas: string }[] };
+  const lista = [...entry.data.foglalasok].sort((a, b) => a.erkezes.localeCompare(b.erkezes));
+  for (let i = 1; i < lista.length; i++) {
+    const elozo = lista[i - 1];
+    const ez = lista[i];
+    if (ez.erkezes < elozo.tavozas) {
+      console.warn(
+        `[foglalasok/${szallas}] Átfedő foglalás: ${elozo.erkezes} – ${elozo.tavozas} és ${ez.erkezes} – ${ez.tavozas}.`,
+      );
+    }
+  }
+  return { frissitve: entry.data.frissitve, lista };
+}
+
 /* Competitions */
 
 export type Verseny = CollectionEntry<"versenyek">;
