@@ -207,29 +207,80 @@ export async function telepitesek() {
 
 export const kerekit10 = (value: number) => Math.round(value / 10) * 10;
 
-export const telepitesKg = (t: Telepites) =>
-  t.data.tetelek.reduce((sum, tetel) => sum + tetel.kg, 0);
+export type TelepitesTetel = Telepites["data"]["tetelek"][number];
 
-/** "800 kg ponty" or "600 kg ponty és 200 kg amur". */
+/** Lake ids of one item: its own lakes, else the entry's lake; [] when not known. */
+export const tetelTavak = (t: Telepites, tetel: TelepitesTetel) =>
+  tetel.tavak.length ? tetel.tavak.map((r) => r.id) : t.data.to ? [t.data.to.id] : [];
+
+/** Every lake a stocking went to, in lake order; [] when the source names none. */
+export async function telepitesTavak(t: Telepites) {
+  const ids = new Set(t.data.tetelek.flatMap((tetel) => tetelTavak(t, tetel)));
+  return (await tavak()).filter((to) => ids.has(to.id));
+}
+
+/** Kilograms only: items given in pieces are counted apart (see `telepitesDb`). */
+export const telepitesKg = (t: Telepites) =>
+  t.data.tetelek.reduce((sum, tetel) => sum + (tetel.kg ?? 0), 0);
+
+/** Items given in pieces only (no kg), per species: [{ halfaj: "süllő", db: 3000 }]. */
+export function telepitesDb(t: Telepites) {
+  const fajonkent = new Map<string, number>();
+  for (const tetel of t.data.tetelek)
+    if (tetel.kg == null && tetel.db != null)
+      fajonkent.set(tetel.halfaj, (fajonkent.get(tetel.halfaj) ?? 0) + tetel.db);
+  return [...fajonkent].map(([halfaj, db]) => ({ halfaj, db }));
+}
+
+/**
+ * The items per species and unit, lakes added up: a split stocking ("2 000 db süllő a
+ * Kertaljába, 1 000 a Szödönyibe") reads as one: "3 000 db süllő". kg wins over db.
+ */
+export function telepitesMennyisegek(t: Telepites) {
+  const sorok = new Map<string, { halfaj: string; mennyiseg: number; egyseg: "kg" | "db" }>();
+  for (const tetel of t.data.tetelek) {
+    const egyseg = tetel.kg != null ? "kg" : "db";
+    const mennyiseg = (egyseg === "kg" ? tetel.kg : tetel.db) as number;
+    const kulcs = `${tetel.halfaj}|${egyseg}`;
+    const sor = sorok.get(kulcs);
+    if (sor) sor.mennyiseg += mennyiseg;
+    else sorok.set(kulcs, { halfaj: tetel.halfaj, mennyiseg, egyseg });
+  }
+  return [...sorok.values()].map((s) => `${szam(s.mennyiseg, 0)} ${s.egyseg} ${s.halfaj}`);
+}
+
+/** "800 kg ponty" or "600 kg ponty és 200 kg amur" or "3 000 db süllő". */
 export function telepitesCim(t: Telepites) {
-  const parts = t.data.tetelek.map((tetel) => `${szam(tetel.kg, 0)} kg ${tetel.halfaj}`);
+  const parts = telepitesMennyisegek(t);
   return parts.length > 1
     ? `${parts.slice(0, -1).join(", ")} és ${parts.at(-1)}`
     : parts[0];
 }
 
+/** "Az Új-tóba", "A Kertalja-tóba és a Szödönyi-tóba", "Mindhárom tóba", "Tavainkba". */
+export async function telepitesHova(t: Telepites) {
+  const ide = await telepitesTavak(t);
+  if (!ide.length) return "Tavainkba";
+  if (ide.length > 2 && ide.length === (await tavak()).length) return "Mindhárom tóba";
+  const nevek = ide.map((to) => `${nevelo(to.data.nev)} ${toba(to.data.nev)}`);
+  return nagybetu(nevek.length > 1 ? `${nevek.slice(0, -1).join(", ")} és ${nevek.at(-1)}` : nevek[0]);
+}
+
+const sulySzoveg = (tetel: TelepitesTetel) =>
+  tetel.atlagsulyIg ? `${szam(tetel.atlagsuly ?? 0)}–${szam(tetel.atlagsulyIg)}` : szam(tetel.atlagsuly ?? 0);
+
 /** "Az Új-tóba, 2,5 kg-os átlagsúllyal – kb. 320 hal." */
 export async function telepitesLeiras(t: Telepites) {
-  const to = await getEntry(t.data.to);
-  const nev = to ? toba(to.data.nev) : "";
-  const hova = nev ? `${nagybetu(nevelo(nev))} ${nev}` : "";
+  const hova = await telepitesHova(t);
   const egy = t.data.tetelek.length === 1 ? t.data.tetelek[0] : undefined;
+  // The fish count needs kg and a single average weight (not a range).
+  const szamolhato = (tetel: TelepitesTetel) => tetel.kg != null && tetel.atlagsuly != null && !tetel.atlagsulyIg;
   if (egy?.atlagsuly) {
-    const db = kerekit10(egy.kg / egy.atlagsuly);
-    return `${hova}, ${szam(egy.atlagsuly)} kg-os átlagsúllyal – kb. ${szam(db, 0)} hal.`;
+    const db = szamolhato(egy) ? kerekit10((egy.kg as number) / egy.atlagsuly) : undefined;
+    return `${hova}, ${sulySzoveg(egy)} kg-os átlagsúllyal${db ? ` – kb. ${szam(db, 0)} hal` : ""}.`;
   }
-  const db = t.data.tetelek.every((tetel) => tetel.atlagsuly)
-    ? kerekit10(t.data.tetelek.reduce((s, tetel) => s + tetel.kg / (tetel.atlagsuly as number), 0))
+  const db = t.data.tetelek.every(szamolhato)
+    ? kerekit10(t.data.tetelek.reduce((s, tetel) => s + (tetel.kg as number) / (tetel.atlagsuly as number), 0))
     : undefined;
   return `${hova}${db ? `, kb. ${szam(db, 0)} hal` : ""}.`;
 }

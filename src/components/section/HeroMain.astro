@@ -7,13 +7,12 @@ import {
   versenyDatumRovid,
   telepitesek,
   telepitesCim,
+  telepitesHova,
   parseYmd,
   datumHosszu,
   napKulonbseg,
   ymdToString,
   most,
-  toba,
-  nevelo,
 } from "@/utils/bcm.ts";
 import { getEntry } from "astro:content";
 
@@ -41,7 +40,6 @@ const verseny =
 const versenyTo = verseny ? await getEntry(verseny.data.to) : undefined;
 
 const telepites = (await telepitesek())[0];
-const telepitesTo = telepites ? await getEntry(telepites.data.to) : undefined;
 const telepitesDatum = telepites ? parseYmd(telepites.data.datum) : undefined;
 const frissIg = telepitesDatum
   ? ymdToString(
@@ -51,7 +49,9 @@ const frissIg = telepitesDatum
       })(),
     )
   : "";
-const hova = telepitesTo ? `${nevelo(toba(telepitesTo.data.nev))} ${toba(telepitesTo.data.nev)}` : "";
+// "az Új-tóba", "a Kertalja-tóba és a Szödönyi-tóba", "tavainkba" (mid-sentence).
+const hovaNagy = telepites ? await telepitesHova(telepites) : "";
+const hova = hovaNagy.charAt(0).toLocaleLowerCase("hu") + hovaNagy.slice(1);
 
 const stamp = `${ymdToString(ma.datum)}T${ma.ido}`;
 type Sor = {

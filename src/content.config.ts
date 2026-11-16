@@ -136,24 +136,39 @@ const telepitesek = defineCollection({
   schema: ({ image }) =>
     z.object({
       datum,
-      to: reference("tavak"),
+      // A tó, ha minden tétel ide ment. Üresen: a tételek saját tavai, vagy ha azok
+      // sincsenek, „tavainkba” (a régi oldal több bejegyzése nem nevezi meg a tavat).
+      to: z.preprocess((v) => (v === "" || v === null ? undefined : v), reference("tavak").optional()),
       tetelek: z
         .array(
-          z.object({
-            halfaj: z.string(),
-            kg: z.number().positive(),
-            atlagsuly: z.number().positive().optional(),
-          }),
+          z
+            .object({
+              halfaj: z.string(),
+              // Legalább az egyik kell (lásd lent); a darabos tétel pl. előnevelt süllő.
+              kg: z.number().positive().nullable().optional(),
+              db: z.number().int().positive().nullable().optional(),
+              atlagsuly: z.number().positive().nullable().optional(),
+              // Tartomány felső határa: „2–2,5 kg”.
+              atlagsulyIg: z.number().positive().nullable().optional(),
+              // Ha a tétel nem a bejegyzés tavába ment, vagy több tóba közösen
+              // (megosztás nélkül, pl. „20 mázsa a Kertalja- és a Szödönyi-tóba”).
+              tavak: z.array(reference("tavak")).default([]),
+            })
+            .refine((t) => t.kg != null || t.db != null, {
+              message: "A tételnél a kg vagy a db közül legalább az egyik kell.",
+              path: ["kg"],
+            }),
         )
         .min(1),
       megjegyzes: z.string().optional(),
       foto: image().optional(),
       fotoFelirat: z.string().optional(),
       blogbejegyzes: reference("blog").optional(),
-      kovetkezo: z
-        .string()
-        .regex(/^\d{4}-\d{2}(-\d{2})?$/, "ÉÉÉÉ-HH vagy ÉÉÉÉ-HH-NN")
-        .optional(),
+      // A Keystatic az üres szövegmezőt ""-ként menti: nincs megadva.
+      kovetkezo: z.preprocess(
+        ures,
+        z.string().regex(/^\d{4}-\d{2}(-\d{2})?$/, "ÉÉÉÉ-HH vagy ÉÉÉÉ-HH-NN").optional(),
+      ),
       kovetkezoMegjegyzes: z.string().optional(),
     }),
 });

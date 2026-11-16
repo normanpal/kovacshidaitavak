@@ -1,10 +1,11 @@
 ---
-import { getEntry } from "astro:content";
 import {
   telepitesek,
   telepitesCim,
   telepitesLeiras,
   telepitesKg,
+  telepitesTavak,
+  tetelTavak,
   kovetkezoTelepites,
   tavak,
   parseYmd,
@@ -50,10 +51,10 @@ let adat:
 
 if (utolso) {
   const d = parseYmd(utolso.data.datum);
-  const to = await getEntry(utolso.data.to);
+  const utolsoTavak = await telepitesTavak(utolso);
   const iden = lista.filter((t) => parseYmd(t.data.datum).y === ma.y);
   const fajok = [...new Set(iden.flatMap((t) => t.data.tetelek.map((x) => x.halfaj)))];
-  const idenTavak = new Set(iden.map((t) => t.data.to.id));
+  const idenTavak = new Set(iden.flatMap((t) => t.data.tetelek.flatMap((tetel) => tetelTavak(t, tetel))));
   const osszesTo = await tavak();
   const tavakSzoveg =
     idenTavak.size === osszesTo.length
@@ -72,7 +73,7 @@ if (utolso) {
     leiras: await telepitesLeiras(utolso),
     megjegyzes: utolso.data.megjegyzes,
     fotoLink: blog ? `/blog/${blog.id}` : "/telepitesek",
-    fotoFelirat: utolso.data.fotoFelirat ?? `Telepítés, ${to?.data.nev ?? ""}`,
+    fotoFelirat: utolso.data.fotoFelirat ?? `Telepítés, ${utolsoTavak.map((to) => to.data.nev).join(", ")}`,
     kovetkezo: utolso.data.kovetkezo ? kovetkezoTelepites(utolso.data.kovetkezo) : undefined,
     kovetkezoMegjegyzes: utolso.data.kovetkezoMegjegyzes,
     idenDb: iden.length,

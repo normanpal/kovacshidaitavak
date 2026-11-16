@@ -130,6 +130,47 @@ Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telep
     - **A főoldalon 1440 px-en két sorban:** a Gyors infó cellája 299 px széles, a 7 logó 26 px magassággal 321 px-et kér, ezért az Apple Pay új sorba kerül.
 - **Mellékes lelet (nem ettől a körtől):** a főoldalon 1440 px-en a Tavak és a Szállás kifutó képei 8 px-re (a görgetősáv szélessége) túlnyúlnak a viewporton (`scrollWidth` 1433 / 1425).
 
+## Telepítések és Versenyek oldal – körök (Norman, 2026. 11. 16.)
+Terv: `docs/BCM_telepitesek_versenyek_oldal.md` (Figma `937:280`). Körök:
+1. tartalommodell: kg vagy db, több tó;
+2. a két oldal;
+3. az élő Telepítések oldal bejegyzéseinek átköltöztetése, előtte 3 bejegyzés átalakítása jóváhagyásra.
+
+### 1. kör – kész (2026. 11. 16.): telepitesek tartalommodell
+- **Az élő oldal 44 bejegyzésének esetei**, ezekre készült a modell:
+    - egy tó;
+    - megosztva, ismert megosztással („5-5 mázsa”, „4-4-4”, „2 000 + 1 000 db süllő”);
+    - több tó megosztás nélkül („20 mázsa a Kertalja- és Szödönyi-tóba”);
+    - tó nélkül („tavainkba”);
+    - darabszám („3 000 db előnevelt süllő”);
+    - átlagsúly-tartomány („2–2,5 kg”).
+- **Séma (`content.config.ts`, `keystatic.config.tsx`, magyar címkékkel és súgóval):**
+    - `to` nem kötelező: „ha minden tétel ide ment”.
+    - Új tételmezők: `db`, `atlagsulyIg` (a tartomány felső értéke), `tavak`. A `tavak` a tétel saját tava vagy tavai, több tó esetén közös mennyiséggel.
+    - `kg` nem kötelező, de a `kg` vagy a `db` közül legalább egy kell. Ezt a Zod ellenőrzi; hiány esetén a build leáll: „A tételnél a kg vagy a db közül legalább az egyik kell.”
+    - Egy tétel tava: a saját `tavak`, ha az üres, a bejegyzés `to`-ja, ha az is üres, „tavainkba”. A meglévő 5 bejegyzés nem változott.
+- **Javítva (régi hiba, menet közben derült ki):** a „Következő telepítés” Keystatic-mezőjének mintája üres értékre is hibát adott, ezért a Keystatic egyetlen olyan telepítést sem engedett menteni, amelynél ez üres (az 5-ből 4). Most az üres érték érvényes, a Zod a `""`-t „nincs megadva”-ként kezeli.
+- **`src/utils/bcm.ts`:**
+    - Új függvények: `tetelTavak`, `telepitesTavak`, `telepitesDb`, `telepitesMennyisegek`, `telepitesHova`.
+    - A `telepitesMennyisegek` fajonként és egységenként összevonja a tételeket; a megosztott süllő így egy sor: „3 000 db süllő”.
+    - A `telepitesHova` szövegei: „Az Új-tóba”, „A Szödönyi-tóba és a Kertalja-tóba”, „Mindhárom tóba”, „Tavainkba”.
+    - `telepitesKg`: csak a kg-os tételeket adja össze.
+    - `telepitesCim`: darabos tételt is kezel.
+    - `telepitesLeiras`: tartományt kezel („2–2,5 kg-os átlagsúllyal”), a „kb. N hal” csak egyetlen átlagsúllyal megadott, kg-os tételekből számolódik.
+- **Komponensek:** a `TelepitesekFo`, a `GyorsInfo` és a hírsáv (`HeroMain`) az új függvényeket használja, a régi, kötelező `to`-ra épülő kód megszűnt.
+- **Ellenőrizve:**
+    - Ideiglenes tesztbejegyzés (2 000 + 1 000 db süllő külön tavakba, 2 000 kg ponty 2–2,5 kg két tóba közösen, bejegyzésszintű tó nélkül), majd törölve:
+        - cím: „3 000 db süllő és 2 000 kg ponty”, leírás: „A Szödönyi-tóba és a Kertalja-tóba.”;
+        - Gyors infó: „3 000 db süllő, 2 000 kg ponty · Szödönyi-tó, Kertalja-tó”;
+        - a hírsávban: „… a Szödönyi-tóba és a Kertalja-tóba”;
+        - idén eddig: csak a kg-ok összege.
+    - A meglévő 5 bejegyzés kimenete változatlan. A főoldal buildelt HTML-je a módosítás előtt és után azonos (a fájlnév-hashektől eltekintve), CSS nem változott.
+    - A Zod-hiba hiányzó kg és db esetén a várt magyar üzenettel jelent meg.
+    - Keystatic-mentés (headless Edge): a `db`, a `tavak` lista és az `atlagsulyIg` körbeér, az üres `to` és a hiányzó `kg` kimarad a fájlból, az oldal utána is renderel.
+    - `astro check` 0 hiba, `astro build` hibátlan.
+- **Megjegyzés:** a `TelepitesekFo` a 13–17. javítások óta nincs a főoldalon; a 2. körben a `/telepitesek` oldalon kerül vissza.
+- **A 3. körhöz:** a meglévő 5 bejegyzés mintaadat, nem egyezik az élő oldal 2026-os telepítéseivel; erről a 3. kör tervében kell döntés.
+
 ## Árak oldal (/arak) – körök (Norman, 2026. 11. 15.)
 Terv: `docs/BCM_arak_oldal.md`, Figma „04 · Árak oldal (/arak)” (desktop 909:281, mobil 915:280). Körök: 0. előkészítés · 1. tartalommodell (arlista → „egy fájl = egy ár”) · 2. az oldal · 3. aktív menüpont.
 

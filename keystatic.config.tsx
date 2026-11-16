@@ -236,14 +236,29 @@ export default config({
         datum: fields.date({ label: "Dátum", validation: { isRequired: true } }),
         to: fields.relationship({
           label: "Tó",
+          description:
+            "Ha minden tétel ide ment. Ha a tételek több tóba mentek, hagyd üresen, és a tételeknél add meg a tavat. Ha a tó nem ismert, maradjon üres („tavainkba”).",
           collection: "tavak",
-          validation: { isRequired: true },
         }),
         tetelek: fields.array(
           fields.object({
             halfaj: fields.text({ label: "Halfaj", validation: { isRequired: true } }),
-            kg: fields.number({ label: "Mennyiség (kg)", validation: { isRequired: true } }),
-            atlagsuly: fields.number({ label: "Átlagsúly (kg)" }),
+            kg: fields.number({
+              label: "Mennyiség (kg)",
+              description: "A kg vagy a db közül legalább az egyik kell.",
+            }),
+            db: fields.integer({ label: "Mennyiség (db)", description: "Pl. előnevelt süllőnél." }),
+            atlagsuly: fields.number({ label: "Átlagsúly (kg)", description: "Tartománynál az alsó érték." }),
+            atlagsulyIg: fields.number({
+              label: "Átlagsúly felső értéke (kg)",
+              description: "Csak tartománynál, pl. „2–2,5 kg”: ide a 2,5.",
+            }),
+            tavak: fields.multiRelationship({
+              label: "Tó / tavak ennél a tételnél",
+              description:
+                "Csak ha eltér a fenti tótól. Több tó: a mennyiség közösen ennyi (ha tavanként ismert, vegyél fel tavanként külön tételt).",
+              collection: "tavak",
+            }),
           }),
           {
             label: "Tételek",
@@ -262,7 +277,9 @@ export default config({
         kovetkezo: fields.text({
           label: "Következő telepítés (ÉÉÉÉ-HH vagy ÉÉÉÉ-HH-NN)",
           validation: {
-            pattern: { regex: /^\d{4}-\d{2}(-\d{2})?$/, message: "ÉÉÉÉ-HH vagy ÉÉÉÉ-HH-NN" },
+            // Üresen is érvényes (nincs bejelentett következő telepítés) – minta nélkül
+            // az üres mező is hibát adna, és a bejegyzés nem lenne menthető.
+            pattern: { regex: /^(\d{4}-\d{2}(-\d{2})?)?$/, message: "ÉÉÉÉ-HH vagy ÉÉÉÉ-HH-NN" },
           },
         }),
         kovetkezoMegjegyzes: fields.text({ label: "Következő telepítés megjegyzése" }),

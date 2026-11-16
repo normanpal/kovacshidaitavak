@@ -6,11 +6,12 @@ import {
   aktualisSzezon,
   szezonIdo,
   telepitesek,
+  telepitesMennyisegek,
+  telepitesTavak,
   parseYmd,
   datumHosszu,
   nagybetu,
   napijegyTol,
-  szam,
   most,
   HONAPOK,
   kiemeltKerdesek,
@@ -49,7 +50,7 @@ const nyitvaData = JSON.stringify(
 );
 
 const utolso = (await telepitesek())[0];
-const utolsoTo = utolso ? await getEntry(utolso.data.to) : undefined;
+const utolsoTavak = utolso ? (await telepitesTavak(utolso)).map((to) => to.data.nev).join(", ") : "";
 
 const kerdesek = await kiemeltKerdesek(4);
 const valaszok = gyikModal
@@ -146,7 +147,7 @@ const cellak: Cella[] = [
     cim: "Utolsó telepítés",
     ertek: utolso ? nagybetu(datumHosszu(parseYmd(utolso.data.datum), false)) : "–",
     al: utolso
-      ? `${utolso.data.tetelek.map((t) => `${szam(t.kg, 0)} kg ${t.halfaj}`).join(", ")}${utolsoTo ? ` · ${utolsoTo.data.nev}` : ""}`
+      ? `${telepitesMennyisegek(utolso).join(", ")}${utolsoTavak ? ` · ${utolsoTavak}` : ""}`
       : "",
     link: "/telepitesek",
     linkSzoveg: "Telepítések",
