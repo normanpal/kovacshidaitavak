@@ -23,6 +23,7 @@
     "@astrojs/sitemap": "^3.7.4",
     "@keystatic/astro": "^6.0.0",
     "@keystatic/core": "^0.6.9",
+    "@keystar/ui": "~0.10.0",
     "astro": "^7.4.4",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

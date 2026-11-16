@@ -212,6 +212,36 @@ Körök: 1. adat és CMS (A változat) · 2. `Foglaltsag` komponens · 3. a `/sz
 - **Eltérés a Figmától:** a H1 („Vízpart, amihez visszatérsz.”) 1440 px-en egy sorban fér el, a Figmában két sor.
 - **Hátra:** a 4. kör (kattintós naptármező, Figma `957:540`); valódi fotók és árak a CMS-ben.
 
+### 4. kör – kész (2026. 11. 16.): kattintós naptármező a Keystatic-ben (D változat, Figma `957:540`)
+- **`src/keystatic/FoglalasNaptar.tsx`:** egyedi Keystatic-mező (`BasicFormField`, `kind: "form"`) a „Foglaltság – vendégház” singletonban, „Foglalt napok” címmel.
+    - **Kattintás:**
+        - első kattintás = érkezés, második = távozás;
+        - folyamatban lévő kijelölésnél a foglalt napra kattintás is távozás (pl. egy másik foglalás érkezési napja);
+        - korábbi napra kattintva új érkezés;
+        - kijelölés nélkül foglalt éjszakára kattintva a foglalás kiemelődik a listában.
+    - **Lista:** „2026. nov. 20. – nov. 23. · 3 éjszaka · Módosítás · Törlés”, az elmúltak halványan. Módosítás: két új kattintás, Esc vagy Mégse visszavon.
+    - **Ütközés:** átfedő sávot nem vesz fel, figyelmeztet („Ütközik: …”). Ha a fájlban kézi szerkesztésből átfedés van, a mezőben figyelmeztetés jelenik meg, a mentés nem áll le.
+    - **Figyelmeztetés a mező alatt:** „Mentés után a weboldal néhány percen belül frissül. Nevet, telefonszámot ide ne írj – a naptár nyilvános.”
+    - **Dátumok:** mindig „ÉÉÉÉ-HH-NN” string, számolás csak UTC-ben (`Date.UTC`), így az éjszakák száma óraátállításnál is pontos.
+    - **Fájlformátum:** ugyanaz, mint az A változaté, a mentés bájtra azonos kimenetet ad.
+    - **Akadálymentesség:** a napok `<button>`-ok beszédes névvel („2026. november 21., foglalt: 2026. nov. 20. – nov. 23.”), billentyűzettel is kattinthatók.
+- **`@keystar/ui` `~0.10.0`** a `package.json`-ban (Norman jóváhagyásával): a Keystatic saját UI-ja, csak ebben a mezőben. A nyilvános oldalak buildje nem változott.
+- **Tartalék (A változat):** a `keystatic.config.tsx`-ben a `foglalasokUrlap` megmaradt. Visszaállítás: a singletonban a `foglalasok:` sort cseréld erre: `foglalasok: foglalasokUrlap,`. Kipróbálva: az űrlap a 3 foglalással nyílik.
+- **Ellenőrizve (headless Edge, Europe/Budapest időzóna, 1280 és 375 px):**
+    - Felvétel kattintással: 2027. márc. 10. → 14. (4 éjszaka). Óraátállításon átnyúló foglalás: márc. 26. → 30., billentyűzettel (Enter), a lista 4 éjszakát mutat, a fájlban `2027-03-26` / `2027-03-30` áll.
+    - Mentés után a fájlban szerepelnek. A `/szallas` naptárában márc. 26. „érkezés napja”, 27–29. foglalt, 30. „távozás napja”.
+    - Ütközés: nov. 19. → 26. nem kerül be, figyelmeztet; Esc megszakítja.
+    - Foglalt napra mint távozásra: a nov. 20–23. mellett nov. 18. → 20. bekerül, ütközés nélkül.
+    - Foglalt éjszakára kattintás (nov. 21.) kiemeli a nov. 20–23. foglalást.
+    - Módosítás: márc. 10–14. → márc. 11–15.
+    - Törlés és mentés után a fájl bájtra azonos az eredetivel.
+    - Átfedő fájl: figyelmeztetés a mezőben, a mentés átmegy.
+    - Nincs konzolhiba. `astro check` 0 hiba, a build hibátlan.
+    - Nyilvános build a módosítás előttihez képest: a főoldal, a `/szallas` és az `/arak` HTML-je és az általuk betöltött `_astro` fájlok bájtra azonosak. Csak a `keystatic-page` JS változott, és az `.ics` fájlok `DTSTAMP`-je (buildidő).
+- **Frissítési teendő:** Keystatic-frissítéskor az `@keystar/ui` verzióját a Keystatic függőségéhez kell igazítani (`node_modules/@keystatic/core/package.json`), és a naptármezőt újra ki kell próbálni (felvétel, ütközés, törlés, mentés). Ha nem működik, a tartalék egy sor cserével visszaállítható.
+- **Nyitott:** push után Norman kipróbálja a mezőt a Keystatic Cloudban, az előnézeten: felvétel, törlés, és hogy a `/szallas` frissül-e.
+- **A Szállás köre (1–4.) lezárva**, a nyitott Cloud-próbától eltekintve.
+
 ## Ugrólinkek: sorszám és nyíl nélkül (Norman, 2026. 11. 16.) – Árak: kész · Szállás: az oldal építésénél
 Szabály minden oldalra: az oldalon belüli ugrólinkeken (gyorslinkeken) **nincs sorszám (01, 02 …) és nincs lefelé mutató nyíl (↓)**, csak a szakasz neve.
 - **Árak (`src/components/content/ArakFejlec.astro`):** a `.arak-fejlec_jump` linkjeiből vedd ki a `{nr(i)}` sorszámot és a `<span aria-hidden="true">↓</span>` nyilat; a `nr` segédfüggvény ezután törölhető, ha máshol nem kell. Marad: Napijegyek · Területi engedélyek (mobilon Engedélyek) · Díjak · Horgászidő · Tagság · Nyitvatartás. A link stílusa (eyebrow, aláhúzás hoverre) változatlan; a sorköz igazodjon, hogy ne maradjon üres hely a szám helyén.
