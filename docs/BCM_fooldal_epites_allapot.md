@@ -113,6 +113,9 @@ Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telep
     - **Egyéb:** nincs vízszintes görgetés és nincs konzolhiba; a navban a „Horgászat” aktív. `astro check` 0 hiba, `astro build` hibátlan, a sitemapben ott a három URL.
 - **Hátra:** a tisztázandó kérdések (`docs/BCM_tisztazando.md` 1–4., 9., 11–12.); a végleges szöveget a titkárral közösen kell átnézni.
 
+## Blog (Norman, 2026. 11. 17.) – megtervezve, fejlesztésre vár
+Terv: `docs/BCM_blog_oldal.md` (Figma `972:306`: lista, bejegyzés galériával és nélküle, lightbox, kategóriaoldal, Blog + lenyíló desktopon és mobilon). Körök a doksi végén.
+
 ## Lumos-takarítás, Keystatic, billentyűzet: javítások 30–37 (Norman, 2026. 11. 17.) – később, egy-két új oldal után
 Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. **Összkép rendben:** a `base.css` egyetlen Lumos-tokent sem vesztett, 20 új token jött (skálabővítés, `--number-xl-*`, aláhúzás, fókusz, `--title-gap*`), mind használt és a Lumos mintáját követi; a térközök ~85%-a tokenből jön (395 vs. 68 nyers `rem`); nincs `px` (3 indokolt kivétel) és beégetett szín. Cél: minimalizálás, látvány- és viselkedésváltozás nélkül. Egy commit; előtte terv.
 
