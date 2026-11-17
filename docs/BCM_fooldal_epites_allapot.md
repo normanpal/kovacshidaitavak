@@ -113,7 +113,7 @@ Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telep
     - **Egyéb:** nincs vízszintes görgetés és nincs konzolhiba; a navban a „Horgászat” aktív. `astro check` 0 hiba, `astro build` hibátlan, a sitemapben ott a három URL.
 - **Hátra:** a tisztázandó kérdések (`docs/BCM_tisztazando.md` 1–4., 9., 11–12.); a végleges szöveget a titkárral közösen kell átnézni.
 
-## Lumos-takarítás és Keystatic: javítások 30–36 (Norman, 2026. 11. 17.) – később, egy-két új oldal után
+## Lumos-takarítás, Keystatic, billentyűzet: javítások 30–37 (Norman, 2026. 11. 17.) – később, egy-két új oldal után
 Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. **Összkép rendben:** a `base.css` egyetlen Lumos-tokent sem vesztett, 20 új token jött (skálabővítés, `--number-xl-*`, aláhúzás, fókusz, `--title-gap*`), mind használt és a Lumos mintáját követi; a térközök ~85%-a tokenből jön (395 vs. 68 nyers `rem`); nincs `px` (3 indokolt kivétel) és beégetett szín. Cél: minimalizálás, látvány- és viselkedésváltozás nélkül. Egy commit; előtte terv.
 
 30. **Halott utility-k (~400 sor):** a `utilities.css` teljes `col-span-*` / `col-start-*` / `row-start-*` készlete (`-sm-`, `-md-`, `-lg-` változatokkal) törlendő. Egyetlen használat: `Nav.astro` › `<NyitvaJelzes class="col-span-lg-4" />` → a komponens saját CSS-ébe. Előtte keresés az egész `src`-ben; a `.tabular-nums` és a `.background-3` marad.
@@ -130,6 +130,13 @@ Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. 
     - Ellenőrzés helyben a `/keystatic`-on: a fő gombok magyarul, a foglalásnaptár és a dátummezők működnek, nincs konzolhiba. Az állapotdoksiba: mely felületek maradnak angolul.
     - A titkári útmutatóba rövid angol–magyar szótár a megmaradt angol feliratokhoz.
     - Ha nincs `hu-HU`: csak jelezni, kerülőút (a Keystatic belsejének foltozása) nincs.
+
+37. **Görgetők billentyűzettel (←/→):** a fókuszált görgető a nyílbillentyűkre lapozzon, ahol megoldható:
+    - főoldal, Szállás görgető (`SzallasFo`): ma gombbal, egérhúzással és érintéssel lapozható;
+    - Szállás oldal, a „Mind a 12 fotó →” lightbox `Slider`-e és a mobil galéria `Slider`-e;
+    - minden más görgető az oldalon (keresd meg: Lumos `Slider` példányok, vízszintesen görgethető sávok, pl. a Foglaltság naptár hónapjai mobilon).
+    - Elvárt: ha a görgető (vagy benne egy elem) fókuszban van, a ←/→ az előző/következő elemre lapoz, a számláló és az `aria-live` követi; a görgető fókuszálható (`tabindex="0"`, beszédes `aria-label`), és nem veszi el a nyilakat az űrlapmezőktől. A lightboxban az Esc továbbra is zár. Ha a Lumos `Slider`-ben már van ilyen, azt használd, ne írj újat.
+    - Ellenőrzés: Tabbal a görgetőre, ←/→ lapoz, a fókuszkeret látszik, 375 és 1440 px-en; `prefers-reduced-motion` esetén ugrás animáció nélkül.
 
 ## Javítások 25–29 (Norman, 2026. 11. 17.) – fejlesztésre vár
 Scope: a teljes weboldal (és a Keystatic), nem csak a Szállás. Norman iPhone Safari-s képernyőképei alapján (előnézet, 2026. 11. 17.). Egyszerre egy pont vagy egy összetartozó csoport; minden pont előtt terv, utána ellenőrzés 375 és 1440 px-en.
