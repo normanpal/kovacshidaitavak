@@ -113,7 +113,7 @@ Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telep
     - **Egyéb:** nincs vízszintes görgetés és nincs konzolhiba; a navban a „Horgászat” aktív. `astro check` 0 hiba, `astro build` hibátlan, a sitemapben ott a három URL.
 - **Hátra:** a tisztázandó kérdések (`docs/BCM_tisztazando.md` 1–4., 9., 11–12.); a végleges szöveget a titkárral közösen kell átnézni.
 
-## Lumos-takarítás: javítások 30–35 (Norman, 2026. 11. 17.) – később, egy-két új oldal után
+## Lumos-takarítás és Keystatic: javítások 30–36 (Norman, 2026. 11. 17.) – később, egy-két új oldal után
 Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. **Összkép rendben:** a `base.css` egyetlen Lumos-tokent sem vesztett, 20 új token jött (skálabővítés, `--number-xl-*`, aláhúzás, fókusz, `--title-gap*`), mind használt és a Lumos mintáját követi; a térközök ~85%-a tokenből jön (395 vs. 68 nyers `rem`); nincs `px` (3 indokolt kivétel) és beégetett szín. Cél: minimalizálás, látvány- és viselkedésváltozás nélkül. Egy commit; előtte terv.
 
 30. **Halott utility-k (~400 sor):** a `utilities.css` teljes `col-span-*` / `col-start-*` / `row-start-*` készlete (`-sm-`, `-md-`, `-lg-` változatokkal) törlendő. Egyetlen használat: `Nav.astro` › `<NyitvaJelzes class="col-span-lg-4" />` → a komponens saját CSS-ébe. Előtte keresés az egész `src`-ben; a `.tabular-nums` és a `.background-3` marad.
@@ -124,6 +124,12 @@ Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. 
 35. **`lumos-audit-props`** futtatása (még sosem futott): a találatok listája, javítás külön döntés után.
 - **Szándékosan marad:** a csak egyszer használt alapértékek (`--letter-spacing-snug`, `--letter-spacing-tighter`, `--line-height-tight`) – a Lumos-skála része.
 - **Ellenőrzés:** minden oldal 375 és 1440 px-en előtte–utána képernyőképpel (eltérés ≤ 2 px), `astro check` 0, a build hibátlan, állapotdoksi.
+
+36. **Keystatic admin magyarul (`locale`):** ellenőrizni a `node_modules/@keystatic/core`-ban (l10n / locales), hogy a `hu-HU` támogatott-e. Ha igen: `keystatic.config.tsx` › `config({ locale: "hu-HU", … })`.
+    - Korlát: a Keystatic `locale` ma csak ~27 kulcsot fordít (Mentés, Mégse, Törlés, Keresés, gyűjtemény, singleton, git/ág szavak); a szerkesztő eszköztára, a gyűjtemény- és bejegyzésoldalak, az irányítópult, a bejelentkezés/Cloud-képernyők és a képmező gombjai („Choose file”, „Remove”) angolok maradnak (Keystatic issue #1578). A saját mezőcímkéink és súgóink már magyarok.
+    - Ellenőrzés helyben a `/keystatic`-on: a fő gombok magyarul, a foglalásnaptár és a dátummezők működnek, nincs konzolhiba. Az állapotdoksiba: mely felületek maradnak angolul.
+    - A titkári útmutatóba rövid angol–magyar szótár a megmaradt angol feliratokhoz.
+    - Ha nincs `hu-HU`: csak jelezni, kerülőút (a Keystatic belsejének foltozása) nincs.
 
 ## Javítások 25–29 (Norman, 2026. 11. 17.) – fejlesztésre vár
 Scope: a teljes weboldal (és a Keystatic), nem csak a Szállás. Norman iPhone Safari-s képernyőképei alapján (előnézet, 2026. 11. 17.). Egyszerre egy pont vagy egy összetartozó csoport; minden pont előtt terv, utána ellenőrzés 375 és 1440 px-en.
