@@ -321,6 +321,12 @@ const fejezetek = darabok.map((d, i) => {
         top: 3.5rem;
       }
       margin-bottom: var(--space-7);
+      /* Never scrolls sideways (39.), not even with overflow-y: auto when open. The box
+         clips its edges, so the focus ring of the bar and the links goes inward, with room
+         beside the text so it never covers a letter. */
+      overflow-x: clip;
+      --focus-offset: var(--focus-offset-inner);
+      --_fokusz-ter: calc(var(--focus-width) * 2);
       background-color: var(--background);
       border-block: var(--border-width) solid currentcolor;
       @media (width >= 64rem) {
@@ -337,7 +343,12 @@ const fejezetek = darabok.map((d, i) => {
         border-top: var(--border-width) solid var(--border);
       }
       .szabalyzat_toc_link {
+        padding-inline-end: var(--_fokusz-ter);
         font-size: var(--text-main);
+        /* The active link keeps its own indent for the bar. */
+        &:not([aria-current]) {
+          padding-inline-start: var(--_fokusz-ter);
+        }
       }
     }
 
@@ -346,6 +357,9 @@ const fejezetek = darabok.map((d, i) => {
       align-items: center;
       justify-content: space-between;
       padding-block: var(--space-4);
+      padding-inline: var(--_fokusz-ter);
+      /* The "+" turned 45° is wider than its box: it must not widen the scroll area (39.). */
+      overflow-x: clip;
       cursor: pointer;
       list-style: none;
       &::-webkit-details-marker {
