@@ -19,12 +19,13 @@
 - A kategória-szűrő a Telepítések tó-szűrőjének mintája (chip: grafit kitöltés = aktív, keretes = többi). A „Fotók →” archívumsor stílusa és az évenkénti csoportosítás is onnan jön.
 - A bejegyzés galéria szakasza **csak akkor látszik, ha a `galeria` mezőben van legalább 1 fotó**; a borítókép ebbe nem számít.
 - Svájci, szögletes; a narancs itt nem kell. Erdőzöld csak a lábléc.
+- **Új kategória: „Egyéb”** (`egyeb`), mindig az utolsó. A Keystatic-ben a kategória kötelező választómező; az alapértéke az „Egyéb” legyen, hogy egy elfelejtett választás ne kerüljön tévesen pl. a Versenyhez.
 
 ## Lista (`/blog`)
 | Rész | Tartalom |
 |---|---|
 | Nav | „Blog” aktív |
-| Fejléc | Címke „Blog”, H1 „Friss a parton.”, bevezető; alatta kategória-chipek: Mind · Verseny · Eredmény · Telepítés · Fogás · Felhívás · Egyesület · Galéria |
+| Fejléc | Címke „Blog”, H1 „Friss a parton.”, bevezető; alatta kategória-chipek: Mind · Verseny · Eredmény · Telepítés · Fogás · Felhívás · Egyesület · Galéria · Egyéb |
 | Legfrissebb (csak az 1. oldalon) | borító 3:2 a 1–8. hasábon; a 9–12. hasábon: „Legfrissebb”, kategória · dátum, cím (H3), kivonat (bevezető), képszám („14 fotó”, ha van galéria), „Tovább →” |
 | Index évenként | évszám (H3) + „N bejegyzés” (számolt); oszlopfejléc: Dátum · Kategória · Bejegyzés; sor: nap (H3) + hónap · kategória (link) + képszám · cím (H4, link) + kivonat · bélyegkép 3:2 a 11–12. hasábon. Borító nélkül nincs bélyegkép, a cím szélesebb. |
 | Lapozás | 20 bejegyzés / oldal (`/blog/2` …): „1 / 6. oldal” + „Régebbi bejegyzések →”; a 2. oldaltól „← Újabb bejegyzések” is, kiemelt nélkül |
@@ -54,7 +55,7 @@ Lumos `Modal` (`full-screen`) + `Slider`, mint a Szállás galériájánál. Gra
 Panel a Blog cella szélességében (a gutterrel együtt, a 20. javítás szabálya); a nyitott cella erdőzöld, a „+” 45°-ban „×”. Sorok: Összes bejegyzés + a kategóriák, jobbra darabszám (számolt, Címke, 70%). Mobilon a menülapon behúzott sorokban, ugyanígy, nyíl nélkül.
 
 ## Adat
-- `blog` gyűjtemény (változatlan): cím, slug, dátum, kategória, kivonat, borító (opcionális), szöveg, galéria (kép + felirat, opcionális), régi URL.
+- `blog` gyűjtemény: a `kategoria` enum új értéke `egyeb` (címke „Egyéb”, a lista végén, Keystatic `defaultValue: "egyeb"`); a többi mező változatlan: cím, slug, dátum, kategória, kivonat, borító (opcionális), szöveg, galéria (kép + felirat, opcionális), régi URL.
 - Számolt: képszám, darabszám kategóriánként, évcsoport, kapcsolódók, lapozás.
 - Régi URL-ek: a `_redirects` tervezete (`docs/BCM_webstrategia.md` › „Blog = Hírek + Galéria”).
 
