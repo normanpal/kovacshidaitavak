@@ -62,6 +62,10 @@ const { render = true, eyebrow, cim, szoveg, href, linkSzoveg, class: className 
 
     .utalas-sor_text {
       max-width: 45ch;
+      /* Stacked: the row gap plus this = the title gap (29.). */
+      @media (width < 64rem) {
+        margin-top: calc(var(--title-gap) - var(--space-3));
+      }
       @media (width >= 64rem) {
         grid-column: 8 / span 3;
       }

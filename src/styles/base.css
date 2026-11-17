@@ -30,6 +30,7 @@
   --line-height-small: 1;
   --line-height-medium: 1.1;
   --line-height-large: 1.25;
+  --line-height-snug: 1.3;
   --line-height-relaxed: 1.4;
   --line-height-huge: 1.5;
 
@@ -132,7 +133,7 @@
   --h4-letter-spacing: var(--letter-spacing-snug);
   --h4-text-transform: none;
   --h4-margin-top: var(--space-6);
-  --h4-margin-bottom: var(--space-4);
+  --h4-margin-bottom: var(--title-gap);
   --h4-font-family: var(--primary-family);
   --h4-font-weight: var(--primary-semibold);
   --h4-text-wrap: balance;
@@ -144,7 +145,7 @@
   --h5-letter-spacing: var(--letter-spacing-normal);
   --h5-text-transform: none;
   --h5-margin-top: var(--space-5);
-  --h5-margin-bottom: var(--space-4);
+  --h5-margin-bottom: var(--title-gap);
   --h5-font-family: var(--primary-family);
   --h5-font-weight: var(--primary-semibold);
   --h5-text-wrap: balance;
@@ -156,7 +157,7 @@
   --h6-letter-spacing: var(--letter-spacing-normal);
   --h6-text-transform: none;
   --h6-margin-top: var(--space-5);
-  --h6-margin-bottom: var(--space-3);
+  --h6-margin-bottom: var(--title-gap);
   --h6-font-family: var(--primary-family);
   --h6-font-weight: var(--primary-semibold);
   --h6-text-wrap: balance;
@@ -234,6 +235,11 @@
   --space-8-min: 42;
   --space-8-max: 68;
 
+  /* A title and its own text (29.): the gap is at least the text's line gap (line
+     height minus cap height), so the title reads as part of its text. */
+  --title-gap: var(--space-4);
+  --title-gap-small: var(--space-3);
+
   --section-space-small: clamp(var(--section-space-small-min) / 16 * 1rem, ((var(--section-space-small-min) - ((var(--section-space-small-max) - var(--section-space-small-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--section-space-small-max) - var(--section-space-small-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--section-space-small-max) / 16 * 1rem);
   --section-space-small-min: 42;
   --section-space-small-max: 68;
@@ -246,6 +252,23 @@
   --section-space-nav-overlap: clamp(var(--section-space-nav-overlap-min) / 16 * 1rem, ((var(--section-space-nav-overlap-min) - ((var(--section-space-nav-overlap-max) - var(--section-space-nav-overlap-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--section-space-nav-overlap-max) - var(--section-space-nav-overlap-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--section-space-nav-overlap-max) / 16 * 1rem);
   --section-space-nav-overlap-min: 160;
   --section-space-nav-overlap-max: 224;
+}
+
+/* Mobile: tighter body line height, so a title's gap to its text is clearly larger
+   than the gap between the text's lines (29.). Desktop keeps the values above. */
+@media (width < 48rem) {
+  :root {
+    --text-main-line-height: var(--line-height-relaxed);
+    --text-small-line-height: var(--line-height-relaxed);
+    --text-large-line-height: var(--line-height-snug);
+  }
+
+  /* Long running text (rule books, later blog posts and FAQ answers) stays at 1.5. */
+  :where(.szabalyzat-tartalom, .rich-text) {
+    --text-main-line-height: var(--line-height-huge);
+    --text-small-line-height: var(--line-height-huge);
+    line-height: var(--line-height-huge);
+  }
 }
 
 /* Color themes */

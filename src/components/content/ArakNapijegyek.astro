@@ -88,7 +88,7 @@ const span = (i: number, n: number) => {
     }
 
     .arak-napijegyek_sub {
-      margin-top: var(--space-2);
+      margin-top: var(--title-gap-small);
       color: var(--text-2);
     }
 
@@ -153,10 +153,11 @@ const span = (i: number, n: number) => {
       display: flex;
       flex-direction: column;
       gap: var(--space-1);
-      margin-top: var(--space-3);
+      /* The items are not trimmed: the title gap keeps the list visibly closer to its
+         title than its lines are to each other (29.). */
+      margin-top: var(--title-gap);
       font-size: var(--text-small);
       @media (width >= 64rem) {
-        margin-top: var(--space-4);
         font-size: var(--text-main);
       }
     }

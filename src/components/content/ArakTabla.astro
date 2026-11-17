@@ -207,10 +207,7 @@ const tipus = (i: number, n: number) => (i === 0 ? "name" : ar && i === n - 1 ? 
     }
 
     .arak-tabla_text_body {
-      margin-top: var(--space-2);
-      @media (width >= 64rem) {
-        margin-top: var(--space-4);
-      }
+      margin-top: var(--title-gap);
     }
 
     .arak-tabla_title {
@@ -256,7 +253,8 @@ const tipus = (i: number, n: number) => (i === 0 ? "name" : ar && i === n - 1 ? 
       grid-template-columns: minmax(0, 1fr) auto;
       align-items: baseline;
       column-gap: var(--space-4);
-      row-gap: var(--space-2);
+      /* Mobile: name and price, then the small detail line (29.). */
+      row-gap: var(--title-gap-small);
       padding-block: var(--space-4);
       border-bottom: var(--border-width) solid var(--border);
       @media (width >= 48rem) {

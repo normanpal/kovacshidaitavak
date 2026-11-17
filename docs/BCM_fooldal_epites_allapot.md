@@ -139,7 +139,17 @@ Scope: a teljes weboldal (és a Keystatic), nem csak a Szállás. Norman iPhone 
     - Teljes oldalas felmérés (minden görgető tároló, 375 és 1440 px): ugyanez a hiba a **főoldali szállás-galériában** (`SzallasFo.astro`, `.szallas-fo_strip`) is megvolt – a képaláírás („Vendégház – nappal”) szára az alsó élen vágódott; ugyanígy javítva (`padding-block-end` + negatív `margin-block-end`). Nem érintett: Telepítések szűrőgombsor (a gomb belső térköze védi a szöveget), szabályzattáblák (a cellákon nincs trim), Szállás vendégház-slider (helyőrzők, a szöveg a doboz közepén).
     - iPhone Safarin előnézeten ellenőrizendő (itt Chromiumban mértem).
 - **Kész: 26.** `SzallasAttekintes.astro`: a nevek `text-style-h4`-et kaptak (a tag `<p>` marad, mert lejjebb mindhárom saját H2-t kap; mobilon a név és az ár marad h5, egy sorban). Az egység az ár bekezdésébe került: „[ár] Ft / éj”, alapvonalra igazítva, `--text-2` színnel, mobilon `--text-small`, desktopon `--text-main` mérettel. Ezzel megszűnt a mobilos átfedés is (a külön „/ éj” sor szinte ráült a leírásra). Mérve: 375 px-en név/ár 16 px, egység 13 px; 1440 px-en név 26 px, ár 42 px, egység 16 px, az ár fölötti térköz változatlan (42 px). A töréspontnál (~1036 px) hatjegyű árral is ~95 px tartalék marad a kártyában.
-- **Hátra:** 29 (felmérés + értékjavaslat), 25 (vizsgálat).
+- **Kész: 29.** Felmérés 375 px-en, 13 oldalon: a cím → szöveg rést a komponensek helyben adták (`space-1`–`space-3`, 4–10 px), ez kisebb volt a szöveg sorközénél (main 13 px, small 10,6 px). A `--hN-margin-bottom` tokeneket semmi nem használta.
+    - Tokenek (`base.css`):
+      - új skálaérték: `--line-height-snug: 1.3`;
+      - új térközök: `--title-gap` (= `space-4`, 16–20 px) és `--title-gap-small` (= `space-3`, 10–16 px);
+      - a `--h4/h5/h6-margin-bottom` a `--title-gap`-re mutat;
+      - mobilon (< 48rem): `text-main` és `text-small` 1,4, `text-large` 1,3;
+      - a hosszú, folyó szöveg (`.szabalyzat-tartalom`, `.rich-text` – ez lesz a blog és a GYIK) mobilon is 1,5.
+    - 11 helyen a helyi rés helyére a token került: `MiertNalunk`, `ArakNapijegyek` (alcím, feltétellista), `ArakTabla` (szövegblokk, mobil sor), `UtalasSor`, `SzallasAttekintes`, `SzallasVendeghaz` (jellemzők, házirend), `EvesArchivum` (fő cella, mobil sor), `VersenynaptarFo`.
+    - Mérve 375 px-en: minden cím → szöveg rés ≥ a sorköz (main 16 vs 11,4; small 10 vs 9,3; Tagság 20 vs 12,3). Az újrafuttatott felmérés nem talált hibás párt; a maradék találatok egymás melletti elemek, vagyis ál-pozitívak. A szabályzat bekezdése mobilon 24/16 maradt. 375 px-en a „g/j” szár és az „Ő/é” ékezet nem ér össze (Tagság, Szállás fejléc).
+    - **Desktopon (1440) változott:** „Ami a parton vár” 16 → 20 px; napijegy-alcím 10 → 16; vendégház-jellemzők 10 → 16; házirend-blokkok 16 → 20; Telepítések/Versenyek archívum fő cellája (cím → szürke alsor) **6 → 16 px – ez tér el leginkább a Figmától**. Az előtte–utána képek alapján Norman jóváhagyta (2026. 11. 17.): desktopon is így marad.
+- **Hátra:** 25.
 
 ## Szállás oldal + foglaltsági naptár (Norman, 2026. 11. 16.)
 Terv: `docs/BCM_szallas_oldal.md` (Figma `955:280`). Foglaltság: saját naptár a CMS-ből; szerkesztés kattintós Keystatic-mezővel (D), tartalékként dátumpáros űrlap (A).

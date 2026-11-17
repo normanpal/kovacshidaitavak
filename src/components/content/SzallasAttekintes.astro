@@ -109,11 +109,11 @@ const lehetosegek = (await arlista("szallas")).map(({ id, data: t }) => ({
     .szallas-attekintes_leiras {
       grid-column: 1 / -1;
       grid-row: 2;
-      margin-top: var(--space-1);
+      margin-top: var(--title-gap-small);
       color: var(--text-2);
       font-size: var(--text-small);
       @media (width >= 64rem) {
-        margin-top: var(--space-4);
+        margin-top: var(--title-gap);
         color: inherit;
         font-size: var(--text-main);
       }
