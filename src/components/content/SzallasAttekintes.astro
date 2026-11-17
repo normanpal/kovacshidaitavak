@@ -31,12 +31,14 @@ const lehetosegek = (await arlista("szallas")).map(({ id, data: t }) => ({
       <li class="szallas-attekintes_elem">
         <div class="szallas-attekintes_fej">
           {/* Not a heading: the same three get their own H2 sections further down. */}
-          <p class="szallas-attekintes_nev text-style-h3">{l.nev}</p>
+          <p class="szallas-attekintes_nev text-style-h4">{l.nev}</p>
           <span class="szallas-attekintes_ikon"><Icon src={l.ikon} /></span>
         </div>
         {l.leiras && <p class="szallas-attekintes_leiras">{l.leiras}</p>}
-        <p class="szallas-attekintes_ar text-style-h3 tabular-nums">{l.ar}</p>
-        {l.egyseg && <p class="szallas-attekintes_egyseg text-style-small">{l.egyseg}</p>}
+        {/* The unit sits on the price's baseline, smaller (26.). */}
+        <p class="szallas-attekintes_ar text-style-h3 tabular-nums">
+          {l.ar}{l.egyseg && <> <span class="szallas-attekintes_egyseg">{l.egyseg}</span></>}
+        </p>
       </li>
     ))}
   </ul>
@@ -44,8 +46,9 @@ const lehetosegek = (await arlista("szallas")).map(({ id, data: t }) => ({
 
 <style is:global>
   @layer components {
-    /* Mobile: a list – name and price on one line, the rest under it. From 64rem: three
-       4-column cards, a line between them in the gutter, the icon right of the name. */
+    /* Mobile: a list – name and price (with its unit) on one line, the description under
+       it. From 64rem: three 4-column cards, a line between them in the gutter, the icon
+       right of the name. */
     .szallas-attekintes {
       width: 100%;
       display: grid;
@@ -129,10 +132,13 @@ const lehetosegek = (await arlista("szallas")).map(({ id, data: t }) => ({
     }
 
     .szallas-attekintes_egyseg {
-      grid-column: 1 / -1;
+      margin-inline-start: 0.25em;
       color: var(--text-2);
+      font-size: var(--text-small);
+      font-weight: var(--primary-regular);
+      letter-spacing: var(--letter-spacing-normal);
       @media (width >= 64rem) {
-        margin-top: var(--space-2);
+        font-size: var(--text-main);
       }
     }
   }
