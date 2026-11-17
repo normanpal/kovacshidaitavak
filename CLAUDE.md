@@ -17,4 +17,6 @@
 - **Egyszerre csak egy lépés.** Előtte röviden írd le, mit fogsz csinálni, és várd meg a jóváhagyást. A lépés végén állj meg.
 - Norman javításait ne írd felül; átírás előtt nézd meg a fájl aktuális állapotát.
 - Minden lépés után ellenőrzés 375 és 1440 px-en, utána javasolj commitot.
+- **Térköz-szabályok (Norman, 2026. 11. 17.; minden új vagy módosított szakaszra):** a címke (eyebrow) → cím rés legalább akkora, mint a cím saját sorköze (`1lh − 1cap`); a cím → szöveg rés legalább akkora, mint a szöveg sorköze (`--title-gap`, 29. javítás). Helyi `margin-top` / `gap` ezekre a párokra nem kerülhet, a közös szabályt használd. Minden lépés végén futtasd a `scripts/` térköz-ellenőrzőjét (41. javítás) 375, 768 és 1440 px-en.
+- Ellenőrzésnél a 768 px-es (tablet) nézetet is nézd meg, ne csak a 375-öt és az 1440-et.
 - Figmából csak az adott lépéshez szükséges node-ot olvasd be, ne az egész oldalt.
