@@ -116,7 +116,7 @@ Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telep
 ## Blog (Norman, 2026. 11. 17.) – megtervezve, fejlesztésre vár
 Terv: `docs/BCM_blog_oldal.md` (Figma `972:306`: lista, bejegyzés galériával és nélküle, lightbox, kategóriaoldal, Blog + lenyíló desktopon és mobilon). Körök a doksi végén.
 
-## Lumos-takarítás, Keystatic, billentyűzet: javítások 30–37 (Norman, 2026. 11. 17.) – később, egy-két új oldal után
+## Lumos-takarítás, Keystatic, billentyűzet, nav: javítások 30–38 (Norman, 2026. 11. 17.) – később, egy-két új oldal után
 Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. **Összkép rendben:** a `base.css` egyetlen Lumos-tokent sem vesztett, 20 új token jött (skálabővítés, `--number-xl-*`, aláhúzás, fókusz, `--title-gap*`), mind használt és a Lumos mintáját követi; a térközök ~85%-a tokenből jön (395 vs. 68 nyers `rem`); nincs `px` (3 indokolt kivétel) és beégetett szín. Cél: minimalizálás, látvány- és viselkedésváltozás nélkül. Egy commit; előtte terv.
 
 30. **Halott utility-k (~400 sor):** a `utilities.css` teljes `col-span-*` / `col-start-*` / `row-start-*` készlete (`-sm-`, `-md-`, `-lg-` változatokkal) törlendő. Egyetlen használat: `Nav.astro` › `<NyitvaJelzes class="col-span-lg-4" />` → a komponens saját CSS-ébe. Előtte keresés az egész `src`-ben; a `.tabular-nums` és a `.background-3` marad.
@@ -140,6 +140,9 @@ Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. 
     - minden más görgető az oldalon (keresd meg: Lumos `Slider` példányok, vízszintesen görgethető sávok, pl. a Foglaltság naptár hónapjai mobilon).
     - Elvárt: ha a görgető (vagy benne egy elem) fókuszban van, a ←/→ az előző/következő elemre lapoz, a számláló és az `aria-live` követi; a görgető fókuszálható (`tabindex="0"`, beszédes `aria-label`), és nem veszi el a nyilakat az űrlapmezőktől. A lightboxban az Esc továbbra is zár. Ha a Lumos `Slider`-ben már van ilyen, azt használd, ne írj újat.
     - Ellenőrzés: Tabbal a görgetőre, ←/→ lapoz, a fókuszkeret látszik, 375 és 1440 px-en; `prefers-reduced-motion` esetén ugrás animáció nélkül.
+
+38. **Lenyílók sötétítése desktopon (Norman, 2026. 11. 17.):** a Kapcsolat + (és a megépülő Blog +) lenyíló nyitásakor ugyanaz a sötétítő háttér jelenjen meg, mint a Horgászat-megamenünél (`.nav_overlay`, grafit 40%). Ma a `syncOverlay()` csak a `.has-mega` nyitott állapotára kapcsolja be; a lenyílókra (`.drop`) is kell. A háttérre kattintás zár (ma is zár kívül kattintásra), az Esc változatlan. A panel kerete marad a mostani `--border` (20%) – a Figmában (`976:320`, `877:280`) is erre igazítva.
+    - Ellenőrzés 1440 px-en: Horgászat, Blog, Kapcsolat nyitva → sötétítés; másik lenyíló nyitásakor nem villan; zárás után eltűnik; mobilon nincs változás.
 
 ## Javítások 25–29 (Norman, 2026. 11. 17.) – fejlesztésre vár
 Scope: a teljes weboldal (és a Keystatic), nem csak a Szállás. Norman iPhone Safari-s képernyőképei alapján (előnézet, 2026. 11. 17.). Egyszerre egy pont vagy egy összetartozó csoport; minden pont előtt terv, utána ellenőrzés 375 és 1440 px-en.
