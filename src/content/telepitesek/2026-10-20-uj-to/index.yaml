@@ -1,4 +1,10 @@
-datum: "2026-10-20"
+azonosito: ''
+datum: 2026-10-20
 to: uj-to
 tetelek:
-  - { halfaj: ponty, kg: 800, atlagsuly: 2.5 }
+  - halfaj: ponty
+    kg: 800
+    atlagsuly: 2.5
+    tavak: []
+foto: foto.jpg
+blogbejegyzes: 800-kg-ponty-kerult-az-uj-toba
