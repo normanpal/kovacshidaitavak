@@ -230,7 +230,11 @@ const oszlopok = [
       display: flex;
       flex-direction: column;
       gap: var(--space-4);
+      /* 48–64rem: three columns on two rows (42.); five in one row only from 64rem. */
       @media (width >= 48rem) {
+        grid-column: span 4;
+      }
+      @media (width >= 64rem) {
         grid-column: span 2;
       }
     }
@@ -238,12 +242,18 @@ const oszlopok = [
     .footer_contact {
       grid-column: 1 / -1;
       @media (width >= 48rem) {
+        grid-column: span 4;
+      }
+      @media (width >= 64rem) {
         grid-column: 1 / span 3;
       }
     }
 
     .footer_hours {
       @media (width >= 48rem) {
+        grid-column: 5 / -1; /* the rest of the second row, beside Információk */
+      }
+      @media (width >= 64rem) {
         grid-column: 10 / span 3;
       }
     }
@@ -264,6 +274,7 @@ const oszlopok = [
     }
 
     .footer_link {
+      overflow-wrap: anywhere; /* a long e-mail or URL never spills into the next column */
       font-weight: var(--primary-medium);
       text-decoration-line: underline;
       text-decoration-thickness: var(--link-underline-thickness);
