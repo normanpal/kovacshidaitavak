@@ -113,6 +113,26 @@ Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telep
     - **Egyéb:** nincs vízszintes görgetés és nincs konzolhiba; a navban a „Horgászat” aktív. `astro check` 0 hiba, `astro build` hibátlan, a sitemapben ott a három URL.
 - **Hátra:** a tisztázandó kérdések (`docs/BCM_tisztazando.md` 1–4., 9., 11–12.); a végleges szöveget a titkárral közösen kell átnézni.
 
+## Javítások 25–29 (Norman, 2026. 11. 17.) – fejlesztésre vár
+Scope: a teljes weboldal (és a Keystatic), nem csak a Szállás. Norman iPhone Safari-s képernyőképei alapján (előnézet, 2026. 11. 17.). Egyszerre egy pont vagy egy összetartozó csoport; minden pont előtt terv, utána ellenőrzés 375 és 1440 px-en.
+
+25. **Keystatic foglalásnaptár – a mentetlen (piszkozat) foglalások jelölése.** Ha Norman kijelöl egy sávot, átlép egy másik menübe, majd visszalép, a Keystatic visszatölti a piszkozatot, és felirattal jelzi is, de a mezőben nem látszik, melyik foglalás nincs még mentve (commitolva).
+    - Elvárt: a mentetlen foglalás a listában jelölve, a dátumok mellett vagy a sorban (pl. „Nincs mentve” címke), és a naptárban is megkülönböztethető (pl. más kitöltés vagy keret, nem csak színnel). Ugyanígy a mentetlenül törölt vagy módosított foglalás.
+    - Előbb vizsgáld meg, honnan tudja a mező a mentett állapotot (helyi és Cloud módban is). Ha a Keystatic nem adja át megbízhatóan, állj meg és szólj, mielőtt kerülőutat építesz.
+26. **Szállás – a három lehetőség kártyái (`SzallasAttekintes`):**
+    - A nevek (Vendégház, Sátrazás, Lakókocsi és áram) `text-style-h4` stílust kapjanak (most `text-style-h3`). A HTML-szint maradjon logikus a szakaszcímhez képest.
+    - Az egység („/ éj” stb.) most külön sorban áll az ár alatt; kerüljön szebb helyre, pl. az árral egy sorban, alapvonalra igazítva, kisebb szöveggel („[ár] Ft / éj”). Előtte mutass rá javaslatot (képernyőkép 375 és 1440 px-en).
+27. **Szállás – Foglaltság naptár: a hónapfeliratok („2026. november”, „2026. december”, „2027. január”) alul és felül le vannak vágva.** Valószínű ok: `text-box` vágás vagy fix magasság / `overflow` a fejlécen. Javítás után az ékezetek (pl. „Ő”) és az alsó szárak (pl. „j”) is teljesen látszanak, desktopon és mobilon.
+28. **Mobil navigáció: a jobbra mutató nyilak („→”) kikerülnek** a mobilmenü soraiból. A lenyílók „+” jele marad (nyitva „×”). A desktop megamenü és a lenyílók nem változnak. Ellenőrizd, hogy a sorok magassága és a koppintási felület (min. 44 px) ne változzon, és ne maradjon üres hely a nyíl helyén.
+29. **Mobil tipográfia: a címek alsó margója és a bekezdések sorköze.** Több helyen nagyobb a bekezdés sorai közti távolság, mint a cím és a bekezdés közötti, így a cím nem tartozik vizuálisan a szövegéhez. Példák Norman képeiről (375 px):
+    - főoldal, „Ami a parton vár”: a kártyák leírása („Többnapos / horgászathoz”);
+    - Árak, napijegy-kártyák: a feltételsorok („2 nemes hal összesen”, „max. 1 ragadozó” …);
+    - Árak, területi engedélyek: az összetevő-sor két sora;
+    - Árak, Horgászidő: „Nappal” / „Éjszaka” cím és a bekezdés;
+    - Árak, Tagság („Legyél BCM-tag.” és bevezetője), a Szállás-utalás („Több napra jönnél?” és mondata).
+    - Elvárt: rendszerszintű javítás a tokenekben (a `text-style-*` sorköze mobilon és a címek alsó margója), nem helyenként. Először mérd fel a teljes oldalon (minden oldal 375 px-en), és tegyél javaslatot értékekkel. A cél, hogy a cím és a bekezdés közti távolság legalább akkora legyen, mint a bekezdés sorköze, és a bekezdés sorköze se legyen indokolatlanul tág. Csak a jóváhagyás után módosíts.
+    - Utána minden oldal 375 és 1440 px-en képernyőképpel (főoldal, `/arak`, `/szallas`, `/telepitesek`, `/versenyek`, a három szabályzat), mert a token-változás mindenhol hat.
+
 ## Szállás oldal + foglaltsági naptár (Norman, 2026. 11. 16.)
 Terv: `docs/BCM_szallas_oldal.md` (Figma `955:280`). Foglaltság: saját naptár a CMS-ből; szerkesztés kattintós Keystatic-mezővel (D), tartalékként dátumpáros űrlap (A).
 
