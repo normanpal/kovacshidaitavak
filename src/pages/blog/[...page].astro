@@ -1,0 +1,32 @@
+---
+import type { GetStaticPaths } from "astro";
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/wrapper/Section.astro";
+import BlogLista from "@/components/content/BlogLista.astro";
+import { blogBejegyzesek, type Bejegyzes } from "@/utils/bcm.ts";
+import type { Page } from "astro";
+
+// /blog, /blog/2, … – 20 posts a page.
+export const getStaticPaths = (async ({ paginate }) => {
+  const mind = await blogBejegyzesek();
+  return paginate(mind, { pageSize: 20, props: { mind } });
+}) satisfies GetStaticPaths;
+
+const { page, mind } = Astro.props as { page: Page<Bejegyzes>; mind: Bejegyzes[] };
+const lap = page.currentPage > 1 ? ` – ${page.currentPage}. oldal` : "";
+---
+
+<Layout
+  title={`Blog${lap}`}
+  description="Versenyek, eredmények, telepítések és fogások a kovácshidai tavakról – fotókkal együtt. A BCM hírei, a legfrissebb van legfelül."
+>
+  <Section aria-label="Blog">
+    <BlogLista
+      cimke="Blog"
+      cim="Friss a parton."
+      bevezeto="Versenyek, eredmények, telepítések és fogások a tavainkról – fotókkal együtt. A legfrissebb van legfelül."
+      oldal={page}
+      mind={mind}
+    />
+  </Section>
+</Layout>

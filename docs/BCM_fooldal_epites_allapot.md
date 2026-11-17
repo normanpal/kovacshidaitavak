@@ -113,8 +113,33 @@ Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telep
     - **Egyéb:** nincs vízszintes görgetés és nincs konzolhiba; a navban a „Horgászat” aktív. `astro check` 0 hiba, `astro build` hibátlan, a sitemapben ott a három URL.
 - **Hátra:** a tisztázandó kérdések (`docs/BCM_tisztazando.md` 1–4., 9., 11–12.); a végleges szöveget a titkárral közösen kell átnézni.
 
-## Blog (Norman, 2026. 11. 17.) – megtervezve, fejlesztésre vár
+## Blog (Norman, 2026. 11. 17.) – fejlesztés alatt (1. kör kész)
 Terv: `docs/BCM_blog_oldal.md` (Figma `972:306`: lista, bejegyzés galériával és nélküle, lightbox, kategóriaoldal, Blog + lenyíló desktopon és mobilon). Körök a doksi végén.
+
+**1. kör – lista és kategóriaoldal: kész (2026. 11. 17.).**
+- **Oldalak** (`paginate`, 20 / oldal):
+  - `src/pages/blog/[...page].astro`: `/blog`, `/blog/2`…;
+  - `src/pages/blog/kategoria/[kategoria]/[...page].astro`: `/blog/kategoria/[k]`, `…/[k]/2`. Csak a nem üres kategóriákhoz, üres kategóriának nincs oldala (404).
+  - A cím a 2. oldaltól jelzi az oldalszámot.
+- **Adat:**
+  - a séma `kategoria` enumja kiegészült az `egyeb` értékkel; a Keystatic-ben az „Egyéb” a lista végén van, az alapérték „Egyesület”;
+  - a borító a Keystatic-ben kötelező, a sémában opcionális (régi bejegyzések);
+  - `bcm.ts`:
+    - `BLOG_KATEGORIAK`: a sorrend a Figmáé, a leírás mellette (a leírások a `BCM_tisztazando.md` 19. pontjában, a titkárral átnézendők). A `KATEGORIAK` ebből készül, ezért a nav lenyíló sorrendje is a Figmáé lett;
+    - `blogKategoriak()`: a nem üres kategóriák darabszámmal (a chipek forrása, a 3. körben a nav-lenyílóé is);
+    - `blogKep()`: borító → a galéria első fotója → nincs kép;
+    - `kepSzam()`.
+- **`BlogLista.astro`:**
+  - fejléc (`OldalFejlec`) és alatta a kategória-chipek. A chipek linkek, JS nélkül is működnek. Az aktív chipen `aria-current="page"`, a lapozott oldalakon `"true"`;
+  - kiemelt (csak a `/blog` 1. oldalán): kép 3:2 az 1–8. hasábon, kép nélkül a szöveg az 1–8. hasábon. Mobilon „Legfrissebb · kategória · dátum” egy sorban;
+  - évenkénti index az `EvesArchivum` keretével (az „N bejegyzés” az egész év, nem csak a lap). Bélyegkép a 11–12. hasábon, kép nélkül a cím a sor végéig ér. Mobilon címke, H5, képszám, 6 × 4 rem-es kép;
+  - lapozás: „x / y. oldal”, „← Újabb” és „Régebbi →”.
+- **Közös chip-minta** (`patterns.css` › `.chip-sor`, `.chip`): a Telepítések tó-szűrője is ezt használja, a saját CSS-éből a másolat törölve. Előtte–utána mérve: a chipek pixelre ugyanott vannak. A sáv mobilon kap egy fókusznyi belső térközt (27-es szabály, bal oldalon is).
+- **Ellenőrizve** 375 és 1440 px-en, ideiglenes képekkel (borító; csak galéria; kép nélkül), és ideiglenesen 2-es, illetve 1-es lapmérettel (lapozás, `aria-current`, 404). Utána minden visszaállítva.
+  - A chipek fókuszkerete teljes, és a chipsor oldalra görget.
+  - JS nélkül a chipek működnek.
+  - Nincs vízszintes oldalgörgetés. `astro check` 0, a build hibátlan, a sitemapben a `/blog` és a kategóriaoldalak szerepelnek.
+- **Hátra:** 2. kör (bejegyzésoldal; addig a bejegyzés-linkek 404-et adnak), 3. kör (nav lenyíló + 38).
 
 ## Lumos-takarítás, Keystatic, billentyűzet, nav: javítások 30–40 (Norman, 2026. 11. 17.) – később, egy-két új oldal után
 Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. **Összkép rendben:** a `base.css` egyetlen Lumos-tokent sem vesztett, 20 új token jött (skálabővítés, `--number-xl-*`, aláhúzás, fókusz, `--title-gap*`), mind használt és a Lumos mintáját követi; a térközök ~85%-a tokenből jön (395 vs. 68 nyers `rem`); nincs `px` (3 indokolt kivétel) és beégetett szín. Cél: minimalizálás, látvány- és viselkedésváltozás nélkül. Egy commit; előtte terv.

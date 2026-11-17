@@ -70,10 +70,10 @@ const OSZLOPOK = [
         <h2 class="text-style-h2">Korábbi telepítések</h2>
       </div>
       {/* JS only: without it every row shows and there is nothing to filter. */}
-      <div class="telepites-archivum_szuro" role="group" aria-label="Szűrés tó szerint" data-szuro hidden>
-        <button type="button" class="telepites-archivum_gomb text-style-ui" data-to="" aria-pressed="true">Mind</button>
+      <div class="telepites-archivum_szuro chip-sor" role="group" aria-label="Szűrés tó szerint" data-szuro hidden>
+        <button type="button" class="chip text-style-ui" data-to="" aria-pressed="true">Mind</button>
         {tavakLista.map((to) => (
-          <button type="button" class="telepites-archivum_gomb text-style-ui" data-to={to.id} aria-pressed="false">
+          <button type="button" class="chip text-style-ui" data-to={to.id} aria-pressed="false">
             {to.data.nev}
           </button>
         ))}
@@ -157,46 +157,6 @@ const OSZLOPOK = [
     .telepites-archivum_cimke {
       margin-bottom: var(--space-3);
       color: var(--text-2);
-    }
-
-    /* Mobile: one row that scrolls sideways, bleeding to the screen edge. */
-    .telepites-archivum_szuro {
-      display: flex;
-      gap: 0.5rem;
-      overflow-x: auto;
-      margin-inline-end: calc(var(--site-margin) * -1);
-      padding-inline-end: var(--site-margin);
-      scrollbar-width: none;
-      &[hidden] {
-        display: none;
-      }
-      @media (width >= 48rem) {
-        flex-wrap: wrap;
-        overflow: visible;
-        margin-inline-end: 0;
-        padding-inline-end: 0;
-      }
-    }
-
-    .telepites-archivum_gomb {
-      flex: none;
-      padding: 0.5rem 1rem;
-      border: var(--border-width) solid currentcolor;
-      background: none;
-      color: inherit;
-      cursor: pointer;
-      transition:
-        background-color var(--hover-duration) var(--hover-ease),
-        color var(--hover-duration) var(--hover-ease);
-      &[aria-pressed="true"] {
-        background-color: var(--text);
-        color: var(--background);
-      }
-      @media (hover: hover) {
-        &[aria-pressed="false"]:hover {
-          color: var(--brand-500);
-        }
-      }
     }
   }
 </style>

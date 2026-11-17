@@ -525,19 +525,45 @@ export function versenyDatumHosszu(v: Verseny) {
 
 /* Blog */
 
-export const KATEGORIAK: Record<CollectionEntry<"blog">["data"]["kategoria"], string> = {
-  verseny: "Verseny",
-  eredmeny: "Eredmény",
-  felhivas: "Felhívás",
-  egyesulet: "Egyesület",
-  fogas: "Fogás",
-  galeria: "Galéria",
-  telepites: "Telepítés",
-};
+export type Bejegyzes = CollectionEntry<"blog">;
+export type BlogKategoria = Bejegyzes["data"]["kategoria"];
+
+/** Blog categories in display order (chips, nav), each with its one-sentence description
+ *  (the category page lead). "Egyéb" stays last. */
+export const BLOG_KATEGORIAK: { slug: BlogKategoria; nev: string; leiras: string }[] = [
+  { slug: "verseny", nev: "Verseny", leiras: "Versenykiírások, nevezési tudnivalók és beszámolók. Az eredmények külön kategóriában." },
+  { slug: "eredmeny", nev: "Eredmény", leiras: "Versenyeredmények, helyezések és mérlegelések, évről évre." },
+  { slug: "telepites", nev: "Telepítés", leiras: "A telepítések képei és részletei. A teljes lista a Telepítések oldalon." },
+  { slug: "fogas", nev: "Fogás", leiras: "Szép fogások a tavainkról: hal, súly, hely, csali." },
+  { slug: "felhivas", nev: "Felhívás", leiras: "Fontos tudnivalók: munkanapok, lezárások, változások a tavakon." },
+  { slug: "egyesulet", nev: "Egyesület", leiras: "A BCM hírei: fejlesztések, közgyűlés, tagság." },
+  { slug: "galeria", nev: "Galéria", leiras: "Képek a partról: évszakok, tavak, horgásznapok." },
+  { slug: "egyeb", nev: "Egyéb", leiras: "Ami máshová nem fér: hírek a BCM-ről és a tavakról." },
+];
+
+export const KATEGORIAK = Object.fromEntries(BLOG_KATEGORIAK.map((k) => [k.slug, k.nev])) as Record<
+  BlogKategoria,
+  string
+>;
 
 export async function blogBejegyzesek() {
   return (await getCollection("blog")).sort((a, b) => b.data.datum.localeCompare(a.data.datum));
 }
+
+/** The categories that have posts, in display order, with their post count:
+ *  one source for the category chips and the nav's Blog menu. */
+export async function blogKategoriak() {
+  const lista = await blogBejegyzesek();
+  return BLOG_KATEGORIAK.map((k) => ({ ...k, db: lista.filter((b) => b.data.kategoria === k.slug).length })).filter(
+    (k) => k.db > 0,
+  );
+}
+
+/** The post's picture for lists: the cover, else the first gallery photo, else none. */
+export const blogKep = (b: Bejegyzes) => b.data.borito ?? b.data.galeria?.[0]?.kep;
+
+/** Number of gallery photos. */
+export const kepSzam = (b: Bejegyzes) => b.data.galeria?.length ?? 0;
 
 /* FAQ */
 

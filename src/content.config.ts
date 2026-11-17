@@ -249,6 +249,7 @@ const blog = defineCollection({
         "fogas",
         "galeria",
         "telepites",
+        "egyeb",
       ]),
       kivonat: z.string(),
       borito: image().optional(),

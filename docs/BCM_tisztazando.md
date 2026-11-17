@@ -32,6 +32,15 @@ Forrás: a mostani oldal, https://www.kovacshidaitavak.hu/horgaszrend (hatályos
 16. **Telepítések – 2022. november 9.:** „2–3 kg közötti egyedsúllyal” – az új oldal átlagsúly-tartományként mutatja („á. 2–3 kg”). Rendben így?
 17. **Telepítések – 2022. március 11. és 2021. október 26.:** a szöveg nem nevezi meg a tavat („tavaiba”, „tavainkba”), az új oldal „Tavaink”-ot ír. Ismert-e a tavankénti megosztás?
 18. **Vendégház – érkezés és távozás időpontja:** a foglaltsági naptár és a Keystatic súgója szerint érkezés napján 14.00-tól, távozás napján 11.00-ig foglalt. A titkárral egyeztetendő, és egyezzen a Szállás oldal „Érkezés és távozás” szabályával.
+19. **Blog – a kategóriák egymondatos leírása** (a kategóriaoldal bevezetője; a kódban, `src/utils/bcm.ts` › `BLOG_KATEGORIAK`). A titkárral átnézendő:
+    - Verseny: „Versenykiírások, nevezési tudnivalók és beszámolók. Az eredmények külön kategóriában.”
+    - Eredmény: „Versenyeredmények, helyezések és mérlegelések, évről évre.”
+    - Telepítés: „A telepítések képei és részletei. A teljes lista a Telepítések oldalon.”
+    - Fogás: „Szép fogások a tavainkról: hal, súly, hely, csali.”
+    - Felhívás: „Fontos tudnivalók: munkanapok, lezárások, változások a tavakon.”
+    - Egyesület: „A BCM hírei: fejlesztések, közgyűlés, tagság.”
+    - Galéria: „Képek a partról: évszakok, tavak, horgásznapok.”
+    - Egyéb: „Ami máshová nem fér: hírek a BCM-ről és a tavakról.”
 
 ## Titkári útmutatóba (Keystatic)
 - **Számozott pontok a szabályzatokban:** a pontok „szám + nem törő szóköz + szöveg” bekezdések, nem számozott listák. Új pontnál a számot kézzel kell beírni, és ne a „Számozott lista” gombot használd, mert az 1-től újraszámozza a pontokat. (Később érdemes kényelmesebb megoldást keresni.)

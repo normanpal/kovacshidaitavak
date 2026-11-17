@@ -1,0 +1,437 @@
+---
+import type { Page } from "astro";
+import Img from "@/components/media/Img.astro";
+import EvesArchivum from "@/components/content/EvesArchivum.astro";
+import OldalFejlec from "@/components/content/OldalFejlec.astro";
+import {
+  blogKategoriak,
+  blogKep,
+  kepSzam,
+  KATEGORIAK,
+  parseYmd,
+  datumHosszu,
+  HONAPOK_ROVID,
+  type Bejegyzes,
+  type BlogKategoria,
+} from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Label over the title, e.g. "Blog · Kategória". */
+  cimke: string;
+  /** Page title (H1). */
+  cim: string;
+  /** Lead under the title. */
+  bevezeto?: string;
+  /** This page of the list (Astro `paginate`, 20 posts a page). */
+  oldal: Page<Bejegyzes>;
+  /** Every post of the list (all pages), for the per-year counts. */
+  mind: Bejegyzes[];
+  /** The category of a category page; omitted on `/blog`. */
+  kategoria?: BlogKategoria;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, cimke, cim, bevezeto, oldal, mind, kategoria, class: className } = Astro.props;
+
+const kategoriak = await blogKategoriak();
+// The first page of /blog shows its newest post big; the rest go in the yearly index.
+const elsoLap = oldal.currentPage === 1;
+const kiemelt = !kategoria && elsoLap ? oldal.data[0] : undefined;
+const sorok = kiemelt ? oldal.data.slice(1) : oldal.data;
+
+// The active chip: "page" on the very page it links to, "true" on its later pages (as the nav).
+const aktiv = (slug?: BlogKategoria) => (slug === kategoria ? (elsoLap ? "page" : "true") : undefined);
+
+const ev = (b: Bejegyzes) => parseYmd(b.data.datum).y;
+const evek = [...new Set(sorok.map(ev))];
+const OSZLOPOK = [
+  { cim: "Dátum", hasab: "1 / span 2" },
+  { cim: "Kategória", hasab: "3 / span 2" },
+  { cim: "Bejegyzés", hasab: "5 / span 5" },
+];
+const fotok = (b: Bejegyzes) => (kepSzam(b) > 0 ? `${kepSzam(b)} fotó` : undefined);
+const sor = (b: Bejegyzes) => {
+  const d = parseYmd(b.data.datum);
+  return {
+    b,
+    href: `/blog/${b.id}`,
+    nap: String(d.d).padStart(2, "0"),
+    napRovid: d.d,
+    honap: HONAPOK_ROVID[d.m - 1],
+    kategoria: KATEGORIAK[b.data.kategoria],
+    kep: blogKep(b),
+    fotok: fotok(b),
+  };
+};
+const kiemeltKep = kiemelt && blogKep(kiemelt);
+---
+
+{render && (
+  <div class:list={["blog-lista_wrap", className]}>
+    {/* The header is part of the list: the category chips sit right under its lead. */}
+    <OldalFejlec cimke={cimke} cim={cim} bevezeto={bevezeto} />
+    {kategoriak.length > 0 && (
+      <nav class="blog-lista_kategoriak" aria-label="Kategóriák">
+        <div class="chip-sor">
+          <a class="chip text-style-ui" href="/blog" aria-current={aktiv(undefined)}>Mind</a>
+          {kategoriak.map((k) => (
+            <a class="chip text-style-ui" href={`/blog/kategoria/${k.slug}`} aria-current={aktiv(k.slug)}>
+              {k.nev}
+            </a>
+          ))}
+        </div>
+      </nav>
+    )}
+
+    {kiemelt && (
+      <article class:list={["blog-lista_kiemelt", !kiemeltKep && "is-kep-nelkul"]}>
+        {kiemeltKep && (
+          <a class="blog-lista_kiemelt_kep" href={`/blog/${kiemelt.id}`} tabindex="-1" aria-hidden="true">
+            <Img
+              src={kiemeltKep}
+              alt=""
+              variant="constrained"
+              width={1280}
+              height={853}
+              sizes="(min-width: 48rem) 66vw, 100vw"
+              loading="eager"
+            />
+          </a>
+        )}
+        <div class="blog-lista_kiemelt_szoveg">
+          <p class="blog-lista_kiemelt_fej text-style-eyebrow">
+            <span class="blog-lista_cimke">Legfrissebb</span>
+            <span class="blog-lista_meta">
+              {KATEGORIAK[kiemelt.data.kategoria]} · {datumHosszu(parseYmd(kiemelt.data.datum))}
+            </span>
+          </p>
+          <h2 class="blog-lista_kiemelt_cim text-style-h3">
+            <a class="blog-lista_link" href={`/blog/${kiemelt.id}`}>{kiemelt.data.cim}</a>
+          </h2>
+          <p class="blog-lista_kiemelt_kivonat">{kiemelt.data.kivonat}</p>
+          {fotok(kiemelt) && <p class="blog-lista_fotok text-style-small">{fotok(kiemelt)}</p>}
+          <span class="blog-lista_tovabb text-style-ui" aria-hidden="true">
+            Tovább <span class="arrow" aria-hidden="true">→</span>
+          </span>
+        </div>
+      </article>
+    )}
+
+    <div class="blog-lista_index">
+      {evek.map((e) => (
+        <EvesArchivum ev={e} osszesito={`${mind.filter((b) => ev(b) === e).length} bejegyzés`} oszlopok={OSZLOPOK}>
+          {sorok
+            .filter((b) => ev(b) === e)
+            .map(sor)
+            .map((s) => (
+              <article class:list={["archivum_sor blog-lista_sor", !s.kep && "is-kep-nelkul"]} role="row">
+                <span class="archivum_datum" role="cell">
+                  <span class="text-style-h3 tabular-nums">{s.nap}</span>
+                  <span class="archivum_datum_honap text-style-eyebrow">{s.honap}</span>
+                </span>
+                <span class="blog-lista_sor_kategoria" role="cell" style="--_hasab: 3 / span 2">
+                  <a class="blog-lista_kategoria text-style-ui" href={`/blog/kategoria/${s.b.data.kategoria}`}>
+                    {s.kategoria}
+                  </a>
+                  {s.fotok && <span class="blog-lista_fotok text-style-small">{s.fotok}</span>}
+                </span>
+                <span class="blog-lista_sor_fo" role="cell">
+                  <span class="blog-lista_sor_meta text-style-eyebrow">
+                    {s.napRovid}. {s.honap} · {s.kategoria}
+                  </span>
+                  <h4 class="blog-lista_sor_cim text-style-h5">
+                    <a class="blog-lista_link" href={s.href}>{s.b.data.cim}</a>
+                  </h4>
+                  <span class="blog-lista_sor_kivonat text-style-small">{s.b.data.kivonat}</span>
+                  {s.fotok && <span class="blog-lista_sor_fotok text-style-small">{s.fotok}</span>}
+                </span>
+                {s.kep && (
+                  <a class="blog-lista_sor_kep" href={s.href} tabindex="-1" aria-hidden="true" role="cell" style="--_hasab: 11 / span 2">
+                    <Img
+                      src={s.kep}
+                      alt=""
+                      variant="constrained"
+                      width={400}
+                      height={267}
+                      sizes="(min-width: 48rem) 16vw, 6rem"
+                    />
+                  </a>
+                )}
+              </article>
+            ))}
+        </EvesArchivum>
+      ))}
+    </div>
+
+    <nav class="blog-lista_lapozas" aria-label="Lapozás">
+      <p class="text-style-small tabular-nums">{oldal.currentPage} / {oldal.lastPage}. oldal</p>
+      <div class="blog-lista_lapozas_linkek">
+        {oldal.url.prev && (
+          <a class="link text-style-ui" href={oldal.url.prev}>
+            <span aria-hidden="true">←</span> Újabb bejegyzések
+          </a>
+        )}
+        {oldal.url.next && (
+          <a class="link text-style-ui" href={oldal.url.next}>
+            Régebbi bejegyzések <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        )}
+      </div>
+    </nav>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .blog-lista_wrap {
+      width: 100%;
+    }
+
+    /* As far from the lead as the header's in-page links (OldalFejlec). */
+    .blog-lista_kategoriak {
+      margin-top: var(--space-7);
+      @media (width >= 64rem) {
+        margin-top: var(--space-8);
+      }
+    }
+
+    .blog-lista_link {
+      text-decoration: none;
+      transition: color var(--hover-duration) var(--hover-ease);
+      @media (hover: hover) {
+        &:hover {
+          color: var(--brand-500);
+        }
+      }
+    }
+
+    .blog-lista_fotok {
+      color: var(--text-2);
+    }
+
+    /* Newest post: picture 3:2 in columns 1–8, text in 9–12; without a picture the text
+       takes columns 1–8. The whole card is the title link. */
+    .blog-lista_kiemelt {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-5);
+      margin-top: var(--space-7);
+      padding-top: var(--space-7);
+      border-top: var(--border-width) solid currentcolor;
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+      .blog-lista_link::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      @media (hover: hover) {
+        &:hover .blog-lista_link {
+          color: var(--brand-500);
+        }
+      }
+    }
+
+    .blog-lista_kiemelt_kep {
+      display: block;
+      aspect-ratio: 3 / 2;
+      overflow: hidden;
+      & img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      @media (width >= 48rem) {
+        grid-column: 1 / span 8;
+      }
+    }
+
+    .blog-lista_kiemelt_szoveg {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      @media (width >= 48rem) {
+        grid-column: 9 / -1;
+        .is-kep-nelkul & {
+          grid-column: 1 / span 8;
+        }
+      }
+    }
+
+    /* "Legfrissebb · Telepítés · 2026. november 4." on one line on mobile; from 48rem
+       the label stands alone at the top, the category and date lower down. */
+    .blog-lista_kiemelt_fej {
+      color: var(--text-2);
+      .blog-lista_cimke::after {
+        content: " · ";
+      }
+      @media (width >= 48rem) {
+        display: flex;
+        flex-direction: column;
+        row-gap: var(--space-8);
+        .blog-lista_cimke::after {
+          content: none;
+        }
+      }
+    }
+
+    .blog-lista_kiemelt_cim {
+      margin-top: var(--title-gap-small);
+    }
+
+    .blog-lista_kiemelt_kivonat {
+      margin-top: var(--title-gap);
+      max-width: 45ch;
+    }
+
+    .blog-lista_kiemelt_szoveg .blog-lista_fotok {
+      margin-top: var(--space-4);
+    }
+
+    .blog-lista_tovabb {
+      margin-top: var(--space-6);
+      @media (width >= 48rem) {
+        margin-top: auto;
+        padding-top: var(--space-6);
+        text-decoration-line: underline;
+        text-underline-offset: var(--link-underline-offset);
+      }
+    }
+
+    .blog-lista_index {
+      margin-top: calc(var(--space-8) + var(--space-6));
+      @media (width >= 48rem) {
+        .blog-lista_kiemelt + & {
+          margin-top: calc(var(--space-8) * 2);
+        }
+      }
+    }
+
+    /* A row of the yearly index, on the archive's shared row (EvesArchivum).
+       Mobile: label, title, photo count, the 6 × 4 rem picture on the right.
+       From 48rem: date | category | title + excerpt | picture 3:2 in columns 11–12. */
+    .archivum_sor.blog-lista_sor {
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: var(--space-4);
+      padding-block: var(--space-4);
+      .archivum_datum,
+      .blog-lista_sor_kategoria,
+      .blog-lista_sor_kivonat {
+        display: none;
+      }
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        align-items: start;
+        padding-block: var(--space-5);
+        .archivum_datum,
+        .blog-lista_sor_kategoria {
+          display: flex;
+        }
+        .blog-lista_sor_kivonat {
+          display: block;
+        }
+      }
+    }
+
+    .blog-lista_sor_kategoria {
+      flex-direction: column;
+      align-items: start;
+      gap: var(--space-1);
+    }
+
+    .blog-lista_kategoria {
+      text-decoration: none;
+      @media (hover: hover) {
+        &:hover {
+          color: var(--brand-500);
+        }
+      }
+    }
+
+    .blog-lista_sor_fo {
+      grid-column: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      @media (width >= 48rem) {
+        grid-column: 5 / span 5;
+        /* No picture: the title may run to the right edge; the excerpt keeps its width. */
+        .is-kep-nelkul > & {
+          grid-column: 5 / -1;
+        }
+      }
+    }
+
+    .blog-lista_sor_meta {
+      margin-bottom: var(--title-gap-small);
+      color: var(--text-2);
+      @media (width >= 48rem) {
+        display: none;
+      }
+    }
+
+    /* H5 on mobile, H4 from 48rem. */
+    .blog-lista_sor_cim {
+      @media (width >= 48rem) {
+        font-family: var(--h4-font-family);
+        font-size: var(--h4);
+        font-weight: var(--h4-font-weight);
+        line-height: var(--h4-line-height);
+        letter-spacing: var(--h4-letter-spacing);
+      }
+    }
+
+    .blog-lista_sor_kivonat {
+      max-width: 60ch;
+      margin-top: var(--title-gap-small);
+    }
+
+    .blog-lista_sor_fotok {
+      margin-top: var(--title-gap-small);
+      color: var(--text-2);
+      @media (width >= 48rem) {
+        display: none;
+      }
+    }
+
+    .blog-lista_sor_kep {
+      grid-column: 2;
+      grid-row: 1 / span 4;
+      display: block;
+      width: 6rem;
+      aspect-ratio: 3 / 2;
+      overflow: hidden;
+      & img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      @media (width >= 48rem) {
+        grid-row: 1;
+        width: 100%;
+      }
+    }
+
+    .blog-lista_lapozas {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-4);
+      margin-top: var(--space-7);
+    }
+
+    .blog-lista_lapozas_linkek {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4) var(--space-6);
+    }
+  }
+</style>

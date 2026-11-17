@@ -445,6 +445,7 @@ export default config({
             { label: "Fogás", value: "fogas" },
             { label: "Galéria", value: "galeria" },
             { label: "Telepítés", value: "telepites" },
+            { label: "Egyéb", value: "egyeb" },
           ],
           defaultValue: "egyesulet",
         }),
@@ -454,7 +455,9 @@ export default config({
           validation: { isRequired: true },
         }),
         // Nincs directory: a borítókép/galériakép a bejegyzés saját mappájába kerül.
-        borito: fields.image({ label: "Borítókép" }),
+        // Required here only: old, migrated posts may have none (the schema keeps it
+        // optional; the lists then fall back to the first gallery photo, or no image).
+        borito: fields.image({ label: "Borítókép", validation: { isRequired: true } }),
         galeria: fields.array(
           fields.object({
             kep: fields.image({ label: "Kép" }),

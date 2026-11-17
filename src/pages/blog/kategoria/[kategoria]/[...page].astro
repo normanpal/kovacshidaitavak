@@ -1,0 +1,35 @@
+---
+import type { GetStaticPaths, Page } from "astro";
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/wrapper/Section.astro";
+import BlogLista from "@/components/content/BlogLista.astro";
+import { blogBejegyzesek, blogKategoriak, type Bejegyzes, type BlogKategoria } from "@/utils/bcm.ts";
+
+// /blog/kategoria/[k], /blog/kategoria/[k]/2, … – only categories that have posts.
+export const getStaticPaths = (async ({ paginate }) => {
+  const osszes = await blogBejegyzesek();
+  return (await blogKategoriak()).flatMap((k) => {
+    const mind = osszes.filter((b) => b.data.kategoria === k.slug);
+    return paginate(mind, {
+      pageSize: 20,
+      params: { kategoria: k.slug },
+      props: { mind, nev: k.nev, leiras: k.leiras },
+    });
+  });
+}) satisfies GetStaticPaths;
+
+const { page, mind, nev, leiras } = Astro.props as {
+  page: Page<Bejegyzes>;
+  mind: Bejegyzes[];
+  nev: string;
+  leiras: string;
+};
+const kategoria = Astro.params.kategoria as BlogKategoria;
+const lap = page.currentPage > 1 ? ` – ${page.currentPage}. oldal` : "";
+---
+
+<Layout title={`${nev} · Blog${lap}`} description={leiras}>
+  <Section aria-label={`Blog – ${nev}`}>
+    <BlogLista cimke="Blog · Kategória" cim={nev} bevezeto={leiras} oldal={page} mind={mind} kategoria={kategoria} />
+  </Section>
+</Layout>
