@@ -48,3 +48,4 @@ Forrás: a mostani oldal, https://www.kovacshidaitavak.hu/horgaszrend (hatályos
 - **Sorrend mező** (pl. árak): ez határozza meg a helyet a listában.
 - **„Frissítve” dátum** az árakhoz: kézzel kell átírni, ha árat módosítasz.
 - **Foglaltság – vendégház:** foglalásonként érkezés és távozás dátuma; nevet, telefonszámot ne írj bele (nyilvános). Mentés előtt a „Frissítve” dátumot állítsd a mai napra – az oldalon ez jelenik meg.
+- **Mentés és az „Unsaved” jelzés:** az „Unsaved” (lila) jelzés csak a megnyitott bejegyzésben látszik; a listában nincs jelölés, ezért szerkesztés után mindig nyomd meg a Save gombot, mielőtt továbblépsz. A mentetlen változás csak ezen a gépen és ebben a böngészőben marad meg, és csak mentés után kerül fel a honlapra. *(Megjegyzés: a 36-os (magyar nyelv) után a gombnevet igazítani (Save → Mentés).)*
