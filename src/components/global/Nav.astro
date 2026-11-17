@@ -11,9 +11,7 @@ import {
   telepitesek,
   parseYmd,
   datumPontos,
-  blogBejegyzesek,
-  KATEGORIAK,
-  szam,
+  blogKategoriak,
 } from "@/utils/bcm.ts";
 import NyitvaJelzes from "@/components/global/NyitvaJelzes.astro";
 
@@ -30,21 +28,17 @@ const napijegy = await napijegyTol();
 // The 24-hour price in the mega menu preview: src/content/arlista/24-oras-sportjegy.yaml.
 const ejszakai = (await arlista("napijegy-sport")).find((t) => t.id === "24-oras-sportjegy")?.data;
 const utolso = (await telepitesek())[0];
-const bejegyzesek = await blogBejegyzesek();
-const kategoriak = Object.entries(KATEGORIAK)
-  .map(([slug, nev]) => ({
-    slug,
-    nev,
-    db: bejegyzesek.filter((b) => b.data.kategoria === slug).length,
-  }))
-  .filter((k) => k.db > 0);
+// The Blog menu: the same non-empty categories and counts as the blog's chips.
+const kategoriak = await blogKategoriak();
+const osszes = kategoriak.reduce((n, k) => n + k.db, 0);
 
 /**
  * A submenu item. `csoport`: in the mega menu the item goes in a smaller row under the
  * big ones, side by side with the rest of its group, under the group's name (desktop).
  * Grouped items come last, so the one array gives the same order on desktop and mobile.
+ * `db`: a count shown on the right of the row instead of the note (Blog menu).
  */
-type Sub = { href: string; label: string; note: string; preview?: string; csoport?: string };
+type Sub = { href: string; label: string; note?: string; db?: number; preview?: string; csoport?: string };
 type Item = {
   label: string;
   href?: string;
@@ -85,12 +79,8 @@ const menu: Item[] = [
     label: "Blog",
     panel: "drop",
     items: [
-      { href: "/blog", label: "Összes bejegyzés", note: "Hírek és galéria" },
-      ...kategoriak.map((k) => ({
-        href: `/blog/kategoria/${k.slug}`,
-        label: k.nev,
-        note: `${szam(k.db, 0)} bejegyzés`,
-      })),
+      { href: "/blog", label: "Összes bejegyzés", db: osszes },
+      ...kategoriak.map((k) => ({ href: `/blog/kategoria/${k.slug}`, label: k.nev, db: k.db })),
     ],
   },
   {
@@ -112,6 +102,12 @@ const jelenlegi = (item: Item) => {
   if (item.href && path === item.href) return "page";
   const aktiv = (item.href && isCurrent(item.href)) || (item.items ?? []).some((s) => isCurrent(s.href));
   return aktiv ? "true" : undefined;
+};
+// In a panel only the closest match is current: on /blog/kategoria/fogas "Fogás", not
+// also "Összes bejegyzés" (/blog). "page" on its own page, "true" below it (later pages).
+const aktivAlpont = (items: Sub[]) => {
+  const talalat = items.filter((s) => isCurrent(s.href)).sort((a, b) => b.href.length - a.href.length)[0];
+  return (sub: Sub) => (sub === talalat ? (path === sub.href ? "page" : "true") : undefined);
 };
 const nr = (i: number) => String(i + 1).padStart(2, "0");
 // The ungrouped items (the big rows), then each group in order of first appearance.
@@ -203,9 +199,9 @@ const csoportok = (items: Sub[]) =>
                                   {csoport.items.map((sub, j) => (
                                     <li>
                                       <a
-                                        class="nav_sub_link"
+                                        class:list={["nav_sub_link", sub.db !== undefined && "is-szamlalo"]}
                                         href={sub.href}
-                                        aria-current={isCurrent(sub.href) ? "page" : undefined}
+                                        aria-current={aktivAlpont(item.items!)(sub)}
                                         data-preview={sub.preview}
                                       >
                                         <span class="nav_sub_nr text-style-eyebrow">{nr(j)}</span>
@@ -213,7 +209,13 @@ const csoportok = (items: Sub[]) =>
                                           {sub.label}
                                           <span class="nav_sub_arrow" aria-hidden="true"> <span class="arrow">→</span></span>
                                         </span>
-                                        <span class="nav_sub_note text-style-eyebrow">{sub.note}</span>
+                                        {sub.db !== undefined ? (
+                                          <span class="nav_sub_db text-style-eyebrow tabular-nums">
+                                            {sub.db}<span class="sr-only"> bejegyzés</span>
+                                          </span>
+                                        ) : (
+                                          <span class="nav_sub_note text-style-eyebrow">{sub.note}</span>
+                                        )}
                                       </a>
                                     </li>
                                   ))}
@@ -276,11 +278,13 @@ const csoportok = (items: Sub[]) =>
       syncOverlay();
     };
 
+    // Desktop: the page darkens under the mega menu and under the drop-downs alike (38.).
+    // Switching panels opens the new one in the same task, so the overlay does not blink.
     const syncOverlay = () => {
-      const megaOpen = nav.querySelector(
-        ".has-mega > [aria-expanded='true']",
+      const panelOpen = nav.querySelector(
+        ":is(.has-mega, .has-drop) > [aria-expanded='true']",
       );
-      if (overlay) overlay.hidden = !(desktop.matches && megaOpen);
+      if (overlay) overlay.hidden = !(desktop.matches && panelOpen);
     };
 
     // Opening shows the sheet at once and lets CSS slide it in. Closing plays the
@@ -758,8 +762,18 @@ const csoportok = (items: Sub[]) =>
         grid-column: 1;
         color: var(--text-2);
       }
-      &[aria-current="page"] .nav_sub_label {
+      &[aria-current] .nav_sub_label {
         color: var(--brand-500);
+      }
+    }
+
+    /* Blog menu (Figma 976:320, 976:403): one line a row, the count on the right. */
+    .nav_sub_link.is-szamlalo {
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: baseline;
+      .nav_sub_db {
+        grid-column: 2;
+        color: var(--text-2);
       }
     }
 
@@ -851,7 +865,7 @@ const csoportok = (items: Sub[]) =>
             &:is(:hover, :focus-visible) .nav_sub_arrow {
               display: none;
             }
-            &[aria-current="page"] .nav_sub_label {
+            &[aria-current] .nav_sub_label {
               color: var(--brand-500);
             }
           }
@@ -909,6 +923,14 @@ const csoportok = (items: Sub[]) =>
           @media (hover: hover) {
             &:hover .nav_sub_label {
               color: var(--brand-500);
+            }
+          }
+          /* 52 px rows (16 + 20 + 16), no arrow. */
+          &.is-szamlalo {
+            display: grid;
+            padding-block: 1rem;
+            .nav_sub_arrow {
+              display: none;
             }
           }
         }

@@ -113,7 +113,7 @@ Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telep
     - **Egyéb:** nincs vízszintes görgetés és nincs konzolhiba; a navban a „Horgászat” aktív. `astro check` 0 hiba, `astro build` hibátlan, a sitemapben ott a három URL.
 - **Hátra:** a tisztázandó kérdések (`docs/BCM_tisztazando.md` 1–4., 9., 11–12.); a végleges szöveget a titkárral közösen kell átnézni.
 
-## Blog (Norman, 2026. 11. 17.) – fejlesztés alatt (1–2. kör kész)
+## Blog (Norman, 2026. 11. 17.) – kész (1–3. kör)
 Terv: `docs/BCM_blog_oldal.md` (Figma `972:306`: lista, bejegyzés galériával és nélküle, lightbox, kategóriaoldal, Blog + lenyíló desktopon és mobilon). Körök a doksi végén.
 
 **1. kör – lista és kategóriaoldal: kész (2026. 11. 17.).**
@@ -161,7 +161,13 @@ Terv: `docs/BCM_blog_oldal.md` (Figma `972:306`: lista, bejegyzés galériával 
   - JS nélkül: a rácsképek sima linkek a nagy fájlra, a kapcsolódók és a „← Blog” sima linkek (a markupban ellenőrizve);
   - `og:image` a 3 esetben helyes (buildben is); nincs vízszintes görgetés, nincs konzolhiba; `astro check` 0, a build hibátlan, a sitemapben mind az 5 bejegyzésoldal.
   - Nem próbáltam: a kapcsolódók 0 vagy 2 elemes esetét élőben (5 bejegyzés van; a kód a hosszra szűr), és valódi érintéses eszközt.
-- **Hátra:** 3. kör (nav lenyíló + 38).
+**3. kör – nav Blog + lenyíló és a 38-as javítás: kész (2026. 11. 17.).** Figma `976:320`, mobil `976:403`.
+- **Egy adatforrás:** a Nav a `blogKategoriak()`-ből építi a lenyílót, ugyanabból, mint a chipeket (a saját számolás törölve). Az „Összes bejegyzés” mellett az összes bejegyzés száma áll.
+- **Sorok:** a Blog almenüpontjai `db`-t kapnak megjegyzés helyett (`.nav_sub_link.is-szamlalo`): egy sor, balra a név, jobbra a szám (`--text-2`, táblázatos számok; felolvasva „5 bejegyzés”). Desktopon 52 px-es sorok (+ 1 px vonal) nyíl nélkül, a cella szélességében; mobilon a menülap behúzott soraiban. A Kapcsolat + lenyíló változatlan.
+- **Aktív almenüpont (talált hiba):** a menü előtagra illesztett, így a `/blog/kategoria/fogas` oldalon az „Összes bejegyzés” is zöld volt. Most egy panelben csak a legpontosabban illeszkedő pont aktív: a saját oldalán `aria-current="page"`, alatta (lapozott oldal, bejegyzés) `"true"`; mindkettő zöld. Bejegyzésoldalon az „Összes bejegyzés” az aktív.
+- **38.:** a `syncOverlay()` a `.has-drop` nyitott állapotára is bekapcsolja a sötétítést (desktopon). Váltáskor az új panel ugyanabban a lépésben nyílik, így nem villan.
+- **Ellenőrizve:** 1440 px-en Blog, Kapcsolat nyitva → sötétítés; Blog → Kapcsolat váltás közben is marad; Esc zár, a fókusz a gombra kerül, a sötétítés eltűnik; a háttérre kattintás zár. 375 px-en a mobil menülap Blog sorai a Figma szerint, sötétítés nincs, nincs vízszintes görgetés. Az aktív almenüpont a `/blog`, `/blog/kategoria/fogas`, egy bejegyzés, `/horgaszrend`, `/arak`, `/kapcsolat` oldalon helyes. Nincs konzolhiba, `astro check` 0, a build hibátlan.
+- **Hátra a Blogból:** a végső ellenőrzés (billentyűzet, JS nélkül, sitemap) a körökben megvolt; a régi URL-ek átirányítása (`_redirects`) a webstratégia szerint, külön.
 
 ## Lumos-takarítás, Keystatic, billentyűzet, nav: javítások 30–40 (Norman, 2026. 11. 17.) – később, egy-két új oldal után
 Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. **Összkép rendben:** a `base.css` egyetlen Lumos-tokent sem vesztett, 20 új token jött (skálabővítés, `--number-xl-*`, aláhúzás, fókusz, `--title-gap*`), mind használt és a Lumos mintáját követi; a térközök ~85%-a tokenből jön (395 vs. 68 nyers `rem`); nincs `px` (3 indokolt kivétel) és beégetett szín. Cél: minimalizálás, látvány- és viselkedésváltozás nélkül. Egy commit; előtte terv.
@@ -191,6 +197,7 @@ Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. 
 
 38. **Lenyílók sötétítése desktopon (Norman, 2026. 11. 17.):** a Kapcsolat + (és a megépülő Blog +) lenyíló nyitásakor ugyanaz a sötétítő háttér jelenjen meg, mint a Horgászat-megamenünél (`.nav_overlay`, grafit 40%). Ma a `syncOverlay()` csak a `.has-mega` nyitott állapotára kapcsolja be; a lenyílókra (`.drop`) is kell. A háttérre kattintás zár (ma is zár kívül kattintásra), az Esc változatlan. A panel kerete marad a mostani `--border` (20%) – a Figmában (`976:320`, `877:280`) is erre igazítva.
     - Ellenőrzés 1440 px-en: Horgászat, Blog, Kapcsolat nyitva → sötétítés; másik lenyíló nyitásakor nem villan; zárás után eltűnik; mobilon nincs változás.
+    - **Kész (2026. 11. 17., Blog 3. kör)** – részletek a Blog szakaszban.
 
 39. **Szabályzat-oldalak, mobil tartalomjegyzék: oldalra görgethető (Norman, 2026. 11. 17., nem szándékos).** A ragadós „Tartalom +” sáv (`SzabalyzatOldal.astro` › `.szabalyzat_toc-mobil`) mobilon vízszintesen is elgörgethető.
     - Valószínű ok: nyitott állapotban `overflow-y: auto` van rajta, ami a CSS szerint a vízszintes irányt is `auto`-ra állítja, így bármi, ami pár pixellel szélesebb a sávnál, vízszintes görgetést ad. Előbb mérd meg, melyik elem lóg ki (pl. az aktív link behúzása, a hosszú fejezetcímek, a „+” forgatása, a szegélyek), és azt javítsd; mellé `overflow-x: clip` a sávra, hogy ne fordulhasson elő újra.
