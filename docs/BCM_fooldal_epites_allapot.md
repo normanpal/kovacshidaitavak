@@ -116,7 +116,7 @@ Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telep
 ## Blog (Norman, 2026. 11. 17.) – megtervezve, fejlesztésre vár
 Terv: `docs/BCM_blog_oldal.md` (Figma `972:306`: lista, bejegyzés galériával és nélküle, lightbox, kategóriaoldal, Blog + lenyíló desktopon és mobilon). Körök a doksi végén.
 
-## Lumos-takarítás, Keystatic, billentyűzet, nav: javítások 30–39 (Norman, 2026. 11. 17.) – később, egy-két új oldal után
+## Lumos-takarítás, Keystatic, billentyűzet, nav: javítások 30–40 (Norman, 2026. 11. 17.) – később, egy-két új oldal után
 Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. **Összkép rendben:** a `base.css` egyetlen Lumos-tokent sem vesztett, 20 új token jött (skálabővítés, `--number-xl-*`, aláhúzás, fókusz, `--title-gap*`), mind használt és a Lumos mintáját követi; a térközök ~85%-a tokenből jön (395 vs. 68 nyers `rem`); nincs `px` (3 indokolt kivétel) és beégetett szín. Cél: minimalizálás, látvány- és viselkedésváltozás nélkül. Egy commit; előtte terv.
 
 30. **Halott utility-k (~400 sor):** a `utilities.css` teljes `col-span-*` / `col-start-*` / `row-start-*` készlete (`-sm-`, `-md-`, `-lg-` változatokkal) törlendő. Egyetlen használat: `Nav.astro` › `<NyitvaJelzes class="col-span-lg-4" />` → a komponens saját CSS-ébe. Előtte keresés az egész `src`-ben; a `.tabular-nums` és a `.background-3` marad.
@@ -148,6 +148,8 @@ Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. 
     - Valószínű ok: nyitott állapotban `overflow-y: auto` van rajta, ami a CSS szerint a vízszintes irányt is `auto`-ra állítja, így bármi, ami pár pixellel szélesebb a sávnál, vízszintes görgetést ad. Előbb mérd meg, melyik elem lóg ki (pl. az aktív link behúzása, a hosszú fejezetcímek, a „+” forgatása, a szegélyek), és azt javítsd; mellé `overflow-x: clip` a sávra, hogy ne fordulhasson elő újra.
     - Zárt állapotban is nézd meg (a sáv és a `summary`), és mindhárom oldalon (Horgászrend, Házirend, Alapszabály).
     - Ellenőrzés 375 és 320 px-en, valódi érintéses görgetéssel is: a sáv csak függőlegesen görget (nyitva), oldalra semmi nem mozdul; a desktop tartalomjegyzék változatlan.
+
+40. **Egy lightbox az egész oldalon (Norman, 2026. 11. 17.):** a blog lightboxa (Figma `976:306`, `976:313`: grafit háttér, „3 / 14”, „Bezárás ×”, vágatlan fotó, képaláírás, „← Előző / Következő →”) újrahasznosítható komponensként készül; a Szállás vendégház-galériája is erre áll át (ma ikonos bezárás, nyílgombok, 3:2-re vágott kép). A Szállás saját lightbox-kódja és CSS-e törlődik. Ellenőrzés: mindkét oldalon ugyanaz a kinézet és billentyűzet, 375 és 1440 px.
 
 ## Javítások 25–29 (Norman, 2026. 11. 17.) – fejlesztésre vár
 Scope: a teljes weboldal (és a Keystatic), nem csak a Szállás. Norman iPhone Safari-s képernyőképei alapján (előnézet, 2026. 11. 17.). Egyszerre egy pont vagy egy összetartozó csoport; minden pont előtt terv, utána ellenőrzés 375 és 1440 px-en.
