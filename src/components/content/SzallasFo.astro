@@ -273,6 +273,10 @@ const ketJegy = (n: number) => String(n).padStart(2, "0");
       margin-inline-end: calc(50% - 50vw);
       padding-inline-end: var(--site-margin);
       overflow-x: auto;
+      /* A scroll box clips vertically too: room for the captions' descenders, which
+         stick out of their trimmed text box (27.). */
+      padding-block-end: var(--space-2);
+      margin-block-end: calc(var(--space-2) * -1);
       scroll-snap-type: x mandatory;
       scrollbar-width: none;
       overscroll-behavior-x: contain;

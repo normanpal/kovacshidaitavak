@@ -133,6 +133,13 @@ Scope: a teljes weboldal (és a Keystatic), nem csak a Szállás. Norman iPhone 
     - Elvárt: rendszerszintű javítás a tokenekben (a `text-style-*` sorköze mobilon és a címek alsó margója), nem helyenként. Először mérd fel a teljes oldalon (minden oldal 375 px-en), és tegyél javaslatot értékekkel. A cél, hogy a cím és a bekezdés közti távolság legalább akkora legyen, mint a bekezdés sorköze, és a bekezdés sorköze se legyen indokolatlanul tág. Csak a jóváhagyás után módosíts.
     - Utána minden oldal 375 és 1440 px-en képernyőképpel (főoldal, `/arak`, `/szallas`, `/telepitesek`, `/versenyek`, a három szabályzat), mert a token-változás mindenhol hat.
 
+### Állapot (2026. 11. 17.)
+- **Kész: 28.** `Nav.astro`: a menülap sorainak „→” jele kikerült (felső szintű linksorok és almenüsorok), a halott `.nav_sub_mark` szabályokkal együtt; az almenüsor mobilon egyoszlopos, nincs rés a nyíl helyén. Marad: „+”/„×”, az info-sor „Hívás →” és a mega-lábléc „Minden ár egy oldalon →” (szöveges linkek). Mérve 375 px-en: fősor 56 px, almenüsor 55,9 px (változatlan), a címke a sor végéig ér; 1440 px-en a nav változatlan (88 px, hover-nyíl megvan).
+- **Kész: 27.** Ok: a `text-box: trim-both cap alphabetic` miatt az ékezet és az alsó szár kilóg a szövegdobozból, a vízszintesen görgethető tároló (`overflow-x: auto`) pedig függőlegesen is vág. Javítás: a tároló `padding-block: var(--space-2)` + azonos negatív `margin-block` (a trim és az elrendezés marad). Mérve: a felirat körül 6 px (375) / 10 px (1440) tartalék; JS nélkül nincs görgető tároló, a 3 hónap felirata teljesen látszik.
+    - Teljes oldalas felmérés (minden görgető tároló, 375 és 1440 px): ugyanez a hiba a **főoldali szállás-galériában** (`SzallasFo.astro`, `.szallas-fo_strip`) is megvolt – a képaláírás („Vendégház – nappal”) szára az alsó élen vágódott; ugyanígy javítva (`padding-block-end` + negatív `margin-block-end`). Nem érintett: Telepítések szűrőgombsor (a gomb belső térköze védi a szöveget), szabályzattáblák (a cellákon nincs trim), Szállás vendégház-slider (helyőrzők, a szöveg a doboz közepén).
+    - iPhone Safarin előnézeten ellenőrizendő (itt Chromiumban mértem).
+- **Hátra:** 26 (terv + javaslat képernyőképpel), 29 (felmérés + értékjavaslat), 25 (vizsgálat).
+
 ## Szállás oldal + foglaltsági naptár (Norman, 2026. 11. 16.)
 Terv: `docs/BCM_szallas_oldal.md` (Figma `955:280`). Foglaltság: saját naptár a CMS-ből; szerkesztés kattintós Keystatic-mezővel (D), tartalékként dátumpáros űrlap (A).
 
