@@ -466,7 +466,22 @@ export default config({
           { label: "Galéria" },
         ),
         regiUrl: fields.text({ label: "Régi URL (átirányításhoz)" }),
-        tartalom: fields.markdoc({ label: "Bejegyzés szövege", extension: "md" }),
+        // Inline images go in the post's own folder; their "Képaláírás" becomes the
+        // caption on the site (src/utils/markdown-kepalairas.mjs).
+        tartalom: fields.markdoc({
+          label: "Bejegyzés szövege",
+          extension: "md",
+          options: {
+            image: {
+              schema: {
+                title: fields.text({
+                  label: "Képaláírás",
+                  description: "A kép alatt jelenik meg. Üresen hagyva nincs képaláírás.",
+                }),
+              },
+            },
+          },
+        }),
       },
     }),
 

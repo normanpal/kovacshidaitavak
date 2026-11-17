@@ -60,8 +60,9 @@ const MODAL = "vendeghaz-fotok";
         </a>
       </div>
 
-      <div class="szallas-vh_mobil" data-galeria-sav>
+      <div class="szallas-vh_mobil">
         <Slider
+          id="vendeghaz-sav"
           variant="contained"
           label="A vendégház fotói"
           prevLabel="Előző fotó"
@@ -79,13 +80,14 @@ const MODAL = "vendeghaz-fotok";
             </figure>
           ))}
         </Slider>
-        <p class="szallas-vh_szamlalo text-style-eyebrow tabular-nums" data-galeria-szamlalo>1 / {db}</p>
+        <p class="szallas-vh_szamlalo text-style-eyebrow tabular-nums" data-slider-counter="vendeghaz-sav">1 / {db}</p>
       </div>
     </div>
 
     <Modal id={MODAL} variant="full-screen" label="Vendégház fotói">
-      <div class="szallas-vh_lightbox" data-galeria-sav>
+      <div class="szallas-vh_lightbox">
         <Slider
+          id="vendeghaz-lightbox"
           variant="contained"
           label="Vendégház fotói"
           prevLabel="Előző fotó"
@@ -104,7 +106,7 @@ const MODAL = "vendeghaz-fotok";
             </figure>
           ))}
         </Slider>
-        <p class="szallas-vh_szamlalo text-style-eyebrow tabular-nums" aria-live="polite" data-galeria-szamlalo>1 / {db}</p>
+        <p class="szallas-vh_szamlalo text-style-eyebrow tabular-nums" aria-live="polite" data-slider-counter="vendeghaz-lightbox">1 / {db}</p>
       </div>
     </Modal>
 
@@ -140,35 +142,6 @@ const MODAL = "vendeghaz-fotok";
     )}
   </div>
 )}
-
-<script>
-  // "3 / 12" under a photo strip: follows the Slider's scroll (the lightbox's is read out).
-  for (const sav of document.querySelectorAll<HTMLElement>("[data-galeria-sav]")) {
-    const lista = sav.querySelector<HTMLElement>(".slider_list");
-    const szamlalo = sav.querySelector<HTMLElement>("[data-galeria-szamlalo]");
-    if (!lista || !szamlalo) continue;
-    const db = lista.children.length;
-    let utolso = -1;
-    const frissit = () => {
-      const elso = lista.children[0] as HTMLElement | undefined;
-      const masodik = lista.children[1] as HTMLElement | undefined;
-      const lepes = elso && masodik ? masodik.offsetLeft - elso.offsetLeft : lista.clientWidth;
-      const i = Math.min(db - 1, Math.max(0, Math.round(lista.scrollLeft / (lepes || 1))));
-      if (i === utolso) return;
-      utolso = i;
-      szamlalo.textContent = `${i + 1} / ${db}`;
-    };
-    let keret = 0;
-    lista.addEventListener(
-      "scroll",
-      () => {
-        cancelAnimationFrame(keret);
-        keret = requestAnimationFrame(frissit);
-      },
-      { passive: true },
-    );
-  }
-</script>
 
 <style is:global>
   @layer components {

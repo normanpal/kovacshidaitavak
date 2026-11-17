@@ -530,15 +530,15 @@ export type BlogKategoria = Bejegyzes["data"]["kategoria"];
 
 /** Blog categories in display order (chips, nav), each with its one-sentence description
  *  (the category page lead). "Egyéb" stays last. */
-export const BLOG_KATEGORIAK: { slug: BlogKategoria; nev: string; leiras: string }[] = [
-  { slug: "verseny", nev: "Verseny", leiras: "Versenykiírások, nevezési tudnivalók és beszámolók. Az eredmények külön kategóriában." },
-  { slug: "eredmeny", nev: "Eredmény", leiras: "Versenyeredmények, helyezések és mérlegelések, évről évre." },
-  { slug: "telepites", nev: "Telepítés", leiras: "A telepítések képei és részletei. A teljes lista a Telepítések oldalon." },
-  { slug: "fogas", nev: "Fogás", leiras: "Szép fogások a tavainkról: hal, súly, hely, csali." },
-  { slug: "felhivas", nev: "Felhívás", leiras: "Fontos tudnivalók: munkanapok, lezárások, változások a tavakon." },
-  { slug: "egyesulet", nev: "Egyesület", leiras: "A BCM hírei: fejlesztések, közgyűlés, tagság." },
-  { slug: "galeria", nev: "Galéria", leiras: "Képek a partról: évszakok, tavak, horgásznapok." },
-  { slug: "egyeb", nev: "Egyéb", leiras: "Ami máshová nem fér: hírek a BCM-ről és a tavakról." },
+export const BLOG_KATEGORIAK: { slug: BlogKategoria; nev: string; leiras: string; galeriaCim: string }[] = [
+  { slug: "verseny", nev: "Verseny", leiras: "Versenykiírások, nevezési tudnivalók és beszámolók. Az eredmények külön kategóriában.", galeriaCim: "Képek a versenyről" },
+  { slug: "eredmeny", nev: "Eredmény", leiras: "Versenyeredmények, helyezések és mérlegelések, évről évre.", galeriaCim: "Képek a versenyről" },
+  { slug: "telepites", nev: "Telepítés", leiras: "A telepítések képei és részletei. A teljes lista a Telepítések oldalon.", galeriaCim: "Képek a telepítésről" },
+  { slug: "fogas", nev: "Fogás", leiras: "Szép fogások a tavainkról: hal, súly, hely, csali.", galeriaCim: "Képek a fogásról" },
+  { slug: "felhivas", nev: "Felhívás", leiras: "Fontos tudnivalók: munkanapok, lezárások, változások a tavakon.", galeriaCim: "Fotók" },
+  { slug: "egyesulet", nev: "Egyesület", leiras: "A BCM hírei: fejlesztések, közgyűlés, tagság.", galeriaCim: "Fotók" },
+  { slug: "galeria", nev: "Galéria", leiras: "Képek a partról: évszakok, tavak, horgásznapok.", galeriaCim: "Képek a partról" },
+  { slug: "egyeb", nev: "Egyéb", leiras: "Ami máshová nem fér: hírek a BCM-ről és a tavakról.", galeriaCim: "Fotók" },
 ];
 
 export const KATEGORIAK = Object.fromEntries(BLOG_KATEGORIAK.map((k) => [k.slug, k.nev])) as Record<
@@ -564,6 +564,14 @@ export const blogKep = (b: Bejegyzes) => b.data.borito ?? b.data.galeria?.[0]?.k
 
 /** Number of gallery photos. */
 export const kepSzam = (b: Bejegyzes) => b.data.galeria?.length ?? 0;
+
+/** "More posts" under a post: the newest of its category first, then the newest of the
+ *  rest; never the post itself. Fewer than `db` when there are not enough. */
+export async function kapcsolodoBejegyzesek(b: Bejegyzes, db = 3) {
+  const tobbi = (await blogBejegyzesek()).filter((x) => x.id !== b.id);
+  const azonos = tobbi.filter((x) => x.data.kategoria === b.data.kategoria);
+  return [...azonos, ...tobbi.filter((x) => x.data.kategoria !== b.data.kategoria)].slice(0, db);
+}
 
 /* FAQ */
 

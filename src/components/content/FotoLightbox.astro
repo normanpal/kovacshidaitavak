@@ -1,0 +1,214 @@
+---
+import Img from "@/components/media/Img.astro";
+import Modal from "@/components/interactive/Modal.astro";
+import Slider from "@/components/interactive/Slider.astro";
+
+interface Foto {
+  /** The photo. */
+  kep: ImageMetadata;
+  /** Caption under the photo. */
+  felirat?: string;
+}
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Modal ID: the openers carry `data-modal-open` with it and `data-lightbox-index`. */
+  id: string;
+  /** Accessible label, e.g. "Képek a telepítésről". */
+  label: string;
+  /** The photos, in order. */
+  fotok: Foto[];
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, id, label, fotok, class: className } = Astro.props;
+const csuszka = `${id}-csuszka`;
+---
+
+{/*
+  Photo lightbox (blog gallery; later the Szállás too – 40.): graphite, one photo a view,
+  fitted to the screen, not cropped. Top: "3 / 14" (read out) and "Bezárás ×"; bottom: the
+  caption and "← Előző / Következő →". ←/→ and swipe step (Slider), Esc closes and focus
+  returns to the opener (native dialog). Any element with data-modal-open={id} opens it;
+  with data-lightbox-index="i" it opens at the i-th photo (0-based).
+*/}
+{render && fotok.length > 0 && (
+  <Modal id={id} variant="lightbox" label={label} class:list={["theme-dark", className]}>
+    <div class="foto-lightbox" data-foto-lightbox={id}>
+      <div class="foto-lightbox_fej">
+        <p class="text-style-eyebrow tabular-nums" aria-live="polite" data-slider-counter={csuszka}>1 / {fotok.length}</p>
+        <button type="button" class="foto-lightbox_gomb text-style-ui" data-modal-close>
+          Bezárás <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <Slider
+        id={csuszka}
+        variant="contained"
+        xsmall={1}
+        label={label}
+        prevLabel="Előző fotó"
+        nextLabel="Következő fotó"
+        slideLabel="{n}. fotó ({total} közül)"
+        markerLabel="{n}. fotó"
+      >
+        {fotok.map((f) => (
+          <figure class="foto-lightbox_dia">
+            <Img src={f.kep} alt={f.felirat ?? ""} variant="constrained" sizes="100vw" transparent />
+            {f.felirat && <figcaption class="foto-lightbox_felirat text-style-small">{f.felirat}</figcaption>}
+          </figure>
+        ))}
+      </Slider>
+      <div class="foto-lightbox_lapozo">
+        <button type="button" class="foto-lightbox_gomb text-style-ui" data-lightbox-lep="-1">
+          <span aria-hidden="true">←</span> Előző
+        </button>
+        <button type="button" class="foto-lightbox_gomb text-style-ui" data-lightbox-lep="1">
+          Következő <span class="arrow" aria-hidden="true">→</span>
+        </button>
+      </div>
+    </div>
+  </Modal>
+)}
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-foto-lightbox]")) {
+    const id = root.dataset.fotoLightbox!;
+    const dialog = root.closest("dialog");
+    const list = root.querySelector<HTMLElement>(".slider_list");
+    if (!dialog || !list) continue;
+    const lepesek = [...root.querySelectorAll<HTMLButtonElement>("[data-step]")];
+    const gombok = [...root.querySelectorAll<HTMLButtonElement>("[data-lightbox-lep]")];
+
+    // The text buttons drive the Slider's own (hidden) step buttons, and mirror their
+    // disabled state at the ends.
+    for (const g of gombok) {
+      g.addEventListener("click", () =>
+        lepesek.find((l) => l.dataset.step === g.dataset.lightboxLep)?.click(),
+      );
+    }
+    // Only the Slider's buttons are watched, and only a change is written: setting our own
+    // buttons' state must not trigger the observer again.
+    const tukroz = () => {
+      for (const g of gombok) {
+        const ki = lepesek.find((l) => l.dataset.step === g.dataset.lightboxLep)?.disabled ?? false;
+        if (g.disabled !== ki) g.disabled = ki;
+      }
+    };
+    const figyelo = new MutationObserver(tukroz);
+    for (const l of lepesek) figyelo.observe(l, { attributeFilter: ["disabled"] });
+
+    // Open at the photo that was clicked: remembered before the Modal opens, applied
+    // right after, without animation.
+    let index = 0;
+    document.addEventListener(
+      "click",
+      (event) => {
+        const nyito = (event.target as Element | null)?.closest<HTMLElement>(`[data-modal-open="${id}"]`);
+        if (nyito) index = Number(nyito.dataset.lightboxIndex ?? 0) || 0;
+      },
+      true,
+    );
+    dialog.addEventListener("modal-open", () => {
+      const dia = list.children[index] as HTMLElement | undefined;
+      const elso = list.children[0] as HTMLElement | undefined;
+      list.scrollTo({ left: dia && elso ? dia.offsetLeft - elso.offsetLeft : 0, behavior: "instant" });
+      tukroz();
+    });
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    /* Bars above and below the photo; the photo takes the height between them. */
+    .foto-lightbox {
+      --_fej: 4rem;
+      --_lab: 4.5rem;
+      position: relative;
+      height: 100%;
+      padding-inline: var(--site-margin);
+      /* The Slider's own controls: replaced by the text buttons below. */
+      .slider_controls {
+        display: none;
+      }
+    }
+
+    .foto-lightbox_fej {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: var(--_fej);
+    }
+
+    .foto-lightbox_gomb {
+      padding: 0;
+      background: none;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+      &:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      @media (hover: hover) {
+        &:not(:disabled):hover {
+          color: var(--text-2);
+        }
+      }
+    }
+
+    /* One photo, fitted (not cropped) and centred above the bottom bar. Mobile: the
+       caption right under it; from 48rem in the bottom bar, left of the buttons. */
+    .foto-lightbox_dia {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: calc(100svh - var(--_fej));
+      padding-bottom: var(--_lab);
+      & img {
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 100%;
+        min-height: 0;
+      }
+    }
+
+    .foto-lightbox_felirat {
+      align-self: stretch;
+      margin-top: var(--space-4);
+      color: var(--text-2);
+      @media (width >= 48rem) {
+        position: absolute;
+        inset-inline-start: 0;
+        bottom: 0;
+        display: flex;
+        align-items: center;
+        max-width: 60%;
+        height: var(--_lab);
+        margin-top: 0;
+      }
+    }
+
+    .foto-lightbox_lapozo {
+      position: absolute;
+      inset-inline: var(--site-margin);
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: var(--_lab);
+      pointer-events: none;
+      & > * {
+        pointer-events: auto;
+      }
+      @media (width >= 48rem) {
+        justify-content: end;
+        gap: var(--space-6);
+      }
+    }
+  }
+</style>

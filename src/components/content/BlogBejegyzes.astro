@@ -1,0 +1,465 @@
+---
+import { getImage } from "astro:assets";
+import Img from "@/components/media/Img.astro";
+import RichText from "@/components/typography/RichText.astro";
+import FotoLightbox from "@/components/content/FotoLightbox.astro";
+import {
+  BLOG_KATEGORIAK,
+  KATEGORIAK,
+  blogKep,
+  kapcsolodoBejegyzesek,
+  parseYmd,
+  datumHosszu,
+  type Bejegyzes,
+} from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** The post. Its rendered Markdown body goes in the default slot. */
+  b: Bejegyzes;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, b, class: className } = Astro.props;
+
+const { cim, kivonat, kategoria, borito } = b.data;
+const datum = datumHosszu(parseYmd(b.data.datum));
+const kategoriaNev = KATEGORIAK[kategoria];
+const kategoriaHref = `/blog/kategoria/${kategoria}`;
+const galeriaCim = BLOG_KATEGORIAK.find((k) => k.slug === kategoria)?.galeriaCim ?? "Fotók";
+const MODAL = "blog-fotok";
+
+// Gallery: each tile links to the big file (it opens without JS too); with JS the lightbox
+// opens at that photo instead.
+const fotok = await Promise.all(
+  (b.data.galeria ?? []).map(async (f) => ({
+    kep: f.kep,
+    felirat: f.felirat?.trim() || undefined,
+    nagy: (await getImage({ src: f.kep, width: Math.min(2000, f.kep.width) })).src,
+  })),
+);
+const fotoSzam = `${fotok.length} fotó`;
+
+const kapcsolodok = (await kapcsolodoBejegyzesek(b)).map((k) => ({
+  href: `/blog/${k.id}`,
+  cim: k.data.cim,
+  meta: `${KATEGORIAK[k.data.kategoria]} · ${datumHosszu(parseYmd(k.data.datum))}`,
+  kep: blogKep(k),
+}));
+---
+
+{render && (
+  <article class:list={["blog-bejegyzes_wrap", className]}>
+    <header class="blog-bejegyzes_fejlec">
+      <a class="blog-bejegyzes_vissza link text-style-eyebrow" href="/blog">
+        <span aria-hidden="true">←</span> Blog
+      </a>
+      <p class="blog-bejegyzes_meta text-style-eyebrow">
+        <a class="link" href={kategoriaHref}>{kategoriaNev}</a> · <time datetime={b.data.datum}>{datum}</time>
+      </p>
+      <h1 class="blog-bejegyzes_cim text-style-h1">{cim}</h1>
+      <p class="blog-bejegyzes_kivonat text-style-large">{kivonat}</p>
+    </header>
+
+    {borito && (
+      <div class="blog-bejegyzes_borito">
+        <Img
+          src={borito}
+          alt=""
+          variant="constrained"
+          width={1920}
+          height={1080}
+          sizes="100vw"
+          loading="eager"
+          fetchPriority="high"
+        />
+      </div>
+    )}
+
+    {/* Desktop: the data rows in columns 1–3, the text in 5–10. Below 64rem the data
+        follow the text. */}
+    <div class="blog-bejegyzes_torzs">
+      <RichText class="blog-bejegyzes_szoveg">
+        <slot />
+      </RichText>
+      <dl class="blog-bejegyzes_adatok">
+        <div class="blog-bejegyzes_adat">
+          <dt class="text-style-eyebrow">Kategória</dt>
+          <dd><a class="link" href={kategoriaHref}>{kategoriaNev}</a></dd>
+        </div>
+        <div class="blog-bejegyzes_adat">
+          <dt class="text-style-eyebrow">Dátum</dt>
+          <dd><time datetime={b.data.datum}>{datum}</time></dd>
+        </div>
+        {fotok.length > 0 && (
+          <div class="blog-bejegyzes_adat">
+            <dt class="text-style-eyebrow">Galéria</dt>
+            <dd><a class="link" href="#galeria">{fotoSzam}</a></dd>
+          </div>
+        )}
+      </dl>
+    </div>
+
+    {fotok.length > 0 && (
+      <section class="blog-bejegyzes_szakasz" id="galeria" aria-labelledby="galeria-cim">
+        <div class="blog-bejegyzes_szakasz_fej">
+          <div>
+            <p class="blog-bejegyzes_cimke text-style-eyebrow">Galéria</p>
+            <h2 class="text-style-h2" id="galeria-cim">{galeriaCim}</h2>
+          </div>
+          <p class="blog-bejegyzes_szakasz_mellek">{fotoSzam} · kattints a nagyításhoz</p>
+        </div>
+        <ul class="blog-bejegyzes_galeria" role="list">
+          {fotok.map((f, i) => (
+            <li>
+              <a class="blog-bejegyzes_foto" href={f.nagy} data-modal-open={MODAL} data-lightbox-index={i}>
+                <Img
+                  src={f.kep}
+                  alt={f.felirat ?? `${i + 1}. fotó`}
+                  variant="constrained"
+                  width={640}
+                  height={427}
+                  sizes="(min-width: 48rem) 25vw, 50vw"
+                />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <FotoLightbox id={MODAL} label={galeriaCim} fotok={fotok} />
+      </section>
+    )}
+
+    {kapcsolodok.length > 0 && (
+      <section class="blog-bejegyzes_szakasz" aria-labelledby="kapcsolodo-cim">
+        <div class="blog-bejegyzes_szakasz_fej">
+          <div>
+            <p class="blog-bejegyzes_cimke text-style-eyebrow">Kapcsolódó</p>
+            <h2 class="text-style-h2" id="kapcsolodo-cim">További bejegyzések</h2>
+          </div>
+          <a class="blog-bejegyzes_minden link text-style-ui" href="/blog">
+            Minden bejegyzés <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+        <ul class="blog-bejegyzes_kapcsolodok" role="list">
+          {kapcsolodok.map((k) => (
+            <li class:list={["blog-bejegyzes_kartya", !k.kep && "is-kep-nelkul"]}>
+              {k.kep && (
+                <div class="blog-bejegyzes_kartya_kep">
+                  <Img
+                    src={k.kep}
+                    alt=""
+                    variant="constrained"
+                    width={640}
+                    height={427}
+                    sizes="(min-width: 48rem) 33vw, 6rem"
+                  />
+                </div>
+              )}
+              <p class="blog-bejegyzes_kartya_meta text-style-eyebrow">{k.meta}</p>
+              <h3 class="blog-bejegyzes_kartya_cim text-style-h5">
+                <a class="blog-bejegyzes_kartya_link" href={k.href}>{k.cim}</a>
+              </h3>
+            </li>
+          ))}
+        </ul>
+        <a class="blog-bejegyzes_minden is-mobil link text-style-ui" href="/blog">
+          Minden bejegyzés <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </section>
+    )}
+  </article>
+)}
+
+<style is:global>
+  @layer components {
+    .blog-bejegyzes_wrap {
+      --_oszlop: calc((100% - 11 * var(--site-gutter)) / 12);
+      width: 100%;
+    }
+
+    /* Header: back link, category · date, H1 (columns 1–9), excerpt (1–6). */
+    .blog-bejegyzes_meta {
+      margin-top: var(--space-5);
+      color: var(--text-2);
+    }
+
+    .blog-bejegyzes_cim {
+      margin-top: var(--space-4);
+      @media (width >= 64rem) {
+        max-width: calc(var(--_oszlop) * 9 + var(--site-gutter) * 8);
+      }
+    }
+
+    .blog-bejegyzes_kivonat {
+      max-width: 40rem;
+      margin-top: var(--space-6);
+    }
+
+    .blog-bejegyzes_borito {
+      aspect-ratio: 16 / 9;
+      margin-top: var(--space-8);
+      overflow: hidden;
+      & img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+    }
+
+    /* Text and data. */
+    .blog-bejegyzes_torzs {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-8);
+      margin-top: calc(var(--space-8) + var(--space-5));
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        align-items: start;
+      }
+    }
+
+    .blog-bejegyzes_szoveg {
+      max-width: 40rem;
+      @media (width >= 64rem) {
+        grid-column: 5 / span 6;
+        grid-row: 1;
+        max-width: none;
+      }
+
+      /* Paragraph rhythm of the design; above the Lumos rich-text margins. */
+      &.rich-text > :is(p, ul, ol, h2, h3, h4, figure, blockquote) {
+        margin-block: 0;
+      }
+      &.rich-text > * + * {
+        margin-top: var(--space-5);
+      }
+
+      /* "##" and "###": H4 look, the HTML level stays (h2 / h3). */
+      &.rich-text > :is(h2, h3) {
+        font-family: var(--h4-font-family);
+        font-size: var(--h4);
+        font-weight: var(--h4-font-weight);
+        line-height: var(--h4-line-height);
+        letter-spacing: var(--h4-letter-spacing);
+        text-wrap: var(--h4-text-wrap);
+      }
+      &.rich-text > * + :is(h2, h3) {
+        margin-top: var(--space-7);
+      }
+      &.rich-text > :is(h2, h3) + * {
+        margin-top: var(--space-4);
+      }
+
+      /* Square bullets, as everywhere on the site. */
+      & ul {
+        padding-inline-start: 0;
+        list-style: none;
+        & > li {
+          position: relative;
+          padding-inline-start: 1.375rem;
+          &::before {
+            content: "";
+            position: absolute;
+            inset-inline-start: 0;
+            top: calc(0.5lh - 3px);
+            width: 6px;
+            aspect-ratio: 1;
+            background-color: currentcolor;
+          }
+        }
+      }
+
+      /* Pictures in the text: full width; a captioned one is a figure (markdown-kepalairas). */
+      & img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      &.rich-text > :is(figure, p:has(> img:only-child)) {
+        margin-top: var(--space-6);
+      }
+      &.rich-text > :is(figure, p:has(> img:only-child)) + * {
+        margin-top: var(--space-7);
+      }
+      & figcaption {
+        margin-top: var(--space-3);
+        color: var(--text-2);
+        font-size: var(--text-small);
+        line-height: var(--text-small-line-height);
+      }
+    }
+
+    .blog-bejegyzes_adatok {
+      border-top: var(--border-width) solid var(--border);
+      @media (width >= 64rem) {
+        grid-column: 1 / span 3;
+        grid-row: 1;
+      }
+    }
+
+    .blog-bejegyzes_adat {
+      display: grid;
+      row-gap: var(--space-2);
+      padding-block: var(--space-3) var(--space-5);
+      border-bottom: var(--border-width) solid var(--border);
+      & dt {
+        color: var(--text-2);
+      }
+    }
+
+    /* Gallery and related posts: a line, label + H2 on the left, a note or link right. */
+    .blog-bejegyzes_szakasz {
+      margin-top: calc(var(--space-8) + var(--space-5));
+      padding-top: calc(var(--space-7) + var(--space-3));
+      border-top: var(--border-width) solid var(--border);
+      scroll-margin-top: var(--nav-height);
+    }
+
+    .blog-bejegyzes_szakasz_fej {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      @media (width >= 48rem) {
+        flex-direction: row;
+        align-items: end;
+        justify-content: space-between;
+        gap: var(--site-gutter);
+      }
+    }
+
+    .blog-bejegyzes_cimke {
+      margin-bottom: var(--space-3);
+      color: var(--text-2);
+    }
+
+    .blog-bejegyzes_szakasz_mellek {
+      color: var(--text-2);
+      @media (width >= 48rem) {
+        width: calc(var(--_oszlop) * 3 + var(--site-gutter) * 2);
+        flex-shrink: 0;
+      }
+    }
+
+    .blog-bejegyzes_minden {
+      flex-shrink: 0;
+      @media (width < 48rem) {
+        display: none;
+      }
+      &.is-mobil {
+        display: none;
+        @media (width < 48rem) {
+          display: inline-block;
+          margin-top: var(--space-6);
+        }
+      }
+    }
+
+    .blog-bejegyzes_galeria {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--site-gutter);
+      margin-top: calc(var(--space-7) + var(--space-3));
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .blog-bejegyzes_foto {
+      display: block;
+      aspect-ratio: 3 / 2;
+      overflow: hidden;
+      & img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: scale var(--hover-duration) var(--hover-ease);
+      }
+      @media (hover: hover) {
+        &:hover img {
+          scale: 1.03;
+        }
+      }
+    }
+
+    /* Related posts. Mobile: rows, the picture (6 rem, 3:2) on the right. From 48rem:
+       three cards, picture 3:2 on top. The title link covers the whole card. */
+    .blog-bejegyzes_kapcsolodok {
+      margin-top: calc(var(--space-7) + var(--space-3));
+      border-top: var(--border-width) solid var(--border);
+      @media (width >= 48rem) {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--site-gutter);
+        border-top: 0;
+      }
+    }
+
+    .blog-bejegyzes_kartya {
+      position: relative;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 6rem;
+      grid-template-rows: auto 1fr;
+      column-gap: var(--space-4);
+      align-content: start;
+      padding-block: var(--space-4);
+      border-bottom: var(--border-width) solid var(--border);
+      &.is-kep-nelkul {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      @media (width >= 48rem) {
+        display: flex;
+        flex-direction: column;
+        padding-block: 0;
+        border-bottom: 0;
+      }
+      @media (hover: hover) {
+        &:hover .blog-bejegyzes_kartya_link {
+          color: var(--brand-500);
+        }
+      }
+    }
+
+    .blog-bejegyzes_kartya_kep {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      aspect-ratio: 3 / 2;
+      overflow: hidden;
+      & img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      @media (width >= 48rem) {
+        margin-bottom: var(--space-4);
+      }
+    }
+
+    .blog-bejegyzes_kartya_meta {
+      color: var(--text-2);
+    }
+
+    .blog-bejegyzes_kartya_cim {
+      margin-top: var(--space-2);
+      @media (width >= 48rem) {
+        font-family: var(--h4-font-family);
+        font-size: var(--h4);
+        font-weight: var(--h4-font-weight);
+        line-height: var(--h4-line-height);
+        letter-spacing: var(--h4-letter-spacing);
+      }
+    }
+
+    .blog-bejegyzes_kartya_link {
+      text-decoration: none;
+      transition: color var(--hover-duration) var(--hover-ease);
+      &::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+    }
+  }
+</style>

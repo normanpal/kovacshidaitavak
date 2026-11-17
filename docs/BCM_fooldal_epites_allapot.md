@@ -113,7 +113,7 @@ Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telep
     - **Egyéb:** nincs vízszintes görgetés és nincs konzolhiba; a navban a „Horgászat” aktív. `astro check` 0 hiba, `astro build` hibátlan, a sitemapben ott a három URL.
 - **Hátra:** a tisztázandó kérdések (`docs/BCM_tisztazando.md` 1–4., 9., 11–12.); a végleges szöveget a titkárral közösen kell átnézni.
 
-## Blog (Norman, 2026. 11. 17.) – fejlesztés alatt (1. kör kész)
+## Blog (Norman, 2026. 11. 17.) – fejlesztés alatt (1–2. kör kész)
 Terv: `docs/BCM_blog_oldal.md` (Figma `972:306`: lista, bejegyzés galériával és nélküle, lightbox, kategóriaoldal, Blog + lenyíló desktopon és mobilon). Körök a doksi végén.
 
 **1. kör – lista és kategóriaoldal: kész (2026. 11. 17.).**
@@ -139,7 +139,29 @@ Terv: `docs/BCM_blog_oldal.md` (Figma `972:306`: lista, bejegyzés galériával 
   - A chipek fókuszkerete teljes, és a chipsor oldalra görget.
   - JS nélkül a chipek működnek.
   - Nincs vízszintes oldalgörgetés. `astro check` 0, a build hibátlan, a sitemapben a `/blog` és a kategóriaoldalak szerepelnek.
-- **Hátra:** 2. kör (bejegyzésoldal; addig a bejegyzés-linkek 404-et adnak), 3. kör (nav lenyíló + 38).
+**2. kör – bejegyzésoldal: kész (2026. 11. 17.).** Figma `974:306`, mobil `975:306` / `975:426`, lightbox `976:306` / `976:313`.
+- **Oldal:** `src/pages/blog/[bejegyzes].astro`, minden bejegyzésnek egy oldal; a lista linkjei már nem adnak 404-et.
+  - `og:type` = `article`, a leírás a kivonat.
+  - `og:image`: 1200 × 630-as JPG a `blogKep` sorrendjében (borító → a galéria első fotója); ha egyik sincs, a webhely alapképe (`/og-image.jpg`).
+- **`BlogBejegyzes.astro`:**
+  - fejléc: „← Blog”, kategória (link) · dátum, H1 az 1–9., kivonat az 1–6. hasábon;
+  - borító 16:9, teljes szélességben, `eager` + `fetchpriority="high"`; ha nincs, a szakasz elmarad;
+  - szöveg: Lumos `RichText`, 64rem felett az 5–10. hasábon, balra (1–3.) az adatsorok vonalakkal (Kategória, Dátum, Galéria „N fotó” → `#galeria`, csak ha van fotó); alatta mobilon. Hosszú szöveg mobilon is 1,5-ös sorközzel (29.). A `##` és `###` H4 kinézetű, de `h2` / `h3` marad; szögletes listajel; a kép teljes szélességű;
+  - galéria (`#galeria`, csak legalább 1 fotóval): címke, H2 a kategóriától (`BLOG_KATEGORIAK.galeriaCim`; Felhívás, Egyesület, Egyéb → „Fotók”), „N fotó · kattints a nagyításhoz”; rács 3:2, desktopon 4, mobilon 2 hasáb. Minden kép egy link a nagy fájlra (≤ 2000 px), így JS nélkül is megnyílik; JS-sel a lightbox nyílik az adott fotónál;
+  - további bejegyzések (`kapcsolodoBejegyzesek`): előbb az azonos kategória, utána a többi, a legfrissebb elöl; az aktuális kimarad; legfeljebb 3, 0-nál a szakasz elmarad. Desktopon kártyák (kép 3:2, kategória · dátum, H4), mobilon sorok 6 rem-es képpel és alattuk „Minden bejegyzés →”. A cím linkje az egész kártyát lefedi.
+- **Képaláírás a szövegben:** a Keystatic szövegszerkesztő képe új „Képaláírás” mezőt kapott (`keystatic.config.tsx`, Markdown-title). Az `src/utils/markdown-kepalairas.mjs` (Sätteri `hastPlugins`) a csak képet tartalmazó bekezdésből `figure` + `figcaption`-t csinál; a kép optimalizált marad. Az Astro képlépése egy üres `title=""`-t visszaír az `img`-re – ártalmatlan, nincs tooltip.
+- **`FotoLightbox.astro` (új, újrahasznosítható):** Lumos `Modal` új `lightbox` variánssal (teljes képernyő, beépített bezárógomb nélkül; BCM-kiegészítés) + `Slider`, `theme-dark`. Felül „3 / 14” (`aria-live`) és „Bezárás ×”; a fotó a képernyőhöz igazítva, nem vágva; desktopon alul balra a képaláírás, jobbra „← Előző / Következő →” (a végeken halványan, letiltva); mobilon a képaláírás a kép alatt, a gombok legalul a két szélen. Bármely `data-modal-open` + `data-lightbox-index` elem nyitja.
+- **`Slider` (BCM-kiegészítések, 37. részben):**
+  - ←/→ a fókuszált csúszkán, illetve lightboxban az egész nyitott dialógusban (a „Bezárás” gombról is); űrlapmezőben és módosítóbillentyűvel nem; `prefers-reduced-motion` esetén ugrás;
+  - gyors ismétlésnél (billentyű vagy gomb) a következő lépés a már elindított célhoz képest számol, nem vész el lépés;
+  - közös számláló: bármely `[data-slider-counter="<csúszka id>"]` elem „3 / 14”-et mutat. A Szállás vendégház két csúszkája erre állt át, a saját számlálószkript törölve; a kinézet változatlan.
+- **Ellenőrizve** 375 és 1440 px-en, ideiglenes képekkel (borító + galéria + szövegközi kép képaláírással és anélkül; csak galéria; kép nélkül), utána minden visszaállítva:
+  - Tab a 3. rácsképre, Enter → a lightbox a 3/5. fotónál nyílik, a fókusz a „Bezárás” gombon; gyors → ×2 → 5/5, a „Következő” letiltva; ← → 4/5; két gyors „Előző” kattintás → 2/5; Esc zár, a fókusz visszakerül a 3. rácsképre (fókuszkeret látszik);
+  - Szállás: mobil csúszka → ×3 → 4/12, lightbox 1440-en → ×2 → 3/12, a kinézet változatlan;
+  - JS nélkül: a rácsképek sima linkek a nagy fájlra, a kapcsolódók és a „← Blog” sima linkek (a markupban ellenőrizve);
+  - `og:image` a 3 esetben helyes (buildben is); nincs vízszintes görgetés, nincs konzolhiba; `astro check` 0, a build hibátlan, a sitemapben mind az 5 bejegyzésoldal.
+  - Nem próbáltam: a kapcsolódók 0 vagy 2 elemes esetét élőben (5 bejegyzés van; a kód a hosszra szűr), és valódi érintéses eszközt.
+- **Hátra:** 3. kör (nav lenyíló + 38).
 
 ## Lumos-takarítás, Keystatic, billentyűzet, nav: javítások 30–40 (Norman, 2026. 11. 17.) – később, egy-két új oldal után
 Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. **Összkép rendben:** a `base.css` egyetlen Lumos-tokent sem vesztett, 20 új token jött (skálabővítés, `--number-xl-*`, aláhúzás, fókusz, `--title-gap*`), mind használt és a Lumos mintáját követi; a térközök ~85%-a tokenből jön (395 vs. 68 nyers `rem`); nincs `px` (3 indokolt kivétel) és beégetett szín. Cél: minimalizálás, látvány- és viselkedésváltozás nélkül. Egy commit; előtte terv.
@@ -165,6 +187,7 @@ Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. 
     - minden más görgető az oldalon (keresd meg: Lumos `Slider` példányok, vízszintesen görgethető sávok, pl. a Foglaltság naptár hónapjai mobilon).
     - Elvárt: ha a görgető (vagy benne egy elem) fókuszban van, a ←/→ az előző/következő elemre lapoz, a számláló és az `aria-live` követi; a görgető fókuszálható (`tabindex="0"`, beszédes `aria-label`), és nem veszi el a nyilakat az űrlapmezőktől. A lightboxban az Esc továbbra is zár. Ha a Lumos `Slider`-ben már van ilyen, azt használd, ne írj újat.
     - Ellenőrzés: Tabbal a görgetőre, ←/→ lapoz, a fókuszkeret látszik, 375 és 1440 px-en; `prefers-reduced-motion` esetén ugrás animáció nélkül.
+    - **Részben kész (2026. 11. 17., Blog 2. kör):** a Lumos `Slider` kapta meg a ←/→-t és a közös számlálót, így a Szállás mobil galériája és a „Mind a 12 fotó” lightbox, valamint a blog lightboxa kész. **Hátra:** a főoldali `SzallasFo` görgető és a foglaltsági naptár hónapjai mobilon.
 
 38. **Lenyílók sötétítése desktopon (Norman, 2026. 11. 17.):** a Kapcsolat + (és a megépülő Blog +) lenyíló nyitásakor ugyanaz a sötétítő háttér jelenjen meg, mint a Horgászat-megamenünél (`.nav_overlay`, grafit 40%). Ma a `syncOverlay()` csak a `.has-mega` nyitott állapotára kapcsolja be; a lenyílókra (`.drop`) is kell. A háttérre kattintás zár (ma is zár kívül kattintásra), az Esc változatlan. A panel kerete marad a mostani `--border` (20%) – a Figmában (`976:320`, `877:280`) is erre igazítva.
     - Ellenőrzés 1440 px-en: Horgászat, Blog, Kapcsolat nyitva → sötétítés; másik lenyíló nyitásakor nem villan; zárás után eltűnik; mobilon nincs változás.
@@ -179,6 +202,7 @@ Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. 
       - Utána: a sáv `scrollWidth` = `clientWidth`, a `scrollLeft` 0 marad, a „×” nincs levágva, a fókuszkeret Tabbal teljes (375, 320). Desktopon a tartalomjegyzék változatlan, nincs vízszintes görgetés, nincs konzolhiba, `astro check` 0. Valódi érintéses eszközön nem próbáltam, csak emulációban és `scrollLeft`-tel.
 
 40. **Egy lightbox az egész oldalon (Norman, 2026. 11. 17.):** a blog lightboxa (Figma `976:306`, `976:313`: grafit háttér, „3 / 14”, „Bezárás ×”, vágatlan fotó, képaláírás, „← Előző / Következő →”) újrahasznosítható komponensként készül; a Szállás vendégház-galériája is erre áll át (ma ikonos bezárás, nyílgombok, 3:2-re vágott kép). A Szállás saját lightbox-kódja és CSS-e törlődik. Ellenőrzés: mindkét oldalon ugyanaz a kinézet és billentyűzet, 375 és 1440 px.
+    - **Állapot (2026. 11. 17., Blog 2. kör):** a komponens kész: `src/components/content/FotoLightbox.astro` (Modal `lightbox` variáns + Slider). A Szállás átállítása hátra: a „Mind a 12 fotó →” link nyissa (`data-modal-open`), a rácsképek is a saját fotójuknál (`data-lightbox-index`). Amíg nincs feltöltött fotó, a szürke helykitöltőket meg kell oldani (a `FotoLightbox` csak valódi képet fogad). A Szállás számlálója és ←/→-je már a közös `Slider`-ből jön.
 
 ## Javítások 25–29 (Norman, 2026. 11. 17.) – fejlesztésre vár
 Scope: a teljes weboldal (és a Keystatic), nem csak a Szállás. Norman iPhone Safari-s képernyőképei alapján (előnézet, 2026. 11. 17.). Egyszerre egy pont vagy egy összetartozó csoport; minden pont előtt terv, utána ellenőrzés 375 és 1440 px-en.

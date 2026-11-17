@@ -8,6 +8,7 @@ import { SITE_URL } from "./src/consts.ts";
 import { isNoindexRoute } from "./src/utils/seo.ts";
 import { satteri } from "@astrojs/markdown-satteri";
 import markdocTabla from "./src/utils/markdoc-tabla.mjs";
+import markdownKepalairas from "./src/utils/markdown-kepalairas.mjs";
 
 // Az első nem kapcsoló argumentum az Astro-parancs ("dev", "build", "preview",
 // "check", "sync"). A háttérben indított `astro dev --background` gyerekfolyamata
@@ -43,8 +44,9 @@ export default defineConfig({
   trailingSlash: "never",
   // Sätteri = az Astro alapértelmezett Markdown-feldolgozója (az astro függősége, nem
   // új csomag). A Keystatic szövegszerkesztője a táblázatot Markdoc-szintaxissal
-  // ({% table %}) menti a .md-be – a plugin ezt alakítja Markdown-táblává.
-  markdown: { processor: satteri({ mdastPlugins: [markdocTabla] }) },
+  // ({% table %}) menti a .md-be – a plugin ezt alakítja Markdown-táblává. A címmel
+  // (Keystatic: „Képaláírás”) feltöltött szövegközi képből figure + figcaption lesz.
+  markdown: { processor: satteri({ mdastPlugins: [markdocTabla], hastPlugins: [markdownKepalairas] }) },
   fonts: [
     {
       name: "Archivo",

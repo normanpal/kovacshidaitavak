@@ -50,7 +50,7 @@ Ugyanaz a lista: a kategória chipje aktív, címke „Blog · Kategória”, H1
 | Lábléc | a meglévő |
 
 ## Lightbox
-Lumos `Modal` (`full-screen`) + `Slider`, mint a Szállás galériájánál. Grafit háttér; felül „3 / 14” (aria-live) és „Bezárás ×”; a fotó a képernyőhöz igazítva (nem vágott); alul képaláírás (ha van) és „← Előző / Következő →”. ←/→ billentyű, mobilon húzás, Esc zár, a fókusz visszatér a megnyitó képre. JS nélkül a rácskép a nagy fájlra linkel.
+Lumos `Modal` + `Slider`, a `FotoLightbox` komponensben (újrahasznosítható; a Szállás a 40. javítással áll át rá). A `Modal` ehhez új `lightbox` variánst kapott (teljes képernyő, beépített bezárógomb nélkül). Grafit háttér; felül „3 / 14” (aria-live) és „Bezárás ×”; a fotó a képernyőhöz igazítva (nem vágott); alul képaláírás (ha van) és „← Előző / Következő →”. ←/→ billentyű, mobilon húzás, Esc zár, a fókusz visszatér a megnyitó képre. JS nélkül a rácskép a nagy fájlra linkel.
 
 ## Nav · Blog + lenyíló
 Panel a Blog cella szélességében (a gutterrel együtt, a 20. javítás szabálya); a nyitott cella erdőzöld, a „+” 45°-ban „×”. Sorok: Összes bejegyzés + a kategóriák, jobbra darabszám (számolt, Címke, 70%). Mobilon a menülapon behúzott sorokban, ugyanígy, nyíl nélkül.

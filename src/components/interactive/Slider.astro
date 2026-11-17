@@ -211,16 +211,55 @@ const slides = await slotContent(Astro.slots);
       });
 
       controls?.classList.toggle("is-empty", end <= 1);
+
+      /* BCM addition: "3 / 14" in any element tied to this slider by its id. */
+      if (slider.id) {
+        const text = `${Math.min(slides.length, index + 1)} / ${slides.length}`;
+        for (const counter of document.querySelectorAll<HTMLElement>(
+          `[data-slider-counter="${slider.id}"]`,
+        )) {
+          if (counter.textContent !== text) counter.textContent = text;
+        }
+      }
+    };
+
+    /* BCM addition: a step counts from where the previous one is heading, so quick
+       repeats (key or click) are not lost while a smooth scroll is still running. */
+    let target: number | null = null;
+    list.addEventListener("scrollend", () => (target = null));
+    const go = (dir: number) => {
+      const step = stride();
+      if (step <= 0) return;
+      const last = Math.ceil((list.scrollWidth - list.clientWidth) / step - 0.01);
+      const start = target ?? current();
+      const next = Math.min(last, Math.max(0, start + dir));
+      if (next === start) return; // at an end: nothing moves, no scrollend to wait for
+      target = next;
+      list.scrollTo({ left: next * step, behavior: behavior() });
     };
 
     for (const step of steps) {
-      step.addEventListener("click", () =>
-        list.scrollBy({
-          left: Number(step.dataset.step) * stride(),
-          behavior: behavior(),
-        }),
-      );
+      step.addEventListener("click", () => go(Number(step.dataset.step)));
     }
+
+    /* BCM addition: ←/→ step one slide while focus is in the slider – or anywhere in the
+       open dialog that holds it (a lightbox), so the close button does not trap them.
+       Form fields and modified keys keep their arrows; reduced motion jumps. */
+    const dialog = slider.closest("dialog");
+    (dialog ?? slider).addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      if (dialog && !dialog.open) return;
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        (target.isContentEditable || target.closest("input, textarea, select"))
+      ) {
+        return;
+      }
+      event.preventDefault();
+      go(event.key === "ArrowLeft" ? -1 : 1);
+    });
 
     let origin = 0;
     let from = 0;
