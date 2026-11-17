@@ -113,6 +113,18 @@ Terv: `docs/BCM_szabalyzat_oldalak.md` (Figma `933:280`). Következő: a `/telep
     - **Egyéb:** nincs vízszintes görgetés és nincs konzolhiba; a navban a „Horgászat” aktív. `astro check` 0 hiba, `astro build` hibátlan, a sitemapben ott a három URL.
 - **Hátra:** a tisztázandó kérdések (`docs/BCM_tisztazando.md` 1–4., 9., 11–12.); a végleges szöveget a titkárral közösen kell átnézni.
 
+## Lumos-takarítás: javítások 30–35 (Norman, 2026. 11. 17.) – később, egy-két új oldal után
+Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. **Összkép rendben:** a `base.css` egyetlen Lumos-tokent sem vesztett, 20 új token jött (skálabővítés, `--number-xl-*`, aláhúzás, fókusz, `--title-gap*`), mind használt és a Lumos mintáját követi; a térközök ~85%-a tokenből jön (395 vs. 68 nyers `rem`); nincs `px` (3 indokolt kivétel) és beégetett szín. Cél: minimalizálás, látvány- és viselkedésváltozás nélkül. Egy commit; előtte terv.
+
+30. **Halott utility-k (~400 sor):** a `utilities.css` teljes `col-span-*` / `col-start-*` / `row-start-*` készlete (`-sm-`, `-md-`, `-lg-` változatokkal) törlendő. Egyetlen használat: `Nav.astro` › `<NyitvaJelzes class="col-span-lg-4" />` → a komponens saját CSS-ébe. Előtte keresés az egész `src`-ben; a `.tabular-nums` és a `.background-3` marad.
+31. **CSS az oldalon:** a `src/pages/szallas.astro` `<style>` blokkja (`.szallas-foglaltsag`) kerüljön a megfelelő content komponensbe (LUMOS.md: oldal nem hordoz CSS-t).
+32. **Ikonméretek:** öt nyers `font-size` öt komponensben (`SzallasFo` 0,8125 / 1,3125 rem, `MiertNalunk` 1,03125 / 1,3125, `SzallasVendeghaz` 1,375, `SzallasAttekintes` és `SzallasSatorLakokocsi` 1,75). A Figma két méretére (42 és 33 px desktopon, mobilon arányosan) összevonni, egy helyen: egy ikonméret-minta a `patterns.css`-ben vagy két token, amelyik kevesebb. Pixelben mutatni, mi változik.
+33. **Elnevezés:** `SzallasFo` › `--szallas-inset` → `--_szallas-inset` (csak a komponens használja, Lumos-konvenció a privát változóra).
+34. **Nyers térközök (68 db; főleg `Nav` 11, `HeroMain` 7, `CtaMain` 6, `Foglaltsag` 5):** ahol a legközelebbi `--space-*` legfeljebb 2 px-re van, cserélni; a többit listázni indoklással (pl. Figmához igazított eltolás).
+35. **`lumos-audit-props`** futtatása (még sosem futott): a találatok listája, javítás külön döntés után.
+- **Szándékosan marad:** a csak egyszer használt alapértékek (`--letter-spacing-snug`, `--letter-spacing-tighter`, `--line-height-tight`) – a Lumos-skála része.
+- **Ellenőrzés:** minden oldal 375 és 1440 px-en előtte–utána képernyőképpel (eltérés ≤ 2 px), `astro check` 0, a build hibátlan, állapotdoksi.
+
 ## Javítások 25–29 (Norman, 2026. 11. 17.) – fejlesztésre vár
 Scope: a teljes weboldal (és a Keystatic), nem csak a Szállás. Norman iPhone Safari-s képernyőképei alapján (előnézet, 2026. 11. 17.). Egyszerre egy pont vagy egy összetartozó csoport; minden pont előtt terv, utána ellenőrzés 375 és 1440 px-en.
 
