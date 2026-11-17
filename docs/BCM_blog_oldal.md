@@ -19,6 +19,7 @@
 - A kategória-szűrő a Telepítések tó-szűrőjének mintája (chip: grafit kitöltés = aktív, keretes = többi). A „Fotók →” archívumsor stílusa és az évenkénti csoportosítás is onnan jön.
 - A bejegyzés galéria szakasza **csak akkor látszik, ha a `galeria` mezőben van legalább 1 fotó**; a borítókép ebbe nem számít.
 - Svájci, szögletes; a narancs itt nem kell. Erdőzöld csak a lábléc.
+- **Borítókép kötelező (Norman, 2026. 11. 17.):** a Keystatic-ben `isRequired`, új bejegyzés borító nélkül nem menthető. A Zod-séma `optional` marad, hogy a régi, átköltöztetett bejegyzések borító nélkül is buildeljenek. Ha mégsincs borító: 1. a galéria első fotója, 2. ha az sincs, kép nélküli elrendezés (kiemeltnél a szöveg az 1–8. hasábon, a listában bélyegkép nélkül, a bejegyzésen a borító-szakasz elmarad). Szürke helykitöltő élesben nincs.
 - **Új kategória: „Egyéb”** (`egyeb`), mindig az utolsó. A Keystatic-ben a kategória kötelező választómező; **az alapértéke az „Egyesület”** (Norman, 2026. 11. 17.).
 
 ## Lista (`/blog`)
@@ -55,7 +56,7 @@ Lumos `Modal` (`full-screen`) + `Slider`, mint a Szállás galériájánál. Gra
 Panel a Blog cella szélességében (a gutterrel együtt, a 20. javítás szabálya); a nyitott cella erdőzöld, a „+” 45°-ban „×”. Sorok: Összes bejegyzés + a kategóriák, jobbra darabszám (számolt, Címke, 70%). Mobilon a menülapon behúzott sorokban, ugyanígy, nyíl nélkül.
 
 ## Adat
-- `blog` gyűjtemény: a `kategoria` enum új értéke `egyeb` (címke „Egyéb”, a lista végén, a Keystatic alapértéke `defaultValue: "egyesulet"`); a többi mező változatlan: cím, slug, dátum, kategória, kivonat, borító (opcionális), szöveg, galéria (kép + felirat, opcionális), régi URL.
+- `blog` gyűjtemény: a `kategoria` enum új értéke `egyeb` (címke „Egyéb”, a lista végén, a Keystatic alapértéke `defaultValue: "egyesulet"`); a többi mező változatlan: cím, slug, dátum, kategória, kivonat, borító (a Keystatic-ben kötelező, a sémában opcionális), szöveg, galéria (kép + felirat, opcionális), régi URL.
 - Számolt: képszám, darabszám kategóriánként, évcsoport, kapcsolódók, lapozás.
 - Régi URL-ek: a `_redirects` tervezete (`docs/BCM_webstrategia.md` › „Blog = Hírek + Galéria”).
 
