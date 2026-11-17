@@ -119,8 +119,10 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
     }
 
     .miert_title {
+      --_cimke-gap: var(--space-4);
       @media (width >= 48rem) {
         grid-column: 4 / span 9;
+        margin-block-start: 0;
       }
     }
 
@@ -145,8 +147,10 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
     }
 
     .miert_claim {
+      --_cimke-gap: var(--space-5);
       @media (width >= 48rem) {
         grid-column: 2 / span 6;
+        margin-block-start: 0;
       }
     }
 

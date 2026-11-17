@@ -25,7 +25,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
   <div class:list={["tavak-fo_wrap", className]}>
     <p class="tavak-fo_eyebrow text-style-eyebrow">Tavaink</p>
     <div class="tavak-fo_intro">
-      <h2 class="text-style-h1">Nagyhalas horgásztavak, 1977 óta.</h2>
+      <h2 class="text-style-h1 cimke-utan">Nagyhalas horgásztavak, 1977 óta.</h2>
       <p class="tavak-fo_lead text-style-large">
         Kovácshidán, az Ormánságban, Harkánytól 4 km-re. A három tó szinte kört formáz, és közöttük igazi vadregényes helyeket találsz.
       </p>
@@ -90,11 +90,12 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       display: flex;
       flex-direction: column;
       gap: var(--space-5);
-      margin-top: var(--space-4);
       @media (width >= 48rem) {
         grid-column: 4 / span 8;
-        margin-top: 0;
         gap: var(--space-7);
+        & > .cimke-utan {
+          margin-block-start: 0; /* beside the label, not under it */
+        }
       }
     }
 
@@ -204,6 +205,10 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
 
     .tavak-fo_nr {
       color: var(--text-2);
+    }
+
+    .tavak-fo_lake > h3 {
+      --_cimke-gap: var(--space-4);
     }
 
     /* Visible gaps match Figma once text-box trim is accounted for. */

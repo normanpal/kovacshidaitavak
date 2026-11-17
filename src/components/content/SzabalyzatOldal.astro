@@ -203,7 +203,6 @@ const fejezetek = darabok.map((d, i) => {
     }
 
     .szabalyzat_eyebrow {
-      margin-bottom: var(--space-4);
       color: var(--text-2);
     }
 
@@ -392,7 +391,6 @@ const fejezetek = darabok.map((d, i) => {
     }
 
     .szabalyzat_fejezet_szam {
-      margin-bottom: var(--space-3);
       color: var(--text-2);
     }
 
@@ -401,6 +399,9 @@ const fejezetek = darabok.map((d, i) => {
       /* The anchor target: lands under the nav (and the mobile contents bar), with the
          chapter label above it still in view. */
       --_cimke: calc(var(--space-3) + var(--text-small) * 1.6);
+      @supports (width: 1cap) {
+        --_cimke: calc(1lh - 1cap + var(--text-small) * 1.6); /* the 41. label gap */
+      }
       scroll-margin-top: calc(var(--nav-height) + 3.5rem + var(--space-4) + var(--_cimke));
       margin-bottom: var(--space-5);
       @media (width >= 64rem) {

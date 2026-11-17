@@ -27,7 +27,7 @@ const SOROK = [
     </div>
     <div class="nevezes_jobb">
       <p class="nevezes_cimke text-style-eyebrow">Halőrház</p>
-      <a class="nevezes_tel text-style-h3 tabular-nums" href={telHref(telefon)}>{telefon}</a>
+      <a class="nevezes_tel text-style-h3 tabular-nums cimke-utan" href={telHref(telefon)}>{telefon}</a>
       <ul class="nevezes_sorok" role="list">
         {SOROK.map((s) => <li>{s}</li>)}
       </ul>
@@ -64,7 +64,6 @@ const SOROK = [
     }
 
     .nevezes_cimke {
-      margin-bottom: var(--space-3);
       color: var(--text-2);
     }
 

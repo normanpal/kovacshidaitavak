@@ -71,7 +71,7 @@ const OSZLOPOK = [
           {ev.statok.map((s) => (
             <li class="verseny-eredmenyek_stat">
               <p class="text-style-eyebrow">{s.cim}</p>
-              <p class="text-style-h2 tabular-nums">{s.ertek ?? "–"}</p>
+              <p class="text-style-h2 tabular-nums cimke-utan">{s.ertek ?? "–"}</p>
             </li>
           ))}
         </ul>
@@ -112,7 +112,6 @@ const OSZLOPOK = [
     }
 
     .verseny-eredmenyek_cimke {
-      margin-bottom: var(--space-3);
       color: var(--text-2);
     }
 
@@ -137,6 +136,7 @@ const OSZLOPOK = [
       display: flex;
       flex-direction: column;
       gap: var(--space-3);
+      --_cimke-gap: var(--space-3);
       padding: var(--space-4) var(--space-3) var(--space-5) 0;
       .text-style-eyebrow {
         color: var(--text-2);

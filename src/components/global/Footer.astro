@@ -55,11 +55,11 @@ const oszlopok = [
       <div class="footer_top">
         <div class="footer_claim">
           <p class="footer_eyebrow text-style-eyebrow">BCM Kovácshida Horgásztavak</p>
-          <p class="footer_tagline text-style-h2">Komoly horgászat. Valódi vizek.</p>
+          <p class="footer_tagline text-style-h2 cimke-utan">Komoly horgászat. Valódi vizek.</p>
         </div>
         <div class="footer_call">
           <NyitvaJelzes class="text-style-eyebrow" />
-          <a class="footer_phone text-style-h4" href={tel}>{beall.telefon}</a>
+          <a class="footer_phone text-style-h4 cimke-utan" href={tel}>{beall.telefon}</a>
           <Button element="link" href={tel}>Hívás</Button>
         </div>
       </div>
@@ -184,12 +184,16 @@ const oszlopok = [
       }
     }
 
-    .footer_eyebrow {
-      color: var(--text-2);
+    /* 41.: the label gap, but never less than the tagline's earlier space-4. */
+    .footer_tagline {
+      margin-block-start: var(--space-4);
+      @supports (width: 1cap) {
+        margin-block-start: max(var(--space-4), calc(1lh - 1cap));
+      }
     }
 
-    .footer_tagline {
-      margin-top: var(--space-4);
+    .footer_eyebrow {
+      color: var(--text-2);
     }
 
     .footer_call {
@@ -198,6 +202,7 @@ const oszlopok = [
       flex-direction: column;
       align-items: stretch;
       gap: var(--space-3);
+      --_cimke-gap: var(--space-3);
       @media (width >= 48rem) {
         grid-column: 9 / span 4;
         align-items: start;

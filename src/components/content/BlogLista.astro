@@ -281,10 +281,6 @@ const kiemeltKep = kiemelt && blogKep(kiemelt);
       }
     }
 
-    .blog-lista_kiemelt_cim {
-      margin-top: var(--title-gap-small);
-    }
-
     .blog-lista_kiemelt_kivonat {
       margin-top: var(--title-gap);
       max-width: 45ch;
@@ -379,7 +375,9 @@ const kiemeltKep = kiemelt && blogKep(kiemelt);
 
     /* H5 on mobile, H4 from 48rem. */
     .blog-lista_sor_cim {
+      --_cimke-gap: var(--title-gap-small);
       @media (width >= 48rem) {
+        margin-block-start: 0; /* the meta line above is hidden */
         font-family: var(--h4-font-family);
         font-size: var(--h4);
         font-weight: var(--h4-font-weight);

@@ -23,7 +23,7 @@ const { adoszam } = await beallitasok();
     </div>
     <div class="tamogatas_number">
       <p class="tamogatas_label text-style-eyebrow">Adószám</p>
-      <p class="text-style-h4 tabular-nums">{adoszam}</p>
+      <p class="text-style-h4 tabular-nums cimke-utan">{adoszam}</p>
       <Button emphasis="secondary" class="margin-top-3" data-copy={adoszam}>Adószám másolása</Button>
       <p class="sr-only" role="status" data-copy-status></p>
     </div>
@@ -88,6 +88,7 @@ const { adoszam } = await beallitasok();
       display: grid;
       justify-items: stretch;
       gap: var(--space-3);
+      --_cimke-gap: var(--space-3);
       margin-top: var(--space-4);
       @media (width >= 48rem) {
         grid-column: 10 / span 3;

@@ -324,3 +324,13 @@ a:not([class]) {
   color: var(--text-2);
   text-align: center;
 }
+
+/* 41.: label (eyebrow) → title. The gap is at least the title's own line gap (trimmed
+   text: 1lh − 1cap), so the label reads as part of the title. Never negative, and a
+   parent flex/grid gap between the two counts towards it (--_cimke-gap). A title that
+   isn't the label's sibling (or isn't an h-element) takes .cimke-utan. */
+.text-style-eyebrow + :is(h1, h2, h3, h4, h5, h6),
+.cimke-utan {
+  margin-block-start: var(--space-3); /* fallback without lh/cap units (old iOS Safari) */
+  margin-block-start: max(0px, calc(1lh - 1cap - var(--_cimke-gap, 0px)));
+}

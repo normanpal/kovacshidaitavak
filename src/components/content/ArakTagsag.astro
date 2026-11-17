@@ -24,7 +24,7 @@ const { tagfelveteliDij } = await beallitasok();
     </div>
     <div class="arak-tagsag_fee">
       <p class="arak-tagsag_eyebrow text-style-eyebrow">Új tagfelvételi díj (halasítás)</p>
-      <p class="arak-tagsag_price text-style-h1 tabular-nums">{ft(tagfelveteliDij)}</p>
+      <p class="arak-tagsag_price text-style-h1 tabular-nums cimke-utan">{ft(tagfelveteliDij)}</p>
       <a class="arak-tagsag_link link text-style-ui" href="/alapszabaly">
         Alapszabály és tagság <span class="arrow" aria-hidden="true">→</span>
       </a>
@@ -52,11 +52,7 @@ const { tagfelveteliDij } = await beallitasok();
     }
 
     .arak-tagsag_eyebrow {
-      margin-bottom: var(--space-2);
       color: var(--text-2);
-      @media (width >= 64rem) {
-        margin-bottom: var(--space-3);
-      }
     }
 
     .arak-tagsag_lead {

@@ -172,8 +172,10 @@ const szamSzoveg = (napok: number) =>
     }
 
     .telepitesek-fo_title {
+      --_cimke-gap: var(--space-3);
       @media (width >= 48rem) {
         grid-column: 4 / span 7;
+        margin-block-start: 0;
       }
     }
 
