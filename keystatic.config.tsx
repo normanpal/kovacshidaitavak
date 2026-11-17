@@ -138,7 +138,7 @@ export default config({
           description: "Mentés előtt állítsd a mai napra – az oldalon ez a dátum jelenik meg.",
           validation: { isRequired: true },
         }),
-        foglalasok: foglalasNaptar({ label: "Foglalt napok", description: FOGLALAS_LEIRAS }),
+        foglalasok: foglalasNaptar({ label: "Foglalt napok", description: FOGLALAS_LEIRAS, szallas: "vendeghaz" }),
       },
     }),
 

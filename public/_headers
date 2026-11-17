@@ -5,3 +5,8 @@
 # https://developers.cloudflare.com/workers/static-assets/headers/
 https://:version.:subdomain.workers.dev/*
   X-Robots-Tag: noindex
+
+# The bookings JSON for the Keystatic field (25.): not for search, never stale.
+/foglalasok/*
+  X-Robots-Tag: noindex
+  Cache-Control: no-cache

@@ -11,8 +11,9 @@
  * Az @keystar/ui a Keystatic saját UI-ja; a verziója a Keystaticéhez igazodik
  * (frissítési teendő: docs/BCM_fooldal_epites_allapot.md).
  */
-import { useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
 import type { BasicFormField, FormFieldStoredValue } from "@keystatic/core";
+import { Badge } from "@keystar/ui/badge";
 import { ActionButton } from "@keystar/ui/button";
 import { Notice } from "@keystar/ui/notice";
 import { Heading, Text } from "@keystar/ui/typography";
@@ -88,6 +89,59 @@ const datumIr = (v: string) => {
   return d;
 };
 
+// --- Összevetés a weboldallal (25.) ------------------------------------------------
+//
+// A Keystatic a mezőnek nem adja át a mentett állapotot, csak az aktuális értéket (egy
+// visszatöltött piszkozatot is). Ezért a mező azzal veti össze magát, ami a weboldalon
+// látszik: /foglalasok/<szállás>.json (src/pages/foglalasok/[szallas].json.ts). Cloudban
+// ez a build lefutásáig a régi állapot – a „Még nincs a weboldalon” címke addig marad,
+// ez szándékos. Ha a JSON nem érhető el, nincs jelölés és nincs hibaüzenet.
+
+const kulcs = (f: Foglalas) => `${f.erkezes}_${f.tavozas}`;
+
+function useWeboldal(szallas: string | undefined, vanElteres: boolean) {
+  const [web, setWeb] = useState<Foglalas[] | null>(null);
+  const betolt = useCallback(async () => {
+    if (!szallas) return;
+    try {
+      const r = await fetch(`/foglalasok/${encodeURIComponent(szallas)}.json`, { cache: "no-store" });
+      if (!r.ok) throw new Error(String(r.status));
+      const j = (await r.json()) as { foglalasok?: unknown };
+      if (!Array.isArray(j.foglalasok)) throw new Error("formátum");
+      setWeb(
+        j.foglalasok
+          .map((x) => x as Partial<Foglalas>)
+          .filter((x): x is Foglalas => ISO_MINTA.test(String(x.erkezes)) && ISO_MINTA.test(String(x.tavozas))),
+      );
+    } catch {
+      setWeb(null);
+    }
+  }, [szallas]);
+
+  // Betöltés, és újra, amikor az ablak fókuszt kap vagy láthatóvá válik.
+  useEffect(() => {
+    void betolt();
+    const ujra = () => {
+      if (document.visibilityState === "visible") void betolt();
+    };
+    window.addEventListener("focus", ujra);
+    document.addEventListener("visibilitychange", ujra);
+    return () => {
+      window.removeEventListener("focus", ujra);
+      document.removeEventListener("visibilitychange", ujra);
+    };
+  }, [betolt]);
+
+  // Amíg van eltérés, 15 másodpercenként (a mentés után így magától eltűnik a címke).
+  useEffect(() => {
+    if (!vanElteres) return;
+    const t = window.setInterval(() => void betolt(), 15_000);
+    return () => window.clearInterval(t);
+  }, [vanElteres, betolt]);
+
+  return web;
+}
+
 // --- Stílus (Keystatic-tokenek, világos és sötét témában is) ---------------------
 
 const s = {
@@ -124,6 +178,9 @@ const s = {
       color: "var(--kui-color-foreground-on-emphasis)",
     },
     "&[data-aktiv]": { outline: "3px solid var(--kui-color-border-accent)", outlineOffset: -3 },
+    // Még nincs a weboldalon: szaggatott belső keret, nem csak szín (25.).
+    "&[data-uj]": { outline: "2px dashed var(--kui-color-border-caution)", outlineOffset: -4 },
+    "&[data-uj][data-aktiv]": { outline: "3px dashed var(--kui-color-border-accent)", outlineOffset: -3 },
     "&[data-mult]": { opacity: 0.55 },
   }),
   cellaMegj: css({ fontSize: 11 }),
@@ -138,15 +195,40 @@ const s = {
     borderBottom: "1px solid var(--kui-color-border-muted)",
     "&[data-aktiv]": { background: "var(--kui-color-background-accent)" },
     "&[data-mult]": { opacity: 0.55 },
+    "&[data-torolt] > :first-child > :first-child": { textDecoration: "line-through" },
   }),
+  datum: css({ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }),
   gombok: css({ display: "flex", gap: 4 }),
+  utmutato: css({ fontSize: 13, marginTop: 12, color: "var(--kui-color-foreground-neutral-secondary)" }),
   figyelem: css({ color: "var(--kui-color-foreground-caution)", fontSize: 13, marginTop: 12 }),
 };
 
 // --- A mező ----------------------------------------------------------------------
 
-function NaptarInput(props: { value: Foglalas[]; onChange(v: Foglalas[]): void; forceValidation: boolean; label: string; description?: string }) {
+function NaptarInput(props: {
+  value: Foglalas[];
+  onChange(v: Foglalas[]): void;
+  forceValidation: boolean;
+  label: string;
+  description?: string;
+  szallas?: string;
+}) {
   const { value, onChange } = props;
+
+  // Összevetés a weboldallal (25.): null = nincs adat, nincs jelölés.
+  const [vanElteres, setVanElteres] = useState(false);
+  const web = useWeboldal(props.szallas, vanElteres);
+  const webKulcsok = web ? new Set(web.map(kulcs)) : null;
+  const ertekKulcsok = new Set(value.map(kulcs));
+  const nincsFent = (f: Foglalas) => webKulcsok !== null && !webKulcsok.has(kulcs(f));
+  const toroltek = web ? web.filter((f) => !ertekKulcsok.has(kulcs(f))) : [];
+  const elteres = value.some(nincsFent) || toroltek.length > 0;
+  useEffect(() => setVanElteres(elteres), [elteres]);
+  // A lista: a mező foglalásai és a weboldalon még látszó töröltek, dátum szerint.
+  const sorok = [
+    ...value.map((f, i) => ({ f, i })),
+    ...toroltek.map((f) => ({ f, i: null as number | null })),
+  ].sort((a, b) => kulcs(a.f).localeCompare(kulcs(b.f)));
   const mai = ma();
   const [mai_y, mai_m] = bont(mai);
   const [ev, setEv] = useState(mai_y);
@@ -263,6 +345,7 @@ function NaptarInput(props: { value: Foglalas[]; onChange(v: Foglalas[]): void; 
         {Array.from({ length: napokSzama }, (_, i) => {
           const d = iso(ev, ho, i + 1);
           const fi = ejszakaFoglalas(value, d);
+          const uj = fi >= 0 && nincsFent(value[fi]);
           const sajatModositas = fi >= 0 && fi === modositott;
           const savban = kezdo !== null && (d === kezdo || (vege !== null && d > kezdo && d < vege));
           const allapot = savban ? "kijelolt" : fi >= 0 && !sajatModositas ? "foglalt" : "szabad";
@@ -274,6 +357,7 @@ function NaptarInput(props: { value: Foglalas[]; onChange(v: Foglalas[]): void; 
               : allapot === "foglalt"
                 ? `foglalt: ${foglalasCimke(value[fi].erkezes, value[fi].tavozas)}`
                 : "szabad") +
+            (allapot === "foglalt" && uj ? ", még nincs a weboldalon" : "") +
             (d === mai ? ", ma" : "");
           return (
             <button
@@ -281,6 +365,7 @@ function NaptarInput(props: { value: Foglalas[]; onChange(v: Foglalas[]): void; 
               type="button"
               className={s.cella}
               data-allapot={allapot}
+              data-uj={allapot === "foglalt" && uj ? "" : undefined}
               data-aktiv={fi >= 0 && (fi === kijelolt || sajatModositas) ? "" : undefined}
               data-mult={d < mai ? "" : undefined}
               aria-label={cimke}
@@ -307,14 +392,27 @@ function NaptarInput(props: { value: Foglalas[]; onChange(v: Foglalas[]): void; 
 
       <Heading size="small" elementType="h4" marginTop="large" marginBottom="small">Foglalások</Heading>
       <ul className={s.lista}>
-        {value.map((f, i) => (
+        {sorok.map(({ f, i }) =>
+          i === null ? (
+            <li key={`torolt_${kulcs(f)}`} className={s.sor} data-torolt="" data-mult={f.tavozas < mai ? "" : undefined}>
+              <span className={s.datum}>
+                <Text>{foglalasCimke(f.erkezes, f.tavozas)}</Text>
+                <Badge tone="caution">Törölve, a weboldalon még látszik</Badge>
+              </span>
+              <Text size="small" color="neutralSecondary">{ejszakak(f)} éjszaka</Text>
+              <span />
+            </li>
+          ) : (
           <li
             key={`${f.erkezes}_${f.tavozas}_${i}`}
             className={s.sor}
             data-aktiv={i === kijelolt || i === modositott ? "" : undefined}
             data-mult={f.tavozas < mai ? "" : undefined}
           >
-            <Text>{foglalasCimke(f.erkezes, f.tavozas)}</Text>
+            <span className={s.datum}>
+              <Text>{foglalasCimke(f.erkezes, f.tavozas)}</Text>
+              {nincsFent(f) && <Badge tone="caution">Még nincs a weboldalon</Badge>}
+            </span>
             <Text size="small" color="neutralSecondary">{ejszakak(f)} éjszaka</Text>
             <span className={s.gombok}>
               <ActionButton
@@ -345,7 +443,7 @@ function NaptarInput(props: { value: Foglalas[]; onChange(v: Foglalas[]): void; 
             <ActionButton prominence="low" onPress={alaphelyzet}>Mégse</ActionButton>
           </li>
         )}
-        {value.length === 0 && kezdo === null && (
+        {sorok.length === 0 && kezdo === null && (
           <li className={s.sor}><Text color="neutralSecondary">Nincs foglalás.</Text></li>
         )}
       </ul>
@@ -357,6 +455,7 @@ function NaptarInput(props: { value: Foglalas[]; onChange(v: Foglalas[]): void; 
       )}
       {hiba && <Notice tone="critical" marginTop="regular">{hiba}</Notice>}
 
+      <p className={s.utmutato}>Ha a Mentés gomb aktív, a változás még nincs mentve.</p>
       <p className={s.figyelem}>Mentés után a weboldal néhány percen belül frissül. Nevet, telefonszámot ide ne írj – a naptár nyilvános.</p>
       {props.description && (
         <Text elementType="p" size="small" color="neutralTertiary" marginTop="small">{props.description}</Text>
@@ -385,11 +484,20 @@ function parseLista(v: FormFieldStoredValue): Foglalas[] {
 }
 
 /** A Keystatic-mező. Tartalék (A változat): keystatic.config.tsx, `foglalasokUrlap`. */
-export function foglalasNaptar({ label, description }: { label: string; description?: string }): BasicFormField<Foglalas[]> {
+export function foglalasNaptar({
+  label,
+  description,
+  szallas,
+}: {
+  label: string;
+  description?: string;
+  /** A weboldal JSON-ja ehhez (/foglalasok/<szallas>.json) – a „Még nincs a weboldalon” jelöléshez. */
+  szallas?: string;
+}): BasicFormField<Foglalas[]> {
   return {
     kind: "form",
     label,
-    Input: (props) => <NaptarInput {...props} label={label} description={description} />,
+    Input: (props) => <NaptarInput {...props} label={label} description={description} szallas={szallas} />,
     defaultValue: () => [],
     parse: parseLista,
     serialize: (value) => ({

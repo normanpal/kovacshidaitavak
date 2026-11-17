@@ -149,7 +149,23 @@ Scope: a teljes weboldal (és a Keystatic), nem csak a Szállás. Norman iPhone 
     - 11 helyen a helyi rés helyére a token került: `MiertNalunk`, `ArakNapijegyek` (alcím, feltétellista), `ArakTabla` (szövegblokk, mobil sor), `UtalasSor`, `SzallasAttekintes`, `SzallasVendeghaz` (jellemzők, házirend), `EvesArchivum` (fő cella, mobil sor), `VersenynaptarFo`.
     - Mérve 375 px-en: minden cím → szöveg rés ≥ a sorköz (main 16 vs 11,4; small 10 vs 9,3; Tagság 20 vs 12,3). Az újrafuttatott felmérés nem talált hibás párt; a maradék találatok egymás melletti elemek, vagyis ál-pozitívak. A szabályzat bekezdése mobilon 24/16 maradt. 375 px-en a „g/j” szár és az „Ő/é” ékezet nem ér össze (Tagság, Szállás fejléc).
     - **Desktopon (1440) változott:** „Ami a parton vár” 16 → 20 px; napijegy-alcím 10 → 16; vendégház-jellemzők 10 → 16; házirend-blokkok 16 → 20; Telepítések/Versenyek archívum fő cellája (cím → szürke alsor) **6 → 16 px – ez tér el leginkább a Figmától**. Az előtte–utána képek alapján Norman jóváhagyta (2026. 11. 17.): desktopon is így marad.
-- **Hátra:** 25.
+- **Kész: 25.** Vizsgálat: a Keystatic egyedi mezője csak `value`/`onChange`-et kap, a mentett állapotot nem; a visszatöltött piszkozat (IndexedDB) a mezőnek ugyanolyan érték, mint a mentett. Norman döntése: a mező azzal veti össze magát, **ami a weboldalon látszik**.
+    - Új statikus végpont: `src/pages/foglalasok/[szallas].json.ts` → `/foglalasok/vendeghaz.json`. Ugyanabból a `foglalasok()`-ból készül, mint a naptár. Kimarad a keresőkből: `robots.txt` `Disallow: /foglalasok/`, `public/_headers` `X-Robots-Tag: noindex` és `Cache-Control: no-cache`, a sitemapben nincs benne.
+    - `FoglalasNaptar.tsx` (új `szallas` paraméter, `keystatic.config.tsx`: `"vendeghaz"`):
+      - a weboldalon még nem szereplő foglalás mellett „Még nincs a weboldalon” címke, a naptárban szaggatott belső keret és kiegészített `aria-label`;
+      - a weboldalon még látszó, de törölt foglalás áthúzott sorban, „Törölve, a weboldalon még látszik” címkével;
+      - a mező alatt: „Ha a Mentés gomb aktív, a változás még nincs mentve.”;
+      - újralekérés fókuszkor és láthatóvá váláskor, eltérés esetén 15 mp-enként; ha a JSON nem érhető el, nincs jelölés és nincs hiba.
+    - Helyben ellenőrizve (`/keystatic` → Foglaltság):
+      - új foglalás → címke és keret;
+      - újratöltés után a visszatöltött piszkozat is jelölve (ez volt az eredeti hiba);
+      - mentett foglalás törlése → „Törölve…” sor;
+      - mentés után a címkék eltűnnek;
+      - módosítás → „Még nincs…” és „Törölve…”;
+      - blokkolt JSON → nincs jelölés, nincs hiba;
+      - a próbaadat visszaállítva.
+    - **Cloudban a címke a build lefutásáig marad (szándékos).**
+- **Hátra:** a Cloud-próba (lásd a Szállás-kör „Nyitott” pontját). A 25–29-es javítások ezzel lezárva.
 
 ## Szállás oldal + foglaltsági naptár (Norman, 2026. 11. 16.)
 Terv: `docs/BCM_szallas_oldal.md` (Figma `955:280`). Foglaltság: saját naptár a CMS-ből; szerkesztés kattintós Keystatic-mezővel (D), tartalékként dátumpáros űrlap (A).
@@ -277,7 +293,7 @@ Körök: 1. adat és CMS (A változat) · 2. `Foglaltsag` komponens · 3. a `/sz
     - Nincs konzolhiba. `astro check` 0 hiba, a build hibátlan.
     - Nyilvános build a módosítás előttihez képest: a főoldal, a `/szallas` és az `/arak` HTML-je és az általuk betöltött `_astro` fájlok bájtra azonosak. Csak a `keystatic-page` JS változott, és az `.ics` fájlok `DTSTAMP`-je (buildidő).
 - **Frissítési teendő:** Keystatic-frissítéskor az `@keystar/ui` verzióját a Keystatic függőségéhez kell igazítani (`node_modules/@keystatic/core/package.json`), és a naptármezőt újra ki kell próbálni (felvétel, ütközés, törlés, mentés). Ha nem működik, a tartalék egy sor cserével visszaállítható.
-- **Nyitott:** push után Norman kipróbálja a mezőt a Keystatic Cloudban, az előnézeten: felvétel, törlés, és hogy a `/szallas` frissül-e.
+- **Nyitott:** push után Norman kipróbálja a mezőt a Keystatic Cloudban, az előnézeten: felvétel, törlés, és hogy a `/szallas` frissül-e. Ugyanott (25.): mentés után a „Még nincs a weboldalon” címke a build végéig megmarad, utána eltűnik (fókuszváltáskor vagy legfeljebb 15 mp-en belül).
 - **A Szállás köre (1–4.) lezárva**, a nyitott Cloud-próbától eltekintve.
 
 ## Ugrólinkek: sorszám és nyíl nélkül (Norman, 2026. 11. 16.) – Árak: kész · Szállás: az oldal építésénél
