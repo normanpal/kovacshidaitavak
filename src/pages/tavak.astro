@@ -1,0 +1,55 @@
+---
+/**
+ * /tavak (docs/BCM_tavak_oldal.md, Figma 984:306). Texts: Oldalak → Tavak; the lakes'
+ * data: Tartalom → Tavak. Tavak T2: header, aerial photo, facts, „Egy pillantásra”.
+ * The lakes' own sections and „Indulás előtt” follow in T3.
+ */
+import { oldal, oldalMeta } from "@/utils/meta.ts";
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/wrapper/Section.astro";
+import OldalFejlec from "@/components/content/OldalFejlec.astro";
+import TavakLegifoto from "@/components/content/TavakLegifoto.astro";
+import TenySor from "@/components/content/TenySor.astro";
+import TavakOsszevetes from "@/components/content/TavakOsszevetes.astro";
+import { tavak, tavakOsszterulet, legmelyebbTo, beallitasok, szam, toHorgony } from "@/utils/bcm.ts";
+
+const lap = await oldal("tavakOldal");
+const lista = await tavak();
+const { tavolsag } = await beallitasok();
+const legmelyebb = await legmelyebbTo();
+
+// Computed facts; the labels are interface text. The deepest point is left out while no
+// lake has a `maxMelyseg`.
+const tenyek = [
+  { ertek: String(lista.length), cim: "tó, egymás mellett" },
+  { ertek: `${szam(await tavakOsszterulet())} ha`, cim: "vízfelület" },
+  ...(legmelyebb
+    ? [{ ertek: `${szam(legmelyebb.data.maxMelyseg!)} m`, cim: `a legmélyebb pont (${legmelyebb.data.nev})` }]
+    : []),
+  { ertek: `${szam(tavolsag.km)} km`, cim: tavolsag.honnan },
+];
+---
+
+<Layout {...await oldalMeta("tavakOldal")}>
+  <Section paddingBottom="small" aria-label={lap.fejlec.cimke}>
+    <OldalFejlec
+      cimke={lap.fejlec.cimke}
+      cim={lap.fejlec.cim}
+      bevezeto={lap.fejlec.bevezeto}
+      ugrok={[
+        { href: "#egy-pillantasra", hosszu: lap.egyPillantasra.cimke },
+        ...lista.map((to) => ({ href: toHorgony(to), hosszu: to.data.nev })),
+      ]}
+    />
+  </Section>
+
+  <TavakLegifoto />
+
+  <Section paddingBottom="none" aria-label="Számokban">
+    <TenySor tenyek={tenyek} />
+  </Section>
+
+  <Section aria-label={lap.egyPillantasra.cimke}>
+    <TavakOsszevetes />
+  </Section>
+</Layout>

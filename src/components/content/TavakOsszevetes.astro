@@ -1,0 +1,388 @@
+---
+/**
+ * /tavak „Egy pillantásra” (Figma 984:450, mobile 986:350): the lakes side by side, one
+ * aspect per row – area and depth as proportional bars, the year each lake was made on a
+ * timeline, night fishing as text (the same fields as the Árak table). Titles and notes:
+ * Oldalak → Tavak; every value is the lakes' own data or computed from it. Missing data
+ * shows as an orange placeholder and the bar is left out. Pure CSS, no script.
+ */
+import { oldal } from "@/utils/meta.ts";
+import { tavak, szam, most, nemTor } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+
+const lap = (await oldal("tavakOldal")).egyPillantasra;
+const lista = await tavak();
+// The longest bar takes this share of the row; the rest is room for the value beside it.
+const SAV_MAX = 75;
+const arany = (ertek: number, max: number) => (max > 0 ? (ertek / max) * SAV_MAX : 0);
+
+const maxTerulet = Math.max(...lista.map((to) => to.data.terulet));
+const maxMelyseg = Math.max(0, ...lista.flatMap((to) => [to.data.atlagMelyseg ?? 0, to.data.maxMelyseg ?? 0]));
+
+const terulet = lista.map((to) => ({
+  nev: to.data.nev,
+  sav: arany(to.data.terulet, maxTerulet),
+  ertek: `${szam(to.data.terulet)} ha`,
+}));
+
+const melyseg = lista.map(({ data: d }) => {
+  const kiiras = d.melyseg ?? (d.atlagMelyseg != null ? `átlag ${szam(d.atlagMelyseg)} m` : undefined);
+  return {
+    nev: d.nev,
+    atlag: d.atlagMelyseg != null ? arany(d.atlagMelyseg, maxMelyseg) : undefined,
+    max: d.maxMelyseg != null ? arany(d.maxMelyseg, maxMelyseg) : undefined,
+    ertek: [kiiras, d.maxMelyseg != null ? `legmélyebb ${szam(d.maxMelyseg)} m` : undefined]
+      .filter(Boolean)
+      .join(" · "),
+  };
+});
+
+// Timeline: from the decade of the oldest lake to the decade after this year.
+const ev = most().datum.y;
+const tolEv = Math.floor(Math.min(...lista.map((to) => to.data.keletkezes)) / 10) * 10;
+const igEv = Math.ceil((ev + 1) / 10) * 10;
+const hely = (y: number) => ((y - tolEv) / (igEv - tolEv)) * 100;
+const evtizedek = Array.from({ length: (igEv - tolEv) / 10 + 1 }, (_, i) => tolEv + i * 10);
+const keletkezes = [...lista]
+  .sort((a, b) => a.data.keletkezes - b.data.keletkezes)
+  .map((to, i, tomb) => ({
+    nev: to.data.nev,
+    ev: to.data.keletkezes,
+    hely: hely(to.data.keletkezes),
+    // Staggered labels: the oldest highest, so the labels never overlap.
+    lepcso: tomb.length - 1 - i,
+  }));
+
+const ejszaka = lista.map(({ data: d }) => ({ nev: d.nev, partrol: d.ejszakaPartrol, csonakbol: d.ejszakaCsonakbol }));
+---
+
+{render && lista.length > 0 && (
+  <div class:list={["tavak-osszevetes", className]} id="egy-pillantasra">
+    <p class="text-style-eyebrow">{lap.cimke}</p>
+    <h2 class="text-style-h2">{nemTor(lap.cim)}</h2>
+
+    <div class="tavak-osszevetes_sorok">
+      {/* Terület */}
+      <div class="tavak-osszevetes_sor">
+        <div class="tavak-osszevetes_fej">
+          <h3 class="text-style-h5">{lap.terulet.cim}</h3>
+          {lap.terulet.magyarazat && <p class="tavak-osszevetes_megj text-style-small">{lap.terulet.magyarazat}</p>}
+        </div>
+        <ul class="tavak-osszevetes_adat" role="list">
+          {terulet.map((t) => (
+            <li class="tavak-osszevetes_to">
+              <p class="text-style-ui">{t.nev}</p>
+              <div class="tavak-osszevetes_savsor">
+                <span class="tavak-osszevetes_sav" style={`--_w: ${t.sav}`} aria-hidden="true" />
+                <span class="tavak-osszevetes_ertek text-style-small tabular-nums">{t.ertek}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Mélység: average dark, deepest point light behind it. */}
+      <div class="tavak-osszevetes_sor">
+        <div class="tavak-osszevetes_fej">
+          <h3 class="text-style-h5">{lap.melyseg.cim}</h3>
+          {lap.melyseg.magyarazat && <p class="tavak-osszevetes_megj text-style-small">{lap.melyseg.magyarazat}</p>}
+        </div>
+        <ul class="tavak-osszevetes_adat" role="list">
+          {melyseg.map((m) => (
+            <li class="tavak-osszevetes_to">
+              <p class="text-style-ui">{m.nev}</p>
+              {m.atlag != null ? (
+                <div class="tavak-osszevetes_savsor">
+                  <span class="tavak-osszevetes_melyseg" style={`--_w: ${Math.max(m.atlag, m.max ?? 0)}`} aria-hidden="true">
+                    {m.max != null && <span class="tavak-osszevetes_sav is-max" style={`--_w: 100`} />}
+                    <span class="tavak-osszevetes_sav is-atlag" style={`--_w: ${(m.atlag / Math.max(m.atlag, m.max ?? 0)) * 100}`} />
+                  </span>
+                  <span class="tavak-osszevetes_ertek text-style-small tabular-nums">{m.ertek}</span>
+                </div>
+              ) : (
+                <p class="tavak-osszevetes_hianyzik text-style-small">
+                  [átlagmélység – adat hiányzik]{m.ertek && ` · ${m.ertek}`}
+                </p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {/* Keletkezés */}
+      <div class="tavak-osszevetes_sor">
+        <div class="tavak-osszevetes_fej">
+          <h3 class="text-style-h5">{lap.keletkezes.cim}</h3>
+          <p class="tavak-osszevetes_megj text-style-small">
+            {lap.keletkezes.magyarazat ?? `${tolEv}–${igEv}`}
+          </p>
+        </div>
+        <div class="tavak-osszevetes_adat">
+          <ol class="tavak-osszevetes_evlista" role="list">
+            {keletkezes.map((k) => (
+              <li class="tavak-osszevetes_evsor">
+                <span class="text-style-ui tabular-nums">{k.ev}</span>
+                <span class="text-style-ui">{k.nev}</span>
+              </li>
+            ))}
+          </ol>
+          <div class="tavak-osszevetes_idovonal" style={`--_lepcsok: ${keletkezes.length}`} aria-hidden="true">
+            {keletkezes.map((k) => (
+              <span class="tavak-osszevetes_pont" style={`--_x: ${k.hely}%; --_lepcso: ${k.lepcso}`}>
+                <span class="tavak-osszevetes_pont_cimke text-style-ui">{k.nev} · {k.ev}</span>
+              </span>
+            ))}
+            <span class="tavak-osszevetes_ma" style={`--_x: ${hely(ev)}%`}>
+              <span class="text-style-small">Ma: {ev}</span>
+            </span>
+            <span class="tavak-osszevetes_tengely" />
+            {evtizedek.map((e) => (
+              <span class="tavak-osszevetes_evtized text-style-small tabular-nums" style={`--_x: ${hely(e)}%`}>{e}</span>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Éjszakai horgászat (the same fields as the Árak table) */}
+      <div class="tavak-osszevetes_sor">
+        <div class="tavak-osszevetes_fej">
+          <h3 class="text-style-h5">{lap.ejszaka.cim}</h3>
+          {lap.ejszaka.magyarazat && <p class="tavak-osszevetes_megj text-style-small">{lap.ejszaka.magyarazat}</p>}
+        </div>
+        <ul class="tavak-osszevetes_adat tavak-osszevetes_ejszaka" role="list">
+          {ejszaka.map((e) => (
+            <li class="tavak-osszevetes_to">
+              <p class="text-style-ui">{e.nev}</p>
+              {e.partrol || e.csonakbol ? (
+                <p class="tavak-osszevetes_ejszaka_sorok text-style-small">
+                  {e.partrol && <span>Partról: {e.partrol}</span>}
+                  {e.csonakbol && <span>Csónakból: {e.csonakbol}</span>}
+                </p>
+              ) : (
+                <p class="tavak-osszevetes_hianyzik text-style-small">[adat hiányzik]</p>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .tavak-osszevetes {
+      width: 100%;
+      scroll-margin-top: calc(var(--nav-height) + var(--space-4));
+    }
+
+    .tavak-osszevetes_sorok {
+      margin-top: var(--space-7);
+      border-bottom: var(--border-width) solid var(--border);
+      @media (width >= 48rem) {
+        margin-top: var(--section-space-small);
+      }
+    }
+
+    .tavak-osszevetes_sor {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-5);
+      padding-block: var(--space-4) var(--space-6);
+      border-top: var(--border-width) solid currentcolor;
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        padding-block: 1.25rem var(--space-8);
+      }
+    }
+
+    .tavak-osszevetes_fej {
+      @media (width >= 48rem) {
+        grid-column: 1 / span 3;
+      }
+    }
+
+    /* Title → its note: the shared title gap (29.). */
+    .tavak-osszevetes_megj {
+      margin-top: var(--title-gap-small);
+      color: var(--text-2);
+    }
+
+    .tavak-osszevetes_adat {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      @media (width >= 48rem) {
+        grid-column: 4 / -1;
+      }
+    }
+
+    .tavak-osszevetes_to {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .tavak-osszevetes_savsor {
+      display: flex;
+      /* A long value (depth) drops under its bar on narrow screens. */
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .tavak-osszevetes_sav {
+      flex: none;
+      display: block;
+      width: calc(var(--_w) * 1%);
+      height: 0.5rem;
+      background-color: var(--text);
+      &.is-max {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        height: auto;
+        background-color: var(--border);
+      }
+      &.is-atlag {
+        position: relative;
+      }
+    }
+
+    /* Depth: a box as wide as the deeper of the two bars; both are % of the box. */
+    .tavak-osszevetes_melyseg {
+      flex: none;
+      position: relative;
+      display: flex;
+      width: calc(var(--_w) * 1%);
+      height: 0.5rem;
+      & .tavak-osszevetes_sav {
+        width: calc(var(--_w) * 1%);
+      }
+    }
+
+    .tavak-osszevetes_ertek {
+      flex: none;
+    }
+
+    .tavak-osszevetes_hianyzik {
+      color: var(--signal-500);
+    }
+
+    /* Keletkezés: a list on mobile, a timeline from 48rem. */
+    .tavak-osszevetes_evlista {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-4);
+      @media (width >= 48rem) {
+        display: none;
+      }
+    }
+
+    .tavak-osszevetes_evsor {
+      display: grid;
+      grid-template-columns: 3.75rem minmax(0, 1fr);
+    }
+
+    .tavak-osszevetes_idovonal {
+      display: none;
+      @media (width >= 48rem) {
+        --_lepcso-magassag: 2rem;
+        position: relative;
+        display: block;
+        width: calc(var(--_tengely, 80) * 1%);
+        height: calc(var(--_lepcsok) * var(--_lepcso-magassag) + 3.5rem);
+      }
+    }
+
+    .tavak-osszevetes_tengely {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 1.75rem;
+      border-top: var(--border-width) solid var(--border);
+    }
+
+    .tavak-osszevetes_pont {
+      position: absolute;
+      left: var(--_x);
+      bottom: 1.75rem;
+      width: 0;
+      height: calc((var(--_lepcso) + 1) * var(--_lepcso-magassag));
+      border-inline-start: var(--border-width) solid var(--text-2);
+      &::after {
+        content: "";
+        position: absolute;
+        bottom: -0.25rem;
+        left: -0.3125rem;
+        width: 0.5rem;
+        height: 0.5rem;
+        background-color: var(--text);
+      }
+    }
+
+    .tavak-osszevetes_pont_cimke {
+      position: absolute;
+      top: 0;
+      left: 0.5rem;
+      white-space: nowrap;
+      translate: 0 -50%;
+    }
+
+    .tavak-osszevetes_ma {
+      position: absolute;
+      left: var(--_x);
+      bottom: 1.75rem;
+      height: 0.75rem;
+      border-inline-start: var(--border-width) solid var(--text);
+      color: var(--text-2);
+      & > span {
+        position: absolute;
+        bottom: calc(100% + 0.25rem);
+        left: 0;
+        translate: -50% 0;
+        white-space: nowrap;
+      }
+    }
+
+    .tavak-osszevetes_evtized {
+      position: absolute;
+      left: var(--_x);
+      bottom: 0;
+      translate: -50% 0;
+      color: var(--text-2);
+      &::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: calc(100% + 0.5rem);
+        height: 0.375rem;
+        border-inline-start: var(--border-width) solid var(--border);
+      }
+    }
+
+    /* Night fishing: three columns side by side from 48rem. */
+    .tavak-osszevetes_ejszaka {
+      @media (width >= 48rem) {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .tavak-osszevetes_ejszaka_sorok {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      color: var(--text-2);
+    }
+  }
+</style>

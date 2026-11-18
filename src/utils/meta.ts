@@ -62,6 +62,11 @@ export function megosztasiKepek() {
       const kep = (await oldalSeo(kulcs)).kep;
       if (kep) m.set(mappa, kep);
     }
+    // /tavak: without its own share image, the aerial photo (Tavak T2).
+    if (!m.has("tavak-oldal")) {
+      const legifoto = (await oldal("tavakOldal")).legifoto.kep;
+      if (legifoto) m.set("tavak-oldal", legifoto);
+    }
     for (const b of await blogBejegyzesek()) {
       const kep = b.data.seo.kep ?? blogKep(b);
       if (kep) m.set(`blog-${b.id}`, kep);

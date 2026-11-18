@@ -210,6 +210,23 @@ export async function tavak() {
   return (await getCollection("tavak")).sort((a, b) => a.data.sorrend - b.data.sorrend);
 }
 
+export type To = CollectionEntry<"tavak">;
+
+/** The lakes' total area in hectares (front page and /tavak facts; Norman: computed, not "30 ha"). */
+export async function tavakOsszterulet() {
+  return (await tavak()).reduce((osszeg, to) => osszeg + to.data.terulet, 0);
+}
+
+/** The lake with the deepest point (`maxMelyseg`), or undefined while no lake has one. */
+export async function legmelyebbTo(): Promise<To | undefined> {
+  return (await tavak())
+    .filter((to) => to.data.maxMelyseg != null)
+    .sort((a, b) => b.data.maxMelyseg! - a.data.maxMelyseg!)[0];
+}
+
+/** "#szodonyi-to": a lake's section on /tavak (jump links, aerial photo markers). */
+export const toHorgony = (to: To) => `#${to.id}`;
+
 /* Stockings */
 
 export type Telepites = CollectionEntry<"telepitesek">;

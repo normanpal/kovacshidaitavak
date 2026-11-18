@@ -1,0 +1,83 @@
+---
+/**
+ * A row of big numbers with a label under each (front page Tavaink, /tavak): two per
+ * row on mobile, four in one row from 48rem. Moved out of TavakFo (Tavak T2) so both
+ * pages share the markup and the lines. The values are computed by the page.
+ */
+interface Teny {
+  /** The number, e.g. "28,4 ha". */
+  ertek: string;
+  /** The label under it (interface text), e.g. "vízfelület". */
+  cim: string;
+}
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** The facts, in order. */
+  tenyek: Teny[];
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, tenyek, class: className } = Astro.props;
+---
+
+{render && tenyek.length > 0 && (
+  <ul class:list={["teny-sor", className]} role="list">
+    {tenyek.map((teny) => (
+      <li class="teny-sor_item">
+        <p class="text-style-h2">{teny.ertek}</p>
+        <p class="teny-sor_label text-style-eyebrow">{teny.cim}</p>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style is:global>
+  @layer components {
+    .teny-sor {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border-top: var(--border-width) solid currentcolor;
+      @media (width >= 48rem) {
+        /* Four columns with the site gutter = span 3 each on the 12-column grid. */
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .teny-sor_item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-5);
+      padding-block: var(--space-4);
+      padding-inline-start: 0.5rem;
+      border-bottom: var(--border-width) solid var(--border);
+      &:nth-child(odd) {
+        padding-inline-start: 0;
+      }
+      &:nth-child(even) {
+        border-inline-start: var(--border-width) solid var(--border);
+      }
+      @media (width >= 48rem) {
+        padding-block: 1.25rem 1.5rem;
+        &:nth-child(n + 2) {
+          border-inline-start: var(--border-width) solid var(--border);
+          margin-inline-start: calc(var(--site-gutter) / -2);
+          padding-inline-start: calc(var(--site-gutter) / 2);
+        }
+        /* Built for one row: if the list wraps, the last cell of each row needs taking out. */
+        &:not(:last-child) {
+          margin-inline-end: calc(var(--site-gutter) / -2);
+          padding-inline-end: calc(var(--site-gutter) / 2);
+        }
+      }
+    }
+
+    .teny-sor_label {
+      color: var(--text-2);
+    }
+  }
+</style>

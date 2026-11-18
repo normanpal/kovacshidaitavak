@@ -1,0 +1,166 @@
+---
+/**
+ * /tavak: the aerial photo with the three lakes' markers (Figma 984:350, mobile 986:329).
+ * Photo and caption: Oldalak → Tavak → Légifotó; each marker sits at its lake's
+ * `terkepX` / `terkepY` (%, the marker's top left corner) and jumps to the lake's
+ * section. Without a photo the whole block is left out (Tavak T2); a lake without a
+ * position has no marker. Desktop: number + name + area; mobile: the number only, the
+ * key goes in the caption row.
+ */
+import Img from "@/components/media/Img.astro";
+import { oldal } from "@/utils/meta.ts";
+import { tavak, beallitasok, jelolok, tavolsagSzoveg, szam, toHorgony } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+
+const { legifoto } = await oldal("tavakOldal");
+const { tavolsag } = await beallitasok();
+const felirat =
+  legifoto.felirat &&
+  jelolok(legifoto.felirat, { távolság: tavolsagSzoveg(tavolsag) }, "Tavak → Légifotó → Képaláírás");
+const nr = (i: number) => String(i + 1).padStart(2, "0");
+const lista = (await tavak()).map((to, i) => ({ to, nr: nr(i) }));
+const jelolok_ = lista.filter(({ to }) => to.data.terkepX != null && to.data.terkepY != null);
+---
+
+{render && legifoto.kep && (
+  <figure class:list={["tavak-legifoto", className]}>
+    <div class="tavak-legifoto_kep">
+      <Img src={legifoto.kep} alt="" variant="constrained" width={2400} sizes="100vw" />
+      {jelolok_.length > 0 && (
+        <ul class="tavak-legifoto_jelolok" role="list" aria-label="A tavak a légifotón – ugrás a tó leírására">
+          {jelolok_.map(({ to, nr }) => (
+            <li class="tavak-legifoto_hely" style={`--_x: ${to.data.terkepX}%; --_y: ${to.data.terkepY}%`}>
+              <a class="tavak-legifoto_jelolo" href={toHorgony(to)}>
+                <span class="tavak-legifoto_nr text-style-eyebrow" aria-hidden="true">{nr}</span>
+                <span class="tavak-legifoto_nev">
+                  <span class="text-style-h6">{to.data.nev}</span>
+                  <span class="tavak-legifoto_ha text-style-small">{szam(to.data.terulet)} ha</span>
+                </span>
+                <span class="sr-only tavak-legifoto_rovid">{nr} · {to.data.nev}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+    {(felirat || jelolok_.length > 0) && (
+      <figcaption class="tavak-legifoto_felirat">
+        {jelolok_.length > 0 && (
+          <p class="tavak-legifoto_kulcs text-style-small">
+            {jelolok_.map(({ to, nr }) => `${nr} ${to.data.nev}`).join(" · ")}
+          </p>
+        )}
+        {felirat && <p class="tavak-legifoto_szoveg text-style-small">{felirat}</p>}
+      </figcaption>
+    )}
+  </figure>
+)}
+
+<style is:global>
+  @layer components {
+    .tavak-legifoto {
+      width: 100%;
+    }
+
+    .tavak-legifoto_kep {
+      position: relative;
+      aspect-ratio: 375 / 300;
+      overflow: hidden;
+      @media (width >= 48rem) {
+        aspect-ratio: 1440 / 760;
+      }
+
+      & img {
+        height: 100%;
+      }
+    }
+
+    .tavak-legifoto_hely {
+      position: absolute;
+      left: var(--_x);
+      top: var(--_y);
+    }
+
+    .tavak-legifoto_jelolo {
+      display: flex;
+      align-items: stretch;
+      text-decoration: none;
+      color: var(--dark-900);
+      &:focus-visible {
+        outline: var(--focus-width) solid var(--light-100);
+        outline-offset: 2px;
+      }
+    }
+
+    .tavak-legifoto_nr {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 2.25rem;
+      min-height: 2.125rem;
+      background-color: var(--dark-900);
+      color: var(--light-100);
+      @media (width >= 48rem) {
+        min-width: 2.75rem;
+        min-height: 3.625rem;
+      }
+    }
+
+    /* Mobile: the number only; the name is read out (sr-only) and the key is in the caption. */
+    .tavak-legifoto_nev {
+      display: none;
+      @media (width >= 48rem) {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        /* Name → area: the shared title gap (29.). */
+        gap: var(--title-gap-small);
+        padding-inline: 0.75rem;
+        background-color: var(--light-300);
+      }
+    }
+    .tavak-legifoto_rovid {
+      @media (width >= 48rem) {
+        display: none;
+      }
+    }
+
+    @media (hover: hover) {
+      .tavak-legifoto_jelolo:hover .tavak-legifoto_nev {
+        background-color: var(--light-100);
+      }
+    }
+
+    .tavak-legifoto_ha {
+      color: var(--text-2);
+    }
+
+    /* The same caption row as under the photo strips (FotoSav) and the home page video. */
+    .tavak-legifoto_felirat {
+      width: min(100% - 2 * var(--site-margin), var(--max-width-main));
+      margin-inline: auto;
+      min-height: 2.625rem;
+      padding-block: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: var(--space-2);
+      border-bottom: var(--border-width) solid var(--border);
+      color: var(--text-2);
+    }
+
+    .tavak-legifoto_kulcs {
+      @media (width >= 48rem) {
+        display: none;
+      }
+    }
+  }
+</style>

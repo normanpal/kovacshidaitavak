@@ -34,8 +34,9 @@ const ejszakai = (await arlista("napijegy-sport")).find((t) => t.id === "24-oras
 const utolso = (await telepitesek())[0];
 // Mega menu preview photos, from existing sources only (véglegesítés 1. és 4. kör):
 // Jegyek és árak → the Árak page's first photo strip; Telepítések → the latest stocking's
-// photo, else its blog post's (as in TelepitesekFo); Tavak → the Tavak page (later).
+// photo, else its blog post's (as in TelepitesekFo); Tavak → the Tavak page's aerial photo.
 const arakKep = (await oldal("arakOldal")).fotosavFejlec.kep;
+const tavakKep = (await oldal("tavakOldal")).legifoto.kep;
 const utolsoBlog = utolso?.data.blogbejegyzes ? await getEntry(utolso.data.blogbejegyzes) : undefined;
 const telepitesKep = utolso?.data.foto ?? (utolsoBlog ? blogKep(utolsoBlog) : undefined);
 // The Blog menu: the same non-empty categories and counts as the blog's chips.
@@ -91,7 +92,7 @@ const menu: Item[] = [
         kepHely: true,
         kep: telepitesKep,
       },
-      { href: "/tavak", label: "Tavak", note: "Szödönyi · Kertalja · Új-tó", preview: "Tavak · Szödönyi-, Kertalja- és Új-tó", kepHely: true },
+      { href: "/tavak", label: "Tavak", note: "Szödönyi · Kertalja · Új-tó", preview: "Tavak · Szödönyi-, Kertalja- és Új-tó", kepHely: true, kep: tavakKep },
       { href: "/horgaszrend", label: "Horgászrend", note: "Mit, mikor, mivel", preview: "Horgászrend · módszerek, darabszám, méretkorlát", csoport: "Szabályzatok" },
       { href: "/hazirend", label: "Házirend", note: "Part, sátor, hulladék", preview: "Házirend · part, sátor, hulladék, csend", csoport: "Szabályzatok" },
       { href: "/alapszabaly", label: "Alapszabály", note: "Egyesület, tagság", preview: "Alapszabály · az egyesület működése, tagság", csoport: "Szabályzatok" },

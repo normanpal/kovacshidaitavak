@@ -1,7 +1,9 @@
 ---
 import Button from "@/components/Button.astro";
-import { tavak, szam, beallitasok, nemTor } from "@/utils/bcm.ts";
-import { fooldal, webhely } from "@/utils/meta.ts";
+import Img from "@/components/media/Img.astro";
+import TenySor from "@/components/content/TenySor.astro";
+import { tavak, tavakOsszterulet, szam, beallitasok, nemTor, jelolok, tavolsagSzoveg } from "@/utils/bcm.ts";
+import { fooldal, oldal, webhely } from "@/utils/meta.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -17,14 +19,20 @@ const { lap, j } = await fooldal();
 const szoveg = lap.tavak;
 const { alapitasEve } = await webhely();
 const { tavolsag } = await beallitasok();
-// The values are computed (the founding year and the distance have one source each);
-// the "30 ha" is counted in the Tavak round. The labels are interface text.
+// The values are computed (the founding year and the distance have one source each, the
+// area is the lakes' sum – Norman, Tavak T2). The labels are interface text.
 const tenyek = [
   { ertek: String(alapitasEve), cim: "óta horgászunk itt" },
   { ertek: String(lista.length), cim: "tó, egymás mellett" },
-  { ertek: "30 ha", cim: "vízfelület" },
+  { ertek: `${szam(await tavakOsszterulet())} ha`, cim: "vízfelület" },
   { ertek: `${szam(tavolsag.km)} km`, cim: tavolsag.honnan },
 ];
+// The aerial photo and its caption: the Tavak page's (one source, Oldalak → Tavak).
+// Without a photo the figure is left out.
+const legifoto = (await oldal("tavakOldal")).legifoto;
+const legifotoFelirat =
+  legifoto.felirat &&
+  jelolok(legifoto.felirat, { távolság: tavolsagSzoveg(tavolsag) }, "Tavak → Légifotó → Képaláírás");
 const nr = (i: number) => String(i + 1).padStart(2, "0");
 ---
 
@@ -38,22 +46,16 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       )}
     </div>
 
-    <ul class="tavak-fo_facts" role="list">
-      {tenyek.map((teny) => (
-        <li class="tavak-fo_fact">
-          <p class="text-style-h2">{teny.ertek}</p>
-          <p class="tavak-fo_fact_label text-style-eyebrow">{teny.cim}</p>
-        </li>
-      ))}
-    </ul>
+    <TenySor tenyek={tenyek} class="tavak-fo_facts" />
 
-    {/* The aerial photo comes from the Tavak page in the Tavak round (docs/BCM_veglegesites.md, 5.). */}
-    <figure class="tavak-fo_figure">
-      <div class="tavak-fo_image placeholder text-style-eyebrow" aria-hidden="true">Fotó · drónfelvétel – a három tó felülről</div>
-      <figcaption class="tavak-fo_caption text-style-small">
-        A három tó Kovácshida felett: balra a Szödönyi-, középen a Kertalja-, jobbra az Új-tó.
-      </figcaption>
-    </figure>
+    {legifoto.kep && (
+      <figure class="tavak-fo_figure">
+        <div class="tavak-fo_image">
+          <Img src={legifoto.kep} alt="" variant="constrained" width={1600} sizes="100vw" />
+        </div>
+        {legifotoFelirat && <figcaption class="tavak-fo_caption text-style-small">{legifotoFelirat}</figcaption>}
+      </figure>
+    )}
 
     <ul class="tavak-fo_lakes" role="list">
       {lista.map((to, i) => (
@@ -113,47 +115,10 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
 
     .tavak-fo_facts {
       grid-column: 1 / -1;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
       margin-top: var(--space-7);
-      border-top: var(--border-width) solid currentcolor;
       @media (width >= 48rem) {
-        grid-template-columns: subgrid;
         margin-top: var(--section-space-small);
       }
-    }
-
-    .tavak-fo_fact {
-      display: flex;
-      flex-direction: column;
-      gap: var(--space-5);
-      padding-block: var(--space-4);
-      padding-inline-start: 0.5rem;
-      border-bottom: var(--border-width) solid var(--border);
-      &:nth-child(odd) {
-        padding-inline-start: 0;
-      }
-      &:nth-child(even) {
-        border-inline-start: var(--border-width) solid var(--border);
-      }
-      @media (width >= 48rem) {
-        grid-column: span 3;
-        padding-block: 1.25rem 1.5rem;
-        &:nth-child(n + 2) {
-          border-inline-start: var(--border-width) solid var(--border);
-          margin-inline-start: calc(var(--site-gutter) / -2);
-          padding-inline-start: calc(var(--site-gutter) / 2);
-        }
-        /* Egysoros listára épül: ha a lista több sorba tör, a sor végi cellát kell kivenni. */
-        &:not(:last-child) {
-          margin-inline-end: calc(var(--site-gutter) / -2);
-          padding-inline-end: calc(var(--site-gutter) / 2);
-        }
-      }
-    }
-
-    .tavak-fo_fact_label {
-      color: var(--text-2);
     }
 
     .tavak-fo_figure {
@@ -165,8 +130,13 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       width: 100vw;
       margin-inline-start: calc(50% - 50vw);
       aspect-ratio: 3 / 2;
+      overflow: hidden;
       @media (width >= 48rem) {
         aspect-ratio: 2 / 1;
+      }
+
+      & img {
+        height: 100%;
       }
     }
 
