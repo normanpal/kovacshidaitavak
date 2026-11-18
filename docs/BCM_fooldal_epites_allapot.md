@@ -171,6 +171,7 @@ Terv: `docs/BCM_blog_oldal.md` (Figma `972:306`: lista, bejegyzés galériával 
 
 ## Tavak oldal (Norman, 2026. 11. 18.) – megtervezve, fejlesztésre vár
 Terv: `docs/BCM_tavak_oldal.md` (Figma `984:306`: desktop, mobil, megjegyzések). Körök a doksi végén. Tisztázandók: `BCM_tisztazando.md` 20–24.
+- **Főoldal, Tavaink tények (Norman, 2026. 11. 18.):** a „30 ha” helyett a tavak területéből számolt összeg (ma „28,4 ha”) – `TavakFo.astro` 18. sor ma beégetve. Ugyanaz a számolás, mint a `/tavak` tényeiben (egy közös függvény a `bcm.ts`-ben). A Figma (809:2, 850:2, 853:225, 853:683) frissítve. A Tavak oldal 1. körével együtt.
 
 ## Javítások 44–51 (Norman, 2026. 11. 18., iPhone Safari + desktop) – fejlesztésre vár
 Egyszerre egy pont vagy összetartozó csoport; előtte terv. A 41-es térköz-szabály és a `scripts/` térköz-ellenőrző érvényes; ahol a hiba egy szabálypár (címke/cím/szöveg), a közös szabályt használd, ne helyi értéket. Ellenőrzés 375, 768 és 1440 px-en.

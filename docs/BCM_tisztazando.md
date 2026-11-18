@@ -11,7 +11,7 @@ Forrás: a mostani oldal, https://www.kovacshidaitavak.hu/horgaszrend (hatályos
 4. **Pergetés.** A horgászrend szerint csak az Új-tavon és a Kertalja-tavon, sporthorgászként; a Szödönyin tilos. Az Árak oldalon a pergető sportjegy tó megjelölése nélkül szerepel – kell-e mellé egy félmondat?
 
 ## Egyéb nyitott tartalmi kérdések
-5. **Terület:** a főoldal kiemelt száma 30 ha, a három tó összege 28,4 ha.
+5. ~~**Terület:** a főoldal kiemelt száma 30 ha, a három tó összege 28,4 ha.~~ **Eldöntve (Norman, 2026. 11. 18.):** mindenhol a tavak területéből számolt összeg (ma 28,4 ha) látszik.
 6. **I. és II. területi engedély:** mi a különbség? (Az Árak oldalon narancs helykitöltő.)
 7. **„Külsős” sor** az Árak oldalon: pontos megfogalmazás.
 8. **Tagsági mondat** (Árak oldal, 05 Tagság): „Tagként éves területi engedéllyel horgászol, és részt veszel az egyesület életében.” – fedi-e a valóságot?

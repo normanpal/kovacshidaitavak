@@ -26,7 +26,7 @@ Sorszám (címke) → H2 név → rövid leírás (bevezető; a főoldallal köz
 Fotók: az első kép nagyban, a következő 3 bélyegképként; mind a `FotoLightbox`-ban (40. javítás). Ha nincs fotó: a fotóhely elmarad, a szöveg a teljes szélességben (6 hasáb) – szürke helykitöltő élesben nincs.
 
 ### Mobil
-Egymás alatt: fejléc, légifotó (375 × 300, csak sorszámos jelölők; a jelmagyarázat a képaláírásban), tények 2 × 2, Egy pillantásra (sávok teljes szélességben, a keletkezés listaként), tavanként: fotó-Slider (húzás, „1 / 12”, lightbox), szöveg, adatsorok, telepítés. Indulás előtt egymás alatt.
+A három tó szakaszában a fotó fölötti rés mobilon egyforma (a Kertalja erdőzöld szakaszában is ugyanannyi, mint a két világosban; Norman, 11. 18.). Egymás alatt: fejléc, légifotó (375 × 300, csak sorszámos jelölők; a jelmagyarázat a képaláírásban), tények 2 × 2, Egy pillantásra (sávok teljes szélességben, a keletkezés listaként), tavanként: fotó-Slider (húzás, „1 / 12”, lightbox), szöveg, adatsorok, telepítés. Indulás előtt egymás alatt.
 
 ## Adat (Keystatic + Zod)
 - `tavak` (meglévő): `nev`, `sorrend`, `rovidLeiras`, `terulet`, `keletkezes`, `melyseg` (szöveg), `ejszakaPartrol`, `ejszakaCsonakbol`, `fotok`, törzs.
