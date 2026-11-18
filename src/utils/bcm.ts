@@ -111,6 +111,18 @@ export const nevelo = (word: string) =>
 /** "Új-tó" → "Új-tóba". Every lake name ends in -tó. */
 export const toba = (nev: string) => `${nev}ba`;
 
+/* People (Egyesület) */
+
+/** A group's people who agreed to appear (GDPR), in their order. */
+export async function szemelyek(csoport: CollectionEntry<"szemelyek">["data"]["csoport"]) {
+  return (await getCollection("szemelyek", (s) => s.data.csoport === csoport && s.data.hozzajarulas)).sort(
+    (a, b) => a.data.sorrend - b.data.sorrend,
+  );
+}
+
+/** A CMS value still waiting for its content: „[Helykitöltő …]” (shown orange, never linked). */
+export const helykitolto = (szoveg?: string) => !!szoveg && /^\[.*\]$/.test(szoveg.trim());
+
 /* Settings */
 
 export async function beallitasok() {

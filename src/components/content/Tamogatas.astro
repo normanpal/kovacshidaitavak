@@ -33,23 +33,8 @@ const szoveg = (await oldal("fooldal")).tamogatas;
 )}
 
 <script>
-  document.querySelectorAll<HTMLButtonElement>("[data-copy]").forEach((button) => {
-    const label = button.querySelector<HTMLElement>(".button_text");
-    const status = button.parentElement?.querySelector<HTMLElement>("[data-copy-status]");
-    const original = label?.textContent ?? "";
-    button.addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(button.dataset.copy ?? "");
-        if (label) label.textContent = "Másolva";
-        if (status) status.textContent = "Az adószám a vágólapra került.";
-        setTimeout(() => {
-          if (label) label.textContent = original;
-        }, 2000);
-      } catch {
-        if (status) status.textContent = "A másolás nem sikerült.";
-      }
-    });
-  });
+  // Shared with the Egyesület documents row (src/scripts/masolas.ts).
+  import "@/scripts/masolas.ts";
 </script>
 
 <style is:global>
