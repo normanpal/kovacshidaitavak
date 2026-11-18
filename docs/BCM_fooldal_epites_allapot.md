@@ -280,7 +280,7 @@ Terv: `docs/BCM_tavak_oldal.md` (Figma `984:306`: desktop, mobil, megjegyzések)
   - A súgóban (`SEO_JELOLOK_SUGO`): a SEO-cím, a SEO-leírás és a Webhely leírása alatt a jelölők listája; a főoldal mezőinek súgója ugyanez.
   - Szövegek: Webhely – „Napijegyes horgásztavak és szállás Kovácshidán: {tavak száma} tó, nagy halak, rendezett part, korrekt ár – a BCM Kovácshida Horgászegyesület tavai {alapítás éve} óta.”; Főoldal – ugyanígy, „… korrekt ár – {alapítás éve} óta.” (A pont helyett kettőspont, hogy a mondat ne számjeggyel kezdődjön: „3 tó”.) A Tavak leírásában a „Három” és a tónevek kézzel maradnak (Norman: stabil kulcsszó).
 
-## GYIK oldal (Norman, 2026. 11. 18.) – a véglegesítés 5. köre, folyamatban (G1 kész)
+## GYIK oldal (Norman, 2026. 11. 18.) – a véglegesítés 5. köre, folyamatban (G1, G2 kész)
 - **Terv:** `docs/BCM_kapcsolat_egyesulet_gyik.md` (Figma `992:308` / `992:476`). G1 adat · G2 oldal · G3 ellenőrzés; mindegyik után megállás.
 - **Norman döntései (11. 18.):** a Figma 13 kérdése bekerül, a válasz a CMS-adatból (jelölő vagy link), ahol nincs adat, narancs „[Helykitöltő válasz.]” (tisztázandók 29.); egyszerre több kérdés lehet nyitva, horgonyra érkezve (`/gyik#azonosító`) az a kérdés nyíljon ki; „Ma nyitva” a „Kérdésed maradt?”-ban mobilon is; FAQPage JSON-LD nem kell.
 - **G1 – kész** (2026. 11. 18.; `astro check` 0 hiba, `npm test` 33/33, térköz-ellenőrző 0 hiba):
@@ -289,7 +289,13 @@ Terv: `docs/BCM_tavak_oldal.md` (Figma `984:306`: desktop, mobil, megjegyzések)
   - **Válasz-jelölők** (`gyikJelolok()` / `gyikValasz()`, `src/utils/meta.ts`): a SEO-jelölők + `{fizetés}`, `{telefon}`, `{megközelítés}`, a megközelítés-sorok a címkéjükkel kisbetűvel (`{parkolás}`, `{pécs felől}`), `{éjszaka}` (tavanként, a Tavak éjszakai mezőiből), `{sátrazás}`, `{áram}`, `{foglalás}` (Szállás). A válasz HTML-je kitöltve, a „[Helykitöltő …]” narancs (`.helykitolto`, `patterns.css`). Ismeretlen jelölő: kimarad + figyelmeztetés.
   - **13 kérdés** (azonosító = a kérdés slugja): Jegyek – hol-veszek-napijegyet, hogyan-fizethetek, kell-allami-jegy, mennyibe-kerul-a-napijegy; Éjszaka és szállás – lehet-ejszakazni (a Jegyekből átkerült), van-aramvetelezes, lehet-satrazni, hogyan-foglalhatok-vendeghazat; Szabályok – hozhatok-kutyat, hany-halat-vihetek-haza, hasznalhatok-etetohajot; Megközelítés – hogyan-jutok-el-hozzatok, van-parkolo. A sorrend 1–13 (a Figma sorrendje). 4 narancs helykitöltő: tisztázandók 29.
   - **A főoldali Gyors infó** GYIK-ablaka ugyanezt a választ mutatja (jelölők, narancs helykitöltő) és alatta a linket. A kiemeltek sorrendje a globális sorrend miatt változott: Kell állami jegy?, Lehet éjszakázni?, Van áramvételezés?, Hozhatok kutyát?
-  - **Következő (G2):** a `/gyik` oldal.
+- **G2 – kész** (2026. 11. 18.; `astro check` 0 hiba, `npm test` 33/33, térköz-ellenőrző 0 hiba, a `/gyik`-en is):
+  - **`/gyik` oldal** (`src/pages/gyik.astro`): fejléc a singletonból; 64rem-től balra ragadós kategórialista darabszámmal (1–3. oszlop), az olvasott kategória erdőzöld csíkkal (`aria-current`, mint a szabályzatoknál); a kérdések az 5–12. oszlopban. Mobilon és tableten a kategóriák chip-sora (`#jegyek` stb.).
+  - **Kategóriánként** H2 (h3-stílus) és Lumos `Accordion single={false}` (több kérdés is nyitva lehet); a nyíl helyett „+”, nyitva 45°-kal „×”. A válasz a `gyikValasz()` HTML-je, alatta a link. A kategóriák sorrendje és neve: `GYIK_KATEGORIAK` / `gyikKategoriak()` (`bcm.ts`); üres kategória nem jelenik meg.
+  - **Horgony:** `/gyik#azonosító` (és a hash változása) kinyitja azt a kérdést és odagörget; JS nélkül a görgetés megmarad, a `details` natívan nyílik.
+  - **„Kérdésed maradt?”** vonal alatt: címke + cím balra, jobbra a telefon (tel-link), „Ma nyitva” (mobilon is), Hívás gomb (48rem alatt teljes szélességű) és „vagy írj: e-mail”.
+  - Ellenőrizve 375/768/1440 px-en: nincs vízszintes kilógás, billentyűzettel a kérdések nyithatók, fókuszgyűrű látszik; a menüben a Kapcsolat aktív.
+  - **Következő (G3):** végső ellenőrzés (linkek a főoldalról és a Kapcsolatról, sitemap, JS nélkül).
 
 ## Javítások 44–51 (Norman, 2026. 11. 18., iPhone Safari + desktop) – fejlesztésre vár
 Egyszerre egy pont vagy összetartozó csoport; előtte terv. A 41-es térköz-szabály és a `scripts/` térköz-ellenőrző érvényes; ahol a hiba egy szabálypár (címke/cím/szöveg), a közös szabályt használd, ne helyi értéket. Ellenőrzés 375, 768 és 1440 px-en.

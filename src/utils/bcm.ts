@@ -659,3 +659,24 @@ export async function kiemeltKerdesek(limit = 4) {
     .sort((a, b) => a.data.sorrend - b.data.sorrend)
     .slice(0, limit);
 }
+
+/**
+ * The FAQ categories in page order: key (`gyik.kategoria`) and label (Figma 992:308). A new
+ * category is one line here and one option in Keystatic (véglegesítés 4.: list keys and
+ * labels stay in code).
+ */
+export const GYIK_KATEGORIAK = [
+  { kulcs: "jegyek", nev: "Jegyek és fizetés" },
+  { kulcs: "szallas", nev: "Éjszaka és szállás" },
+  { kulcs: "szabalyok", nev: "Szabályok" },
+  { kulcs: "megkozelites", nev: "Megközelítés" },
+  { kulcs: "egyeb", nev: "Egyéb" },
+] as const;
+
+/** /gyik: the categories with their questions (by `sorrend`); an empty category is left out. */
+export async function gyikKategoriak() {
+  const lista = (await getCollection("gyik")).sort((a, b) => a.data.sorrend - b.data.sorrend);
+  return GYIK_KATEGORIAK.map((k) => ({ ...k, kerdesek: lista.filter((e) => e.data.kategoria === k.kulcs) })).filter(
+    (k) => k.kerdesek.length > 0,
+  );
+}
