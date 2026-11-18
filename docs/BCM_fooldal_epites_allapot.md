@@ -2,6 +2,18 @@
 
 *Folytatás: docs/BCM_atadas_fooldal_epites.md. Ez a doksi azt rögzíti, mi került a repóba, és mi van még hátra.*
 
+## Holnap innen folytatjuk (2026. 11. 18. este)
+- **Hol tartunk:** az új oldalak mind készen vannak – Tavak, Kapcsolat, GYIK, Egyesület, Adatvédelem, Impresszum, 404 (a véglegesítés 5. köre lezárva; részletek lent, a saját szakaszaikban).
+- **A hátralévő körök sorrendje:**
+  1. Javítások 44–49 + 46/53 (közös „szöveges gomb” minta) + 52. (Az 52-es pont leírása ebben a doksiban még nincs meg – a kör elején tisztázni.)
+  2. 36 – Keystatic magyarul (`locale`).
+  3. 37 + 40 – görgetők billentyűzettel, közös lightbox.
+  4. 30–35 + 35a + 31 – Lumos-takarítás (közös fejléc-minta; az oldalfájlok CSS-e komponensbe: Szállás, Kapcsolat, GYIK, Egyesület, 404).
+  5. `_redirects` – élesítés előtt kötelező.
+  6. Titkári útmutató + végső ellenőrzés.
+- **Holnap:** a 44–49-es javításokkal kezdünk.
+- **Nyitott tartalmi kérdések:** `docs/BCM_tisztazando.md` (új: 37. – a vendégház ára hiányzik az Árlistából, a build figyelmeztet).
+
 ## Kész és böngészőben ellenőrizve (1440, 375, 320 px; dev szerver 127.0.0.1:53181)
 - **Alapok:** `base.css` tokenek (színek, φ-skála, térközök, `--viewport-min: 375`, sarok 0, `--signal-500` narancs, `--number-xl` + `.text-style-number-xl` = `min(token, 29.4vw)`), `.text-style-ui`, `.text-style-eyebrow`, `hyphens: auto` a címeken, `--focus-color`, `--text-2` 70%. `utilities.css`: `col-span-*`, `col-start-*` (`-sm-`, `-md-`, `-lg-`), `.tabular-nums`, `.background-3`. `patterns.css`: `.link`, `.signal-square`, `.placeholder`. Archivo **helyi fájlokból** (`src/assets/fonts/archivo-*.ttf`, Astro `fontProviders.local()`), nincs Google-link. `trailingSlash: "never"`, `consts.ts`, `lang="hu"`. Gomb: sarok 0, Medium, min. 56 px. Eyebrow: marker nélkül + `signal` variáns.
 - **Tartalom:** `src/content.config.ts` + helykitöltő fájlok (`beallitasok`, `arlista`, `tavak`, `telepitesek`, `versenyek`, `blog` + `telepites` kategória, `gyik`, `oldalak`). Segédfüggvények: `src/utils/bcm.ts`.
@@ -214,7 +226,7 @@ Terv és körök: `docs/BCM_veglegesites.md`.
 - **Frissítési teendő:** Astro-frissítéskor a sharp verzióját is igazítani kell. Ehhez nézd meg, melyik sharp-verziót használja az Astro (`node_modules/astro/package.json`), és ahhoz igazítsd a `package.json`-ban lévő `sharp`-ot (most `~0.35.5`). Utána építsd újra a megosztási képeket: `astro build`, majd nézd meg a `dist/client/megosztas/` mappát.
 - **2. kör (felmérés) – kész** (2026. 11. 18.; Norman döntései: `b0002f2`): `docs/BCM_felmeres_beegetett.md` – metaadat-tábla, `public/` és konfiguráció, oldalanként a beégetett tételek besorolva (CMS / felület / számolt) javasolt mezővel, a `bcm.ts` állandói, Keystatic-vázlat oldalanként külön singletonnal (`ui.navigation`: Webhely · Oldalak · Tartalom · Árak és szállás), a még meg nem épült oldalak mezőivel együtt; 10 talált ellentmondás és 8 döntendő kérdés (9. pont). Kód nem változott. Következő: a 3. kör (Webhely + SEO) Norman döntései után. Ebben vannak Norman kiegészítései a Kapcsolat, Egyesület (vezetőség 4 fő + Halőr szakasz, mérföldkövek CMS), GYIK, Adatvédelem és Impresszum (MediaCenter, Cloudflare, GitHub) tervéhez is.
 
-## Adatvédelem, Impresszum, 404 (Norman, 2026. 11. 18.) – a véglegesítés 5. köre, folyamatban (I1 kész)
+## Adatvédelem, Impresszum, 404 (Norman, 2026. 11. 18.) – a véglegesítés 5. köre, kész (I1–I4)
 Terv: `docs/BCM_adatvedelem_impresszum_404.md` (Figma `995:308`). Tisztázandók: `BCM_tisztazando.md` 31–32. Körök: I1 adat · I2 Adatvédelem + Impresszum oldal (új közös `InfoOldal.astro`, Norman jóváhagyta, csak Lumos-tokenekkel) · I3 404 · I4 végső ellenőrzés.
 
 - **I1 – adat: kész (2026. 11. 18.).**
@@ -231,6 +243,7 @@ Terv: `docs/BCM_adatvedelem_impresszum_404.md` (Figma `995:308`). Tisztázandók
   - Ellenőrizve 1440, 768, 375 px-en (a Figma méretei: szöveg 506–1138 px-en 1440-nél, sorköz 36 px, szakaszköz 42 px); nyomtatás headless Edge PDF-be (mindkét oldal 2 lap, nav/lábléc/gomb nélkül); térköz-ellenőrző: nincs hiba; `astro check` 0; `npm test` 40/40.
   - Következő: I3 (404).
 - **I3 – 404: kész (2026. 11. 18.).** A `src/pages/404.astro` az új terv szerint (Figma `995:552`, mobil `996:479`): nagy „404” (`text-style-number-xl`, a képernyőolvasónak rejtve), H1 a CMS-ből („Ez a part üres.”), egy mondat (`--title-gap`), a linkek (Oldalak → 404 → Linkek, legfeljebb 4; cím nyíllal H5-stílusban, alatta egy mondat `--title-gap-small`-ra): fölöttük sötét vonal, 64rem-től egymás mellett világos elválasztókkal, alatta világos vonal; 64rem alatt sorok (768-on a négy hasáb túl keskeny: „Jegyek és / árak”). Alul „Kérdésed van? Halőrház: …” – a szám a Beállításokból, `tel:` linkként. A CSS az oldalon, mint a Kapcsolat / GYIK / Egyesület oldalnál (LUMOS.md szerint komponensbe való – a 31. ponttal együtt nézendő). Ellenőrizve 1440, 768, 375 px-en (HTTP 404 státusszal); térköz-ellenőrző: nincs hiba, vágott szöveg 0; `astro check` 0; `npm test` 40/40. Következő: I4 (végső ellenőrzés).
+- **I4 – végső ellenőrzés: kész (2026. 11. 18.).** Build hiba nélkül (csak a régi Szállás `{ár}` figyelmeztetés). Sitemap: 25 URL, benne az `/adatvedelem` és az `/impresszum`; a 404 kimarad, `noindex, nofollow`. JS nélkül a teljes szöveg a HTML-ben, a Nyomtatás gomb rejtve (`hidden`). A 404, az Adatvédelem, az Impresszum és az Egyesület minden belső linkjének van célja a buildben; a lábléc Adatvédelem / Impresszum és az Egyesület Impresszum-linkje él. Billentyűzet: a 404 öt linkje (4 oldal + telefon) és az Info-oldalak Nyomtatás gombja sorban fókuszt kap, látható fókuszgyűrűvel. **Nyitott:** a jogi szövegek és az egyesület hivatalos adatai helykitöltők (tisztázandók 31–32), élesítés előtt jogi átnézés.
 
 ## Kapcsolat, Egyesület, GYIK (Norman, 2026. 11. 18.) – megtervezve, fejlesztésre vár
 Terv: `docs/BCM_kapcsolat_egyesulet_gyik.md` (Figma `990:308`: mindhárom oldal desktopon és mobilon, megjegyzések). Körök a doksi végén. Tisztázandók: `BCM_tisztazando.md` 25–30.
