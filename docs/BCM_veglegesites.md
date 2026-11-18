@@ -1,0 +1,59 @@
+# BCM – Véglegesítés: minden tartalom a CMS-ből (Norman, 2026. 11. 18.)
+
+**Cél:** a projekt kész állapotra kerül úgy, hogy a titkár és Norman **fejlesztő nélkül** tudjon minden tartalmat cserélni a Keystatic-ben: szövegeket, képeket, adatokat, **metaadatokat (title, description) és megosztási (OpenGraph) képeket** is. A kódban nem maradhat beégetett tartalom.
+
+## 1. Alapelv: mi kerül a CMS-be, mi marad a kódban
+- **CMS-be:** minden, amit egy látogató tartalomként olvas, és ami változhat: oldalfejlécek (címke, H1, bevezető), szakaszcímek és -bevezetők, számok és tények, képek és képaláírások, elérhetőségek, nyitvatartás, árak, szabályok, személyek, GYIK, jogi szövegek, **minden oldal metaadata és megosztási képe**.
+- **Kódban marad:** a szerkezet és a felület szövegei, amik nem tartalmak – nav-menüpontok és -sorrend, gombfeliratok („Tovább →”, „Hívás”, „Mind a 12 fotó”), oszlopfejlécek („Dátum”, „Tó”), üres állapotok, akadálymentességi címkék, a kategória-listák (blog, GYIK) kulcsai és címkéi.
+- **Számolt (sem CMS, sem kód):** minden, ami adatból következik (Σ terület, „Ma nyitva”, aktuális szezon, darabszámok, „N napja”, legutóbbi telepítés, versenyösszesítők) – ezek **sosem** íródnak be kézzel.
+- Szürke helykitöltő élesben sehol: ha egy képmező üres, a kép helye elmarad (a 50. javítás szabálya).
+
+## 2. Metaadat és megosztási kép (SEO)
+- **Új singleton: „Webhely” (`webhely`)** – a webhely egészére:
+  - webhely neve (a `<title>` utótagja, pl. „ · BCM Kovácshida”),
+  - alapértelmezett leírás (description),
+  - **alapértelmezett megosztási kép** (OpenGraph / Twitter, 1200 × 630; ma `public/og-image.jpg` – ez kerül át a CMS-be),
+  - közösségi linkek (Facebook, a `beallitasok`-ból ide vagy ott maradva – egy helyen),
+  - opcionálisan: favicon / ikonok (ha a Keystatic-ben egyszerűen cserélhető; ha nem, marad a `public/`-ban, és a titkári útmutató leírja).
+- **Oldalanként egy `seo` objektum** minden oldal-singletonban: `cim` (title, opcionális – üresen az oldal H1-e), `leiras` (description, opcionális – üresen a bevezető vagy az alapértelmezett), `kep` (megosztási kép, opcionális – üresen az alapértelmezett), `noindex` (ritkán kell).
+- **Gyűjtemény-elemeknél automatikus**, felülírható: blogbejegyzés → cím, kivonat, `blogKep()`; tó → név, rövid leírás, első fotó; szabályzat → cím, leírás. Mindegyiknél ugyanaz az opcionális `seo` felülírás.
+- A `Layout` / `BaseHead` csak ezekből dolgozik: nincs oldal, ahol a `title` / `description` a kódban áll (ma: `index`, `arak`, `telepitesek`, `szallas`, `404` – ezek átkerülnek).
+- Kanonikus URL, `og:url`, `og:type`, `og:locale` (hu_HU), `twitter:card` automatikus; a sitemap és a robots.txt is.
+- Javaslat: **LocalBusiness / SportsActivityLocation JSON-LD** a `beallitasok`-ból (név, cím, telefon, nyitvatartás szezononként, koordináta) – számolt, nem kézi.
+- Keystatic-ben a súgó mondja meg: a megosztási kép 1200 × 630, a leírás kb. 150 karakter.
+
+## 3. Oldal-singletonok (a beégetett fejlécek és szakaszszövegek helyett)
+Minden oldalnak legyen egy singletonja a saját fejlécével, szakaszszövegeivel és `seo`-jával – vagy egy közös „Oldalak” singleton oldalanként csoportosítva, amelyik a Keystatic-ben átláthatóbb. Érintett: Főoldal (hero, Gyors infó, Tavaink tények, Miért nálunk, CTA, Szállás-blokk, Szabályzatok-blokk, Blog-blokk, Támogatás), Árak, Telepítések, Versenyek, Szállás, Tavak, Blog (lista-fejléc), Kapcsolat, Egyesület, GYIK, Adatvédelem, Impresszum, 404.
+- Előbb **felmérés**: listázd az összes beégetett tartalmat komponensenként (szöveg, szám, kép, URL, meta), és tegyél javaslatot, melyik melyik singletonba / mezőbe kerül. A felület szövegei (1. pont) maradnak.
+- A Keystatic-ben a sorrend és a csoportosítás a titkár szemével: „Webhely”, „Beállítások” (elérhetőség, nyitvatartás), „Oldalak” (oldalanként), gyűjtemények.
+
+## 4. Az új oldalak (a tervek szerint)
+- `/tavak` – `docs/BCM_tavak_oldal.md` (Norman: rendben).
+- `/kapcsolat`, `/egyesulet`, `/gyik` – `docs/BCM_kapcsolat_egyesulet_gyik.md`, Norman kiegészítéseivel (lent).
+- `/adatvedelem`, `/impresszum`, 404 – `docs/BCM_adatvedelem_impresszum_404.md`, kiegészítéssel (lent).
+
+### Norman kiegészítései (2026. 11. 18.)
+- **Kapcsolat:** a 4 kiemelt kérdés ugyanaz, mint a főoldali Gyors infóban (a `gyik` „kiemelt” jelölője + sorrend, az első 4).
+- **Egyesület – vezetőség:** 4 fő: Elnök, Alelnök, Titkár, Ifjúsági- és versenyfelelős. Mindenkinél: **pozíció, név, telefon, e-mail** (+ portré); bemutatkozás nincs. Figma `991:402` (desktop), `991:572` (mobil).
+- **Egyesület – Halőr külön szakasz** a vezetőség után: „A parton ő a gazda.”, nagy portré, pozíció, név, egy mondat, adatsorok (telefon, e-mail, halőrház), „Halőr hívása” gomb. Figma `1000:316` (desktop), `1000:337` (mobil). Adat: ugyanaz a `szemelyek` gyűjtemény, `csoport: vezetoseg | halor`.
+- **`szemelyek` mezői:** pozíció, név, telefon, e-mail, portré, csoport, sorrend, hozzájárulás (csak az „igen” jelenik meg).
+- **Egyesület – mérföldkövek CMS-lista** (év + egy mondat), év szerint rendezve. Tördelés: desktopon **6 egyforma hasáb soronként**; ha több elem van, a 7. új sorba kerül, saját felső vonallal (rács, `grid-template-columns: repeat(6, 1fr)`); ha kevesebb, a hasábok száma = az elemek száma (legfeljebb 6). Mobilon függőleges lista (év balra, mondat jobbra). Hosszú mondat a saját hasábján belül tördelődik.
+- **GYIK:** teljesen CMS – kérdés, válasz (Markdown), kategória (választólista: Jegyek és fizetés · Éjszaka és szállás · Szabályok · Megközelítés · Egyéb), sorrend, kiemelt. Új kategória a kódban, a listában (egy sor).
+- **Adatvédelem:** a teljes szöveg a CMS-ből (`oldalak`, Markdown), a módosítás dátumával.
+- **Impresszum:** a CMS-ből; a „Szolgáltatók” blokk: **MediaCenter** – e-mail-tárhely, domain · **Cloudflare, Inc.** – tárhely, közzététel · **GitHub, Inc.** – forráskód, fejlesztés (cím, elérhetőség a CMS-ből). Figma `995:467` (desktop), `996:411` (mobil).
+
+## 5. Ami még vár (állapotdoksi)
+Javítások 50–51 (sürgős: feltöltött fotók, helykitöltők), 44–49, 36 (Keystatic magyarul), 37 (görgetők billentyűzettel), 40 (egy közös lightbox), 30–35 (Lumos-takarítás), a Figma átigazítása a 41-es térközhöz (ez a claude.ai-ban).
+
+## 6. Átadás a titkárnak
+- `docs/BCM_titkari_utmutato.md`: belépés a Keystatic Cloudba; mit hol talál (Webhely, Beállítások, Oldalak, gyűjtemények); képek és megosztási kép cseréje; mentés („ha a Mentés gomb aktív, még nincs mentve”), mikor frissül az oldal; a tisztázandók listája (`BCM_tisztazando.md`).
+- Meghívó a Keystatic Cloudba (Norman).
+
+## Körök (Claude Code) – javasolt sorrend
+1. **50–51** (fotók, helykitöltők) – sürgős.
+2. **Felmérés: beégetett tartalom és meta** (3. és 2. pont) – csak lista + javaslat, építés nélkül.
+3. **Webhely + SEO** (2. pont): singleton, `seo` objektumok, Layout/BaseHead, JSON-LD.
+4. **Oldal-singletonok** a meglévő oldalakra (3. pont), oldalanként, szövegváltozás nélkül.
+5. **Új oldalak:** Tavak → Kapcsolat → GYIK → Egyesület → Adatvédelem, Impresszum, 404 – mindegyik eleve CMS-ből, `seo`-val.
+6. **44–49**, **36, 37, 40**, végül **30–35** (Lumos-takarítás).
+7. **Titkári útmutató** + végső ellenőrzés: minden oldal 375, 768, 1440 px; térköz-ellenőrző; `astro check`; build; sitemap; a „nincs beégetett tartalom” ellenőrzése (keresés a komponensekben magyar szöveg-literálokra a felület-szövegek kivételével).

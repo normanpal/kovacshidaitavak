@@ -11,7 +11,7 @@
 
 ## Adatvédelem (`/adatvedelem`) és Impresszum (`/impresszum`)
 - A szabályzat-sablon egyszerű változata, tartalomjegyzék nélkül: fejléc (címke „Információk · …”, H1, bevezető), vonal alatt a módosítás dátuma + Nyomtatás, a szöveg az 5–10. hasábon H4 szakaszcímekkel.
-- Az Impresszum adatai vonalas adatsorokban (címke + érték): az egyesület (név, székhely, nyilvántartási szám, adószám, képviselő), elérhetőség, tárhely, felelősség, fotók és szövegek.
+- Az Impresszum adatai vonalas adatsorokban (címke + érték): az egyesület (név, székhely, nyilvántartási szám, adószám, képviselő), elérhetőség, **szolgáltatók** (MediaCenter – e-mail-tárhely, domain · Cloudflare, Inc. – tárhely, közzététel · GitHub, Inc. – forráskód, fejlesztés; Norman, 11. 18.), felelősség, fotók és szövegek. Minden a CMS-ből.
 - Tartalom: `oldalak` gyűjtemény (Markdown); az adószám, a telefon, az e-mail és a cím a `beallitasok`-ból.
 - **A jogi szövegek helykitöltők** (narancs): élesítés előtt jogi átnézés kell – adatkezelő, tárhelynapló (Cloudflare), telefonos / e-mailes megkeresés, szállásfoglalás adatai, megőrzési idő, jogok és panasz (NAIH). Az alapállítás: a weboldal nem használ követő sütit, analitikát, hirdetési kódot és űrlapot; a térkép statikus kép, a Google Térkép csak kattintásra nyílik meg.
 - A nav nem jelöl aktív menüpontot (a lábléc Információk oszlopából érhetők el).

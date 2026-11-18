@@ -30,7 +30,8 @@ Ugyanazok az adatok, mint a főoldali CTA-ban és a láblécben (egy forrás: `b
 | Számok | 1977 alapítás · 3 tó (Σ ha, számolt) · tagok száma (ha a CMS-ben meg van adva; különben a cella elmarad) · 50 év 2027-ben (számolt) |
 | Történet | H2 „Ötven év a parton.”; a történet Markdown (bevezető méret, 6–11. hasáb); archív fotó kifutva + képaláírás; **mérföldkövek** idővonala (év H3 + egy mondat, 6 elem, CMS-lista) |
 | Tagság (**erdőzöld**) | „Legyél BCM-tag.” + bevezető; jobbra „Új tagfelvételi díj” + összeg (H1, a beállításokból), „Tagság és árak →” (`/arak#tagsag`), „Alapszabály →” |
-| Vezetőség | H2 „Akik a vizet gondozzák.”; kártyák 3 hasábon (portré 4:5, szerep címke, név H4, bemutatkozás, elérhetőség). **Csak hozzájárulással** jelenik meg (GDPR); személyes telefon helyett egyesületi e-mail vagy a halőrház. Mobilon sorok kis portréval. |
+| Vezetőség | H2 „Akik a vizet gondozzák.”; 4 kártya 3 hasábon (Elnök, Alelnök, Titkár, Ifjúsági- és versenyfelelős): portré 4:5, pozíció (címke), név H4, telefon, e-mail – bemutatkozás nincs (Norman, 11. 18.). **Csak hozzájárulással** jelenik meg (GDPR); személyes telefon helyett egyesületi e-mail vagy a halőrház. Mobilon sorok kis portréval. |
+| Halőr | külön szakasz a vezetőség után (Figma `1000:316` / `1000:337`): „A parton ő a gazda.”, nagy portré, pozíció, név, egy mondat, adatsorok (telefon, e-mail, halőrház), „Halőr hívása” gomb |
 | Dokumentumok és adatok | vonalas sorok: Alapszabály · Horgászrend · Házirend · Adód 1%-a (adószám + „Adószám másolása”, a meglévő szkript) · Impresszum |
 | Lábléc | a meglévő |
 
@@ -55,3 +56,6 @@ Kategóriacímkék (a `gyik.kategoria` enumhoz): Jegyek és fizetés (`jegyek`) 
 2. **GYIK:** oldal, harmonika horgonyokkal (a főoldali modal linkjei ide mutatnak), ragadós kategórialista, mobil chip-sor.
 3. **Egyesület:** `szemelyek` gyűjtemény + `oldalak › egyesulet` mezői, oldal.
 4. Ellenőrzés 375, 768 és 1440 px-en, billentyűzettel (harmonika, horgonyok), JS nélkül; térköz-ellenőrző hibátlan; sitemap.
+
+
+> **Kiegészítések (Norman, 2026. 11. 18.):** lásd `docs/BCM_veglegesites.md` 4. pont – vezetőség mezői, Halőr szakasz, mérföldkövek CMS-lista és tördelés, GYIK teljes CMS, Kapcsolat kiemelt kérdései = a Gyors infó kiemeltjei.
