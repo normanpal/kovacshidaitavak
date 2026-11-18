@@ -1,5 +1,5 @@
 ---
-import { beallitasok, telHref } from "@/utils/bcm.ts";
+import { beallitasok, szallasOldal, telHref } from "@/utils/bcm.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -10,18 +10,19 @@ interface Props {
 
 const { render = true, class: className } = Astro.props;
 const { telefon } = await beallitasok();
+const { foglalas } = await szallasOldal();
 ---
 
 {/* Light, with a strong line on top: the forest-green footer comes right after it. */}
 {render && (
   <div class:list={["szallas-foglalas", className]} id="foglalas">
     <div class="szallas-foglalas_bal">
-      <p class="szallas-foglalas_cimke text-style-eyebrow">Foglalás</p>
-      <h2 class="text-style-h2">Hívd a halőrházat, megnézzük együtt, mikor jöhetsz.</h2>
+      <p class="szallas-foglalas_cimke text-style-eyebrow">{foglalas.cimke}</p>
+      <h2 class="text-style-h2">{foglalas.cim}</h2>
     </div>
     <div class="szallas-foglalas_jobb">
       <a class="szallas-foglalas_tel text-style-h3 tabular-nums" href={telHref(telefon)}>{telefon}</a>
-      <p class="szallas-foglalas_megj">Nyitvatartási időben, minden nap.</p>
+      {foglalas.megjegyzes && <p class="szallas-foglalas_megj">{foglalas.megjegyzes}</p>}
     </div>
   </div>
 )}

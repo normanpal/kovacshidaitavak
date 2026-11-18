@@ -9,7 +9,7 @@ import agy from "@/assets/icons/ikon-agy.svg";
 import aram from "@/assets/icons/ikon-aram.svg";
 import sator from "@/assets/icons/ikon-sator.svg";
 import lakokocsi from "@/assets/icons/ikon-lakokocsi.svg";
-import { szallasOldal, arlista, ft, arOsszeg } from "@/utils/bcm.ts";
+import { szallasOldal, arlista, ft, arOsszeg, ido, jelolok } from "@/utils/bcm.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -20,10 +20,17 @@ interface Props {
 
 const { render = true, class: className } = Astro.props;
 
-const { vendeghaz: v } = await szallasOldal();
+const { vendeghaz: v, erkezesIdo, tavozasIdo } = await szallasOldal();
 const ar = (await arlista("szallas")).find((t) => t.id === "vendeghaz")?.data;
-// "{ár}" in a rule's text: the guesthouse's price from the price list ("[ár] Ft" until set).
-const arral = (s: string) => s.replaceAll("{ár}", ft(ar ? arOsszeg(ar) : null));
+const arErtek = ar ? arOsszeg(ar) : null;
+// Markers in a rule's text (Keystatic help lists them): the guesthouse's price from the
+// price list, and the arrival / departure times. Unknown or empty: left out, with a warning.
+const ERTEKEK = {
+  ár: arErtek == null ? undefined : ft(arErtek),
+  érkezés: ido(erkezesIdo),
+  távozás: ido(tavozasIdo),
+};
+const arral = (s: string, hol: string) => jelolok(s, ERTEKEK, `Szállás · Szabályok · ${hol}`);
 const IKONOK = { vendeghaz, horgaszhely, agy, aram, sator, lakokocsi };
 
 // Without photos in the CMS the gallery (and its "Mind a N fotó" link) is left out.
@@ -35,7 +42,7 @@ const MODAL = "vendeghaz-fotok";
 {render && (
   <div class:list={["szallas-vh", className]} id="vendeghaz">
     <div class="szallas-vh_fej">
-      <h2 class="text-style-h2">Vendégház, saját horgászhellyel</h2>
+      <h2 class="text-style-h2">{v.cim}</h2>
       <p class="szallas-vh_bevezeto text-style-large">{v.bevezeto}</p>
     </div>
 
@@ -115,8 +122,8 @@ const MODAL = "vendeghaz-fotok";
         {v.szabalyok.map((s) => (
           <li class="szallas-vh_szabaly">
             <h3 class="szallas-vh_szabaly_cim text-style-eyebrow">{s.cim}</h3>
-            <p class="szallas-vh_szabaly_szoveg">{arral(s.szoveg)}</p>
-            {s.kiegeszites && <p class="szallas-vh_szabaly_kieg text-style-small">{arral(s.kiegeszites)}</p>}
+            <p class="szallas-vh_szabaly_szoveg">{arral(s.szoveg, s.cim)}</p>
+            {s.kiegeszites && <p class="szallas-vh_szabaly_kieg text-style-small">{arral(s.kiegeszites, s.cim)}</p>}
           </li>
         ))}
       </ul>

@@ -4,7 +4,8 @@ import Icon from "@/components/media/Icon.astro";
 import vendeghaz from "@/assets/icons/ikon-vendeghaz.svg";
 import sator from "@/assets/icons/ikon-sator.svg";
 import lakokocsi from "@/assets/icons/ikon-lakokocsi.svg";
-import { arlista, ft, beallitasok, telHref } from "@/utils/bcm.ts";
+import Img from "@/components/media/Img.astro";
+import { arlista, ft, beallitasok, szallasOldal, telHref } from "@/utils/bcm.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -30,13 +31,9 @@ const tipusok = arak.map(({ id, data: t }) => ({
   ar: t.egyseg ? `${ft(t.ar)} / ${t.egyseg}` : ft(t.ar),
 }));
 
-const kepek = [
-  "Vendégház – nappali",
-  "Sátorhely a Szödönyi-tónál",
-  "Lakókocsi-hely árammal",
-  "Vizesblokk",
-  "Este a parton",
-];
+// The front page photos: their own list in the Szállás singleton, not the guesthouse
+// gallery (véglegesítés 4b). Without photos the strip, its counter and arrows are left out.
+const kepek = (await szallasOldal()).fooldaliFotok;
 const ketJegy = (n: number) => String(n).padStart(2, "0");
 ---
 
@@ -52,6 +49,8 @@ const ketJegy = (n: number) => String(n).padStart(2, "0");
       </div>
     </div>
 
+    {kepek.length > 0 && (
+    <Fragment>
     <div class="szallas-fo_bar">
       <p class="text-style-eyebrow">
         <span data-szallas-count>01</span> / {ketJegy(kepek.length)}
@@ -64,15 +63,19 @@ const ketJegy = (n: number) => String(n).padStart(2, "0");
     </div>
 
     <ul class="szallas-fo_strip" role="list" tabindex="0" aria-label="Szállás fotók" data-szallas-strip>
-      {kepek.map((felirat) => (
+      {kepek.map(({ kep, felirat }) => (
         <li class="szallas-fo_slide">
           <figure>
-            <div class="szallas-fo_image placeholder text-style-eyebrow" aria-hidden="true">Fotó</div>
-            <figcaption class="szallas-fo_caption text-style-small">{felirat}</figcaption>
+            <div class="szallas-fo_image">
+              <Img src={kep} alt="" variant="constrained" width={530} sizes="(min-width: 90rem) 33rem, (min-width: 48rem) 40vw, 80vw" />
+            </div>
+            {felirat && <figcaption class="szallas-fo_caption text-style-small">{felirat}</figcaption>}
           </figure>
         </li>
       ))}
     </ul>
+    </Fragment>
+    )}
 
     <ul class="szallas-fo_types" role="list">
       {tipusok.map((tipus) => (
@@ -304,6 +307,10 @@ const ketJegy = (n: number) => String(n).padStart(2, "0");
 
     .szallas-fo_image {
       aspect-ratio: 4 / 5;
+      overflow: hidden;
+      & img {
+        height: 100%;
+      }
     }
 
     .szallas-fo_caption {

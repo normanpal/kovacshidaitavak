@@ -1,5 +1,5 @@
 ---
-import { beallitasok, napijegyTol } from "@/utils/bcm.ts";
+import { beallitasok, jelolok, napijegyTol } from "@/utils/bcm.ts";
 import { oldal } from "@/utils/meta.ts";
 import FizetesiLogok from "@/components/content/FizetesiLogok.astro";
 import UgroLinkek from "@/components/content/UgroLinkek.astro";
@@ -16,7 +16,8 @@ const { render = true, class: className } = Astro.props;
 const beall = await beallitasok();
 const { fejlec, feltetelek } = await oldal("arakOldal");
 // "2 500 Ft-tól" → no break inside the number, before "Ft" or at the hyphen.
-const tol = (await napijegyTol()).replace(/ /g, " ").replace("-", "‑");
+const tolNyers = await napijegyTol();
+const tol = tolNyers.startsWith("[") ? undefined : tolNyers.replace(/ /g, " ").replace("-", "‑");
 const fizetes = beall.fizetes
   .split("·")
   .map((s) => s.trim())
@@ -37,7 +38,7 @@ const ugrok = [
   <div class:list={["arak-fejlec_wrap", className]}>
     <p class="arak-fejlec_eyebrow text-style-eyebrow">{fejlec.cimke}</p>
     <div class="arak-fejlec_main">
-      <h1 class="text-style-h1 cimke-utan">{fejlec.cim.replace("{ár}", tol)}</h1>
+      <h1 class="text-style-h1 cimke-utan">{jelolok(fejlec.cim, { ár: tol }, "Jegyek és árak · Fejléc · Cím")}</h1>
       {fejlec.bevezeto && <p class="arak-fejlec_lead text-style-large">{fejlec.bevezeto}</p>}
       <FizetesiLogok class="arak-fejlec_logos" />
       <p class="arak-fejlec_pay text-style-small">Fizetés a halőrháznál: {fizetes}</p>

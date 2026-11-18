@@ -348,6 +348,27 @@ export async function szallasOldal() {
   return entry.data;
 }
 
+/**
+ * Fills the "{name}" markers of a CMS text: `jelolok("Napijegy {ár}.", { ár: "2 500 Ft-tól" }, "Árak · H1")`.
+ * An unknown marker, or one whose value is empty, is left out of the page (never a raw
+ * "{…}") and the build warns, naming the place (Norman, 4b). The markers each field
+ * accepts are listed in its Keystatic help text.
+ */
+export function jelolok(szoveg: string, ertekek: Record<string, string | undefined>, hol: string) {
+  return szoveg.replace(/\{([^{}]*)\}/g, (_, nev: string) => {
+    const ertek = Object.hasOwn(ertekek, nev) ? ertekek[nev] : undefined;
+    if (!ertek) {
+      console.warn(
+        Object.hasOwn(ertekek, nev)
+          ? `[BCM] „{${nev}}” üres (${hol}): az oldalon kimarad. Töltsd ki a hozzá tartozó mezőt.`
+          : `[BCM] Ismeretlen jelölő „{${nev}}” (${hol}): az oldalon kimarad. Elérhető: ${Object.keys(ertekek).map((k) => `{${k}}`).join(", ")}.`,
+      );
+      return "";
+    }
+    return ertek;
+  });
+}
+
 const IDOSZAK_EGYSEG = { eves: "év", egyszeri: "alkalom", naponta: "nap" } as const;
 
 /** A price list item as "35 000 Ft / év" ("[ár] Ft" while it has no price). */
@@ -399,8 +420,9 @@ const napHozzaad = ({ y, m, d }: Ymd, n: number): Ymd => {
 /**
  * Months for the occupancy calendar, from `kezdo`'s month on, `darab` of them. A night is
  * booked when arrival ≤ day < departure; a day's state comes from the night before and
- * its own night: both booked = foglalt, only its own = érkezés (booked from 14.00), only
- * the one before = távozás (booked until 11.00), neither = szabad. A day between two
+ * its own night: both booked = foglalt, only its own = érkezés (booked from the arrival
+ * time), only the one before = távozás (booked until the departure time; both times:
+ * szallas.erkezesIdo / tavozasIdo), neither = szabad. A day between two
  * bookings back to back (one leaves, the next arrives) is foglalt: nobody else can come.
  */
 export function naptarHonapok(lista: { erkezes: string; tavozas: string }[], kezdo: Ymd, darab: number) {

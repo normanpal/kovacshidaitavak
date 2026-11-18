@@ -103,6 +103,10 @@ const oldalSingleton = (
     schema: { seo: seoMezok(), ...mezok },
   });
 
+/** A szövegekben használható jelölők (src/utils/bcm.ts: jelolok). */
+const JELOLOK_SUGO =
+  "Jelölők: {ár} = a vendégház ára az Árlistából, {érkezés} és {távozás} = az időpontok (Szállás → Érkezés / Távozás). Más kapcsos zárójeles szöveg nem jelenik meg.";
+
 const szoveg = (label: string, opt: { kotelezo?: boolean; tobbsoros?: boolean; sugo?: string } = {}) =>
   fields.text({
     label,
@@ -181,8 +185,10 @@ const arakOldalMezok = {
   ),
 };
 
+// Általános: a pontos időpontok a „Szállás” singletonban vannak (erkezesIdo / tavozasIdo),
+// a konfiguráció a tartalmat nem olvassa (Norman, 4b).
 const FOGLALAS_LEIRAS =
-  "Érkezés napján 14.00-tól, távozás napján 11.00-ig foglalt; a két dátum közti éjszakák foglaltak.";
+  "Érkezés napján délutántól, távozás napján délelőttig foglalt; a pontos időpontok: Oldalak → Szállás → Érkezés / Távozás. A két dátum közti éjszakák foglaltak.";
 
 /** A változat (dátumpáros űrlap), tartaléknak – lásd a foglaltsagVendeghaz singletont. */
 export const foglalasokUrlap = fields.array(
@@ -377,8 +383,15 @@ export default config({
       path: "src/content/szallas/",
       format: "yaml",
       schema: {
+        seo: seoMezok(),
+        fejlec: fejlecMezok(),
+        fotosavVendeghaz: fotosavMezo(
+          "Fotósáv 1 – a fejléc alatt",
+          "a vendégház a Szödönyi-tó partján, előtte a saját horgászhely, alkonyat",
+        ),
         vendeghaz: fields.object(
           {
+            cim: szoveg("Cím", { kotelezo: true }),
             bevezeto: fields.text({ label: "Bevezető", multiline: true, validation: { isRequired: true } }),
             jellemzok: fields.array(
               fields.object({
@@ -404,7 +417,7 @@ export default config({
                 cim: fields.text({ label: "Cím", validation: { isRequired: true } }),
                 szoveg: fields.text({
                   label: "Szöveg",
-                  description: "A „{ár}” helyére a vendégház ára kerül az Árlistából.",
+                  description: JELOLOK_SUGO,
                   multiline: true,
                   validation: { isRequired: true },
                 }),
@@ -421,15 +434,35 @@ export default config({
               }),
               {
                 label: "Fotók (galéria)",
-                description: "Az első három a galériában látszik, mind a „Mind a … fotó” nézetben. Amíg nincs fotó, szürke helykitöltő látszik.",
+                description: "Az első három a galériában látszik, mind a „Mind a … fotó” nézetben. Fotó nélkül a galéria elmarad.",
                 itemLabel: (p) => p.fields.felirat.value || "Fotó",
               },
             ),
           },
           { label: "Vendégház" },
         ),
+        erkezesIdo: fields.text({
+          label: "Érkezés (vendégház)",
+          description: "Ettől az órától foglalt az érkezés napja, pl. 14:00. A naptár jelmagyarázata és a szabályok {érkezés} jelölője ezt mutatja.",
+          validation: { isRequired: true, pattern: oraMinta },
+        }),
+        tavozasIdo: fields.text({
+          label: "Távozás (vendégház)",
+          description: "Eddig az óráig foglalt a távozás napja, pl. 11:00. A naptár jelmagyarázata és a szabályok {távozás} jelölője ezt mutatja.",
+          validation: { isRequired: true, pattern: oraMinta },
+        }),
+        foglaltsag: fields.object(
+          {
+            cimke: szoveg("Címke", { kotelezo: true }),
+            cim: szoveg("Cím", { kotelezo: true }),
+            hivasSzoveg: szoveg("A hívás-gomb melletti mondat", { kotelezo: true }),
+          },
+          { label: "Foglaltsági naptár", description: "A foglalások: Árak és szállás → Foglaltság – vendégház." },
+        ),
+        fotosavSatrazas: fotosavMezo("Fotósáv 2 – a sátrazás fölött", "sátor és lakókocsi a parton, este"),
         satrazas: fields.object(
           {
+            cim: szoveg("Cím", { kotelezo: true }),
             bevezeto: fields.text({ label: "Bevezető", multiline: true, validation: { isRequired: true } }),
             feltetelek: fields.array(fields.text({ label: "Feltétel" }), {
               label: "Feltételek",
@@ -440,6 +473,7 @@ export default config({
         ),
         lakokocsi: fields.object(
           {
+            cim: szoveg("Cím", { kotelezo: true }),
             bevezeto: fields.text({ label: "Bevezető", multiline: true, validation: { isRequired: true } }),
             feltetelek: fields.array(fields.text({ label: "Feltétel" }), {
               label: "Feltételek",
@@ -448,7 +482,25 @@ export default config({
           },
           { label: "Lakókocsi és áram" },
         ),
-        seo: seoMezok(),
+        foglalas: fields.object(
+          {
+            cimke: szoveg("Címke", { kotelezo: true }),
+            cim: szoveg("Cím", { kotelezo: true }),
+            megjegyzes: szoveg("Megjegyzés (a hívás-gomb alatt)"),
+          },
+          { label: "Foglalás (az oldal alján)" },
+        ),
+        fooldaliFotok: fields.array(
+          fields.object({
+            kep: fields.image({ label: "Kép", validation: { isRequired: true } }),
+            felirat: fields.text({ label: "Felirat" }),
+          }),
+          {
+            label: "Főoldali fotók (Szállás-blokk, oldalra görgethető)",
+            description: "Nem a vendégház galériája. Fotó nélkül a görgető elmarad.",
+            itemLabel: (p) => p.fields.felirat.value || "Fotó",
+          },
+        ),
       },
     }),
 

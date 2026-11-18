@@ -10,18 +10,19 @@ import SzallasVendeghaz from "@/components/content/SzallasVendeghaz.astro";
 import Foglaltsag from "@/components/content/Foglaltsag.astro";
 import SzallasSatorLakokocsi from "@/components/content/SzallasSatorLakokocsi.astro";
 import SzallasFoglalas from "@/components/content/SzallasFoglalas.astro";
-import { beallitasok, telHref } from "@/utils/bcm.ts";
+import { beallitasok, szallasOldal, telHref } from "@/utils/bcm.ts";
 
 // Both "Hívás" buttons/links on the page take the number from the same CMS field.
 const { telefon } = await beallitasok();
+const lap = await szallasOldal();
 ---
 
 <Layout {...await oldalMeta("szallas")}>
-  <Section paddingBottom="small" aria-label="Szállás">
+  <Section paddingBottom="small" aria-label={lap.fejlec.cimke}>
     <OldalFejlec
-      cimke="Szállás"
-      cim="Vízpart, amihez visszatérsz."
-      bevezeto="Több napra jönnél? Aludj a vendégházban, sátorban vagy lakókocsiban – mindhárom a part mellett, a halőrház közelében."
+      cimke={lap.fejlec.cimke}
+      cim={lap.fejlec.cim}
+      bevezeto={lap.fejlec.bevezeto}
       ugrok={[
         { href: "#vendeghaz", hosszu: "Vendégház" },
         { href: "#foglaltsag", hosszu: "Foglaltság" },
@@ -30,33 +31,33 @@ const { telefon } = await beallitasok();
       ]}
     />
   </Section>
-  <FotoSav felirat="a vendégház a Szödönyi-tó partján, előtte a saját horgászhely, alkonyat" />
+  <FotoSav {...lap.fotosavVendeghaz} />
 
   <Section aria-label="Szállási lehetőségek">
     <SzallasAttekintes />
   </Section>
 
-  <Section paddingTop="none" aria-label="Vendégház">
+  <Section paddingTop="none" aria-label={lap.vendeghaz.cim}>
     <SzallasVendeghaz />
   </Section>
 
-  <Section paddingTop="none" aria-label="Foglaltság">
+  <Section paddingTop="none" aria-label={lap.foglaltsag.cimke}>
     <div class="szallas-foglaltsag">
-      <Foglaltsag />
+      <Foglaltsag cimke={lap.foglaltsag.cimke} cim={lap.foglaltsag.cim} />
       <div class="szallas-hivas">
-        <p class="text-style-h4">Foglalni telefonon tudsz vagy a halőrháznál.</p>
+        <p class="text-style-h4">{lap.foglaltsag.hivasSzoveg}</p>
         <Button element="link" href={telHref(telefon)} class="szallas-hivas_gomb">Hívás: {telefon}</Button>
       </div>
     </div>
   </Section>
 
-  <FotoSav felirat="sátor és lakókocsi a parton, este" />
+  <FotoSav {...lap.fotosavSatrazas} />
 
   <Section aria-label="Sátrazás, lakókocsi és áram">
     <SzallasSatorLakokocsi />
   </Section>
 
-  <Section paddingTop="none" aria-label="Foglalás">
+  <Section paddingTop="none" aria-label={lap.foglalas.cimke}>
     <SzallasFoglalas />
   </Section>
 </Layout>

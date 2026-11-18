@@ -203,7 +203,11 @@ const szallas = defineCollection({
   loader: glob({ pattern: "index.yaml", base: "./src/content/szallas" }),
   schema: ({ image }) =>
     z.object({
+      seo: seo(image),
+      fejlec,
+      fotosavVendeghaz: fotosav(image),
       vendeghaz: z.object({
+        cim: z.string(),
         bevezeto: z.string(),
         jellemzok: z
           .array(z.object({ ikon: z.enum(SZALLAS_IKONOK), cim: z.string(), szoveg: z.string() }))
@@ -214,9 +218,14 @@ const szallas = defineCollection({
         fontos: z.string().optional(),
         fotok: z.array(z.object({ kep: image(), felirat: z.string().optional() })).default([]),
       }),
-      satrazas: z.object({ bevezeto: z.string(), feltetelek: z.array(z.string()).default([]) }),
-      lakokocsi: z.object({ bevezeto: z.string(), feltetelek: z.array(z.string()).default([]) }),
-      seo: seo(image),
+      erkezesIdo: ora,
+      tavozasIdo: ora,
+      foglaltsag: z.object({ cimke: z.string(), cim: z.string(), hivasSzoveg: z.string() }),
+      fotosavSatrazas: fotosav(image),
+      satrazas: z.object({ cim: z.string(), bevezeto: z.string(), feltetelek: z.array(z.string()).default([]) }),
+      lakokocsi: z.object({ cim: z.string(), bevezeto: z.string(), feltetelek: z.array(z.string()).default([]) }),
+      foglalas: z.object({ cimke: z.string(), cim: z.string(), megjegyzes: szovegOpt }),
+      fooldaliFotok: z.array(z.object({ kep: image(), felirat: szovegOpt })).default([]),
     }),
 });
 

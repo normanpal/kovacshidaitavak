@@ -7,6 +7,8 @@ import {
   datumHosszu,
   parseYmd,
   HONAPOK,
+  ido,
+  szallasOldal,
   type NapAllapot,
   type NaptarNap,
 } from "@/utils/bcm.ts";
@@ -18,10 +20,10 @@ interface Props {
   szallas?: string;
   /** Anchor for the in-page links. */
   id?: string;
-  /** Label over the title. */
-  cimke?: string;
+  /** Label over the title (CMS: Szállás → Foglaltsági naptár). */
+  cimke: string;
   /** Title (H2). */
-  cim?: string;
+  cim: string;
   /** Utility classes. */
   class?: string;
 }
@@ -30,8 +32,8 @@ const {
   render = true,
   szallas = "vendeghaz",
   id = "foglaltsag",
-  cimke = "Foglaltság",
-  cim = "Mikor szabad a vendégház?",
+  cimke,
+  cim,
   class: className,
 } = Astro.props;
 
@@ -52,11 +54,15 @@ const NAPOK = [
   ["Szo", "szombat"],
   ["V", "vasárnap"],
 ];
+// The arrival and departure times: Szállás singleton (erkezesIdo / tavozasIdo).
+const { erkezesIdo, tavozasIdo } = await szallasOldal();
+const erkezes = ido(erkezesIdo);
+const tavozas = ido(tavozasIdo);
 const ALLAPOT: Record<NapAllapot, string> = {
   szabad: "szabad",
   foglalt: "foglalt",
-  erkezes: "érkezés napja, 14.00-tól foglalt",
-  tavozas: "távozás napja, 11.00-ig foglalt",
+  erkezes: `érkezés napja, ${erkezes}-tól foglalt`,
+  tavozas: `távozás napja, ${tavozas}-ig foglalt`,
 };
 // The year shows on the first month and on every January (design).
 const honapCim = (h: (typeof honapok)[number], i: number) =>
@@ -131,7 +137,7 @@ const hetek = (h: (typeof honapok)[number]) => {
     <ul class="foglaltsag_jelmagyarazat text-style-small" role="list" aria-label="Jelmagyarázat">
       <li><span class="foglaltsag_minta is-szabad" aria-hidden="true" />Szabad</li>
       <li><span class="foglaltsag_minta is-foglalt" aria-hidden="true" />Foglalt</li>
-      <li><span class="foglaltsag_minta is-erkezes" aria-hidden="true" />Érkezés vagy távozás napja (14.00 / 11.00)</li>
+      <li><span class="foglaltsag_minta is-erkezes" aria-hidden="true" />Érkezés vagy távozás napja ({erkezes} / {tavozas})</li>
       <li><span class="foglaltsag_minta-ma signal-square" aria-hidden="true" />Ma</li>
     </ul>
   </div>
