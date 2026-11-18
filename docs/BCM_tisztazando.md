@@ -55,6 +55,9 @@ Forrás: a mostani oldal, https://www.kovacshidaitavak.hu/horgaszrend (hatályos
 29. **GYIK – válaszok:** a mostani GYIK-et Norman átadja; a terv kérdései: napijegy helye és ára, fizetés, állami jegy, éjszakázás, áram, sátrazás, vendégház-foglalás, kutya, hazavihető hal, etetőhajó, megközelítés, parkoló. Melyik maradjon, mi hiányzik, és melyik 4 legyen kiemelt?
 30. **Kapcsolat – menetidő és e-mail:** „Pécs felől kb. 40 perc” pontos-e; az e-mailre adható-e válaszidő-ígéret (a terv most nem ígér).
 
+31. **Impresszum – az egyesület hivatalos adatai:** pontos név, székhely, nyilvántartási szám, képviselő (név, tisztség).
+32. **Adatvédelem – jogi szöveg:** az adatkezelési tájékoztatót élesítés előtt jogász nézze át (adatkezelő, tárhelynapló, telefonos / e-mailes megkeresés, szállásfoglalás adatai, megőrzési idő, jogorvoslat).
+
 ## Titkári útmutatóba (Keystatic)
 - **Számozott pontok a szabályzatokban:** a pontok „szám + nem törő szóköz + szöveg” bekezdések, nem számozott listák. Új pontnál a számot kézzel kell beírni, és ne a „Számozott lista” gombot használd, mert az 1-től újraszámozza a pontokat. (Később érdemes kényelmesebb megoldást keresni.)
 - **Fejezetcím:** csak „Heading 2” formátummal kerül a tartalomjegyzékbe; a félkövér sor nem fejezet.

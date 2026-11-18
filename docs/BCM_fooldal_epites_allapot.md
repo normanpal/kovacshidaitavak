@@ -169,6 +169,9 @@ Terv: `docs/BCM_blog_oldal.md` (Figma `972:306`: lista, bejegyzés galériával 
 - **Ellenőrizve:** 1440 px-en Blog, Kapcsolat nyitva → sötétítés; Blog → Kapcsolat váltás közben is marad; Esc zár, a fókusz a gombra kerül, a sötétítés eltűnik; a háttérre kattintás zár. 375 px-en a mobil menülap Blog sorai a Figma szerint, sötétítés nincs, nincs vízszintes görgetés. Az aktív almenüpont a `/blog`, `/blog/kategoria/fogas`, egy bejegyzés, `/horgaszrend`, `/arak`, `/kapcsolat` oldalon helyes. Nincs konzolhiba, `astro check` 0, a build hibátlan.
 - **Hátra a Blogból:** a végső ellenőrzés (billentyűzet, JS nélkül, sitemap) a körökben megvolt; a régi URL-ek átirányítása (`_redirects`) a webstratégia szerint, külön.
 
+## Adatvédelem, Impresszum, 404 (Norman, 2026. 11. 18.) – megtervezve, fejlesztésre vár
+Terv: `docs/BCM_adatvedelem_impresszum_404.md` (Figma `995:308`). Tisztázandók: `BCM_tisztazando.md` 31–32.
+
 ## Kapcsolat, Egyesület, GYIK (Norman, 2026. 11. 18.) – megtervezve, fejlesztésre vár
 Terv: `docs/BCM_kapcsolat_egyesulet_gyik.md` (Figma `990:308`: mindhárom oldal desktopon és mobilon, megjegyzések). Körök a doksi végén. Tisztázandók: `BCM_tisztazando.md` 25–30.
 
