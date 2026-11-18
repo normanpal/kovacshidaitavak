@@ -99,16 +99,26 @@ const kategoriak = await Promise.all(
 <script>
   // Arriving on /gyik#<question> (front page Gyors infó, Kapcsolat) opens that question;
   // also when the hash changes on the page. Without JS the page still scrolls there.
-  const nyit = () => {
-    const id = decodeURIComponent(location.hash.slice(1));
+  // A link to the hash already in the address bar fires no hashchange, so in-page links
+  // to a question are handled on click too. Reduced motion: the jump is instant.
+  const nyit = (hash = location.hash) => {
+    const id = decodeURIComponent(hash.slice(1));
     const el = id ? document.getElementById(id) : null;
     if (el instanceof HTMLDetailsElement) {
       el.open = true;
-      el.scrollIntoView({ block: "start" });
+      const sima = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ block: "start", behavior: sima ? "smooth" : "instant" });
+      return true;
     }
+    return false;
   };
   nyit();
-  window.addEventListener("hashchange", nyit);
+  window.addEventListener("hashchange", () => nyit());
+  document.addEventListener("click", (ev) => {
+    const a = (ev.target as Element).closest<HTMLAnchorElement>("a[href*='#']");
+    if (!a || a.pathname !== location.pathname || a.hash !== location.hash) return;
+    if (nyit(a.hash)) ev.preventDefault();
+  });
 
   // The category being read is marked in the sticky list (as the rule books' contents).
   const fejezetek = [...document.querySelectorAll<HTMLElement>("[data-fejezet]")];
@@ -257,6 +267,12 @@ const kategoriak = await Promise.all(
       .accordion_body {
         max-width: 40rem;
       }
+    }
+
+    /* The accordion clips its content (overflow: hidden), so a first line trimmed to cap
+       height loses its accents („Á”). Trimmed to the text edge they stay inside. */
+    .gyik_valasz > :first-child {
+      text-box-edge: text alphabetic;
     }
 
     .gyik_valasz > * + * {

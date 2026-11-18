@@ -280,7 +280,7 @@ Terv: `docs/BCM_tavak_oldal.md` (Figma `984:306`: desktop, mobil, megjegyzések)
   - A súgóban (`SEO_JELOLOK_SUGO`): a SEO-cím, a SEO-leírás és a Webhely leírása alatt a jelölők listája; a főoldal mezőinek súgója ugyanez.
   - Szövegek: Webhely – „Napijegyes horgásztavak és szállás Kovácshidán: {tavak száma} tó, nagy halak, rendezett part, korrekt ár – a BCM Kovácshida Horgászegyesület tavai {alapítás éve} óta.”; Főoldal – ugyanígy, „… korrekt ár – {alapítás éve} óta.” (A pont helyett kettőspont, hogy a mondat ne számjeggyel kezdődjön: „3 tó”.) A Tavak leírásában a „Három” és a tónevek kézzel maradnak (Norman: stabil kulcsszó).
 
-## GYIK oldal (Norman, 2026. 11. 18.) – a véglegesítés 5. köre, folyamatban (G1, G2 kész)
+## GYIK oldal (Norman, 2026. 11. 18.) – a véglegesítés 5. köre, kész (G1–G3)
 - **Terv:** `docs/BCM_kapcsolat_egyesulet_gyik.md` (Figma `992:308` / `992:476`). G1 adat · G2 oldal · G3 ellenőrzés; mindegyik után megállás.
 - **Norman döntései (11. 18.):** a Figma 13 kérdése bekerül, a válasz a CMS-adatból (jelölő vagy link), ahol nincs adat, narancs „[Helykitöltő válasz.]” (tisztázandók 29.); egyszerre több kérdés lehet nyitva, horgonyra érkezve (`/gyik#azonosító`) az a kérdés nyíljon ki; „Ma nyitva” a „Kérdésed maradt?”-ban mobilon is; FAQPage JSON-LD nem kell.
 - **G1 – kész** (2026. 11. 18.; `astro check` 0 hiba, `npm test` 33/33, térköz-ellenőrző 0 hiba):
@@ -295,7 +295,13 @@ Terv: `docs/BCM_tavak_oldal.md` (Figma `984:306`: desktop, mobil, megjegyzések)
   - **Horgony:** `/gyik#azonosító` (és a hash változása) kinyitja azt a kérdést és odagörget; JS nélkül a görgetés megmarad, a `details` natívan nyílik.
   - **„Kérdésed maradt?”** vonal alatt: címke + cím balra, jobbra a telefon (tel-link), „Ma nyitva” (mobilon is), Hívás gomb (48rem alatt teljes szélességű) és „vagy írj: e-mail”.
   - Ellenőrizve 375/768/1440 px-en: nincs vízszintes kilógás, billentyűzettel a kérdések nyithatók, fókuszgyűrű látszik; a menüben a Kapcsolat aktív.
-  - **Következő (G3):** végső ellenőrzés (linkek a főoldalról és a Kapcsolatról, sitemap, JS nélkül).
+- **G3 – kész** (2026. 11. 18.; `astro check` 0 hiba, `npm test` 33/33, térköz-ellenőrző 0 hiba):
+  - **JS nélkül:** a válaszok benne vannak a HTML-ben, natív `<details>`, kattintásra nyílnak; horgonyra a böngésző odagörget (a kérdés zárva marad).
+  - **Oldalon belüli horgony:** a `hashchange` mellett kattintásra is kinyílik a kérdés (ugyanarra a hashre mutató link nem vált ki `hashchange`-et). Kipróbálva válaszba tett és `/gyik#…` alakú linkkel.
+  - **Csökkentett mozgás:** a `base.css` globális szabálya eddig nem fogta a `::details-content`-et (a nyitás animációja) – most fogja (minden accordionra). A „+” → „×” forgatás és a nyitás így azonnali, a horgonyra görgetés is.
+  - **Linkek:** a Kapcsolat és a főoldali Gyors infó 4 kiemelt kérdése (`/gyik#kell-allami-jegy`, `#lehet-ejszakazni`, `#van-aramvetelezes`, `#hozhatok-kutyat`) a saját kérdésére visz, ott nyitva van, közvetlenül a menü alatt. A főoldalon JS-sel ezek az ablakot nyitják (a döntés szerint), a `/gyik#…` a JS nélküli tartalék; az ablak alján „Összes kérdés” → `/gyik`.
+  - **Javítás:** a válasz első sorának ékezetei („Á”) levágódtak (cap-magasságra vágott szöveg + az accordion `overflow: hidden`-je) – az első bekezdés most a szöveg felső széléig vágódik (`text-box-edge: text alphabetic`).
+  - Ellenőrizve 375, 768 és 1440 px-en.
 
 ## Javítások 44–51 (Norman, 2026. 11. 18., iPhone Safari + desktop) – fejlesztésre vár
 Egyszerre egy pont vagy összetartozó csoport; előtte terv. A 41-es térköz-szabály és a `scripts/` térköz-ellenőrző érvényes; ahol a hiba egy szabálypár (címke/cím/szöveg), a közös szabályt használd, ne helyi értéket. Ellenőrzés 375, 768 és 1440 px-en.
