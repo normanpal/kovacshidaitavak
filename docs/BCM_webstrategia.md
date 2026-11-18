@@ -73,6 +73,7 @@ Tájékoztató és bizalomépítő oldal: a horgász 30 másodperc alatt megtudj
   /gyik                   GYIK – az összes gyakori kérdés          ÚJ
 /alapszabaly              Alapszabály                              marad (lábléc)
 /jubileum                 Jubileum, 50 év                          2. ÜTEM (később)
+/halallomany              Halállomány: bemutató oldal (Horgászat menü)  2. ÜTEM (később)
 /adatvedelem · /impresszum · 404
 ```
 - **Főmenü (5) – frissítve (Norman, 2026. 11. 09.):** **Horgászat +** (megamenü, v2 – Norman, 2026. 11. 16.: nagy sorokban Jegyek és árak · Telepítések · Tavak, alattuk kisebb sorban a szabályzatok: Horgászrend · Házirend · Alapszabály; mobilon ugyanez a sorrend) · **Szállás** és **Versenyek** egyszerű menüpont · **Blog +** (lenyíló: Összes bejegyzés `/blog` · kategóriák `/blog/kategoria/[k]` dinamikusan a CMS-ből) · **Kapcsolat +** (lenyíló: Kapcsolat `/kapcsolat` (döntés: Norman, 2026. 11. 10.) · Egyesület `/egyesulet` · GYIK `/gyik`). A lenyíló jele a „+” (a „▾” az Archivóban nincs). A 2-2 hasábos rács marad. Figma: Sitemap v0.3 (738:469) frissítve; a navokon „Blog +”, a mobil menüben a Blog jele „+”. **Még nincs megtervezve:** a Blog lenyíló nyitott állapota és a megamenübe az Alapszabály (6. pont).
@@ -210,7 +211,7 @@ A főoldal minden linkje élő oldalra mutasson induláskor.
 | `/adatvedelem` · `/impresszum` | lábléc | `oldalak` | kötelező, szöveges |
 | 404 | – | – | egyszerű |
 | Közös (minden oldalon) | nav, megamenü, Gyors infó, lábléc | `beallitasok` (telefon, e-mail, cím, nyitvatartás, adószám, linkek) | – |
-- **2. ütem:** `/versenyek/[verseny]`, `/jubileum`.
+- **2. ütem:** `/versenyek/[verseny]`, `/jubileum`, `/halallomany` (bemutató oldal a halfajokról és az állományról; egy szakasza a telepítési adatokból számolt – Norman, 2026. 11. 18.).
 - A lábléc „Támogatás (adó 1%)” linkje **kikerült** (Norman, 2026. 11. 10.: nem kell); a főoldali Támogatás sáv marad.
 
 ## Nyitott
