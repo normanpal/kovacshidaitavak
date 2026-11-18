@@ -262,6 +262,43 @@ const szempontMezo = (label: string) =>
     { label },
   );
 
+/** Kapcsolat (/kapcsolat): a telefon, cím, nyitvatartás és térkép az Elérhetőség és nyitvatartásban. */
+const kapcsolatOldalMezok = {
+  fejlec: fejlecMezok(),
+  elerhetosegek: fields.object(
+    {
+      emailSzoveg: szoveg("E-mail – egy mondat a cím alatt", { tobbsoros: true }),
+      facebookSzoveg: szoveg("Facebook-link szövege", { sugo: "Pl. „Facebookon is megtalálsz”. A link: Webhely → Facebook-oldal; üresen a sor elmarad." }),
+    },
+    { label: "Elérhetőségek", description: "A telefon, az e-mail-cím és a cím: Elérhetőség és nyitvatartás." },
+  ),
+  nyitvatartas: fields.object(
+    {
+      cimke: szoveg("Címke", { kotelezo: true }),
+      cim: szoveg("Cím", { kotelezo: true }),
+      szoveg: szoveg("Szöveg", { tobbsoros: true }),
+      linkSzoveg: szoveg("Link szövege (pl. „Éjszakai horgászat”)"),
+      link: szoveg("Link címe (pl. /arak#horgaszido)"),
+    },
+    { label: "Nyitvatartás", description: "A szezonok és az aktuális („Most”) jelölés: Elérhetőség és nyitvatartás → Nyitvatartási szezonok." },
+  ),
+  megkozelites: fields.object(
+    {
+      cimke: szoveg("Címke", { kotelezo: true }),
+      cim: szoveg("Cím", { kotelezo: true }),
+      terkepFelirat: szoveg("Képaláírás a térkép alatt", { sugo: "A térkép forrása (Elérhetőség → Térkép forrása) utána kerül." }),
+    },
+    { label: "Megközelítés", description: "A sorok, a térképkép és a jelölő: Elérhetőség és nyitvatartás." },
+  ),
+  gyik: fields.object(
+    {
+      cimke: szoveg("Címke", { kotelezo: true }),
+      cim: szoveg("Cím", { kotelezo: true }),
+    },
+    { label: "Gyakori kérdések", description: "A 4 kérdés ugyanaz, mint a főoldali Gyors infóban: Tartalom → GYIK, „kiemelt”, sorrend szerint." },
+  ),
+};
+
 const tavakOldalMezok = {
   fejlec: fejlecMezok(),
   legifoto: fields.object(
@@ -493,6 +530,7 @@ export default config({
         "telepitesekOldal",
         "versenyekOldal",
         "blogOldal",
+        "kapcsolatOldal",
         "nemTalalhato",
       ],
       Tartalom: ["blog", "telepitesek", "versenyek", "tavak", "gyik", "oldalak"],
@@ -570,12 +608,58 @@ export default config({
         ),
         megkozelites: fields.text({
           label: "Megközelítés",
-          description: "Jelölő: {távolság} („Harkánytól 4 km”, a fenti mezőből).",
+          description:
+            "Egy rövid mondat (főoldal, Kapcsolat → Cím). Jelölő: {távolság} („Harkánytól 4 km”, a fenti mezőből). Menetidő, parkolás: a lenti sorokban.",
           multiline: true,
           validation: { isRequired: true },
         }),
-        parkolas: fields.text({ label: "Parkolás", validation: { isRequired: true } }),
-        terkepUrl: fields.url({ label: "Térkép URL", validation: { isRequired: true } }),
+        megkozelitesSorok: fields.array(
+          fields.object({
+            cimke: fields.text({ label: "Címke (pl. „Pécs felől”)", validation: { isRequired: true } }),
+            ertek: fields.text({ label: "Érték (pl. „kb. 40 perc”)", validation: { isRequired: true } }),
+          }),
+          {
+            label: "Megközelítés – sorok (Kapcsolat)",
+            description:
+              "Az első sor („Harkánytól · 4 km”) magától jön a Távolság mezőből – ide csak a többit írd (menetidő, parkolás).",
+            itemLabel: (p) => [p.fields.cimke.value, p.fields.ertek.value].filter(Boolean).join(" · ") || "Sor",
+          },
+        ),
+        terkepUrl: fields.url({
+          label: "Térkép URL (útvonaltervezés)",
+          description: "A Google Térkép útvonaltervező linkje; a térképkép és az „Útvonaltervezés →” linkek ide visznek.",
+          validation: { isRequired: true },
+        }),
+        terkepKep: fields.image({
+          label: "Térképkép (Kapcsolat, főoldal)",
+          description:
+            "Statikus térkép a három tóval, a parkolóval és a halőrházzal; fekvő, legalább 2000 px széles. Google Térkép-képernyőkép NEM tehető ki (licenc): OpenStreetMap-alapú képet (pl. openstreetmap.org → Megosztás → Kép) vagy saját rajzot használj, és a forrást írd a lenti mezőbe. Üresen a térkép mindkét helyen elmarad.",
+          directory: "src/content/beallitasok/kepek",
+          publicPath: "./kepek/",
+        }),
+        terkepForras: fields.text({
+          label: "Térkép forrása (a képaláírásba kerül)",
+          description: "OpenStreetMap-alapú képnél kötelező: „© OpenStreetMap-közreműködők”. Saját rajznál üresen hagyható.",
+        }),
+        terkepJelolo: fields.object(
+          {
+            x: fields.number({
+              label: "Vízszintesen (%)",
+              description: "0 = bal szél, 100 = jobb szél; a jelölő bal felső sarka.",
+              validation: { min: 0, max: 100 },
+            }),
+            y: fields.number({
+              label: "Függőlegesen (%)",
+              description: "0 = felső szél, 100 = alsó szél.",
+              validation: { min: 0, max: 100 },
+            }),
+            felirat: fields.text({ label: "Felirat (pl. „BCM · halőrház”)" }),
+          },
+          {
+            label: "Jelölő a térképen (halőrház)",
+            description: "A kód rajzolja a képre. Hely nélkül (üres %) a jelölő elmarad.",
+          },
+        ),
         adoszam: fields.text({ label: "Adószám", validation: { isRequired: true } }),
         fizetes: fields.text({ label: "Fizetési módok", validation: { isRequired: true } }),
         koordinata: fields.object(
@@ -786,6 +870,7 @@ export default config({
     fooldal: oldalSingleton("Főoldal", "fooldal", fooldalMezok),
     arakOldal: oldalSingleton("Jegyek és árak", "arak-oldal", arakOldalMezok),
     tavakOldal: oldalSingleton("Tavak", "tavak-oldal", tavakOldalMezok),
+    kapcsolatOldal: oldalSingleton("Kapcsolat", "kapcsolat-oldal", kapcsolatOldalMezok),
     telepitesekOldal: oldalSingleton("Telepítések", "telepitesek-oldal", telepitesekOldalMezok),
     versenyekOldal: oldalSingleton("Versenyek", "versenyek-oldal", versenyekOldalMezok),
     blogOldal: oldalSingleton("Blog (lista)", "blog-oldal", blogOldalMezok),

@@ -8,6 +8,7 @@ export const OLDALAK = [
   { kulcs: "arakOldal", mappa: "arak-oldal", utvonal: "/arak", fajl: "index.json" },
   { kulcs: "szallas", mappa: "szallas", utvonal: "/szallas", fajl: "index.yaml" },
   { kulcs: "tavakOldal", mappa: "tavak-oldal", utvonal: "/tavak", fajl: "index.json" },
+  { kulcs: "kapcsolatOldal", mappa: "kapcsolat-oldal", utvonal: "/kapcsolat", fajl: "index.json" },
   { kulcs: "telepitesekOldal", mappa: "telepitesek-oldal", utvonal: "/telepitesek", fajl: "index.json" },
   { kulcs: "versenyekOldal", mappa: "versenyek-oldal", utvonal: "/versenyek", fajl: "index.json" },
   { kulcs: "blogOldal", mappa: "blog-oldal", utvonal: "/blog", fajl: "index.json" },

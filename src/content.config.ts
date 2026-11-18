@@ -139,6 +139,18 @@ const tavakOldalMezok = (image: ImageFunction) => {
   };
 };
 
+/** Kapcsolat (/kapcsolat) – keystatic.config.tsx: kapcsolatOldalMezok. Az adatok a `beallitasok`-ban. */
+const kapcsolatOldalMezok = () => {
+  const szakasz = { cimke: z.string(), cim: z.string() };
+  return {
+    fejlec,
+    elerhetosegek: z.object({ emailSzoveg: szovegOpt, facebookSzoveg: szovegOpt }),
+    nyitvatartas: z.object({ ...szakasz, szoveg: szovegOpt, linkSzoveg: szovegOpt, link: szovegOpt }),
+    megkozelites: z.object({ ...szakasz, terkepFelirat: szovegOpt }),
+    gyik: z.object(szakasz),
+  };
+};
+
 /** A főoldal szolgáltatás-ikonjai (src/components/content/MiertNalunk.astro: IKONOK). */
 export const FOOLDAL_IKONOK = [
   "sator",
@@ -207,7 +219,7 @@ const arakOldalMezok = (image: ImageFunction) => ({
 
 const beallitasok = defineCollection({
   loader: glob({ pattern: "*.json", base: "./src/content/beallitasok" }),
-  schema: z.object({
+  schema: ({ image }) => z.object({
     telefon: z.string(),
     email: z.string(),
     cim: z.string(),
@@ -215,8 +227,16 @@ const beallitasok = defineCollection({
     // „Harkánytól 4 km”: az egyetlen forrás; a szövegekben a {távolság} jelölő.
     tavolsag: z.object({ km: z.number().positive(), honnan: z.string() }),
     megkozelites: z.string(),
-    parkolas: z.string(),
+    // Kapcsolat → Megközelítés: az első sor a `tavolsag`-ból jön, ez a lista csak a többi.
+    megkozelitesSorok: z.array(z.object({ cimke: z.string(), ertek: z.string() })).default([]),
     terkepUrl: z.string().url(),
+    // Statikus térképkép (Kapcsolat, főoldali CTA); üresen a térkép elmarad. A jelölő a
+    // kódban, a kép bal felső sarkától %-ban; a forrás a képaláírásba kerül (licenc).
+    terkepKep: z.preprocess(nincs, image().optional()),
+    terkepForras: szovegOpt,
+    terkepJelolo: z
+      .object({ x: szazalekOpt, y: szazalekOpt, felirat: szovegOpt })
+      .default({}),
     adoszam: z.string(),
     fizetes: z.string(),
     // A Keystatic az üres számmezőt null-ként írja. Csak a két érték együtt számít.
@@ -488,6 +508,7 @@ export const collections = {
   fooldal: oldalSingleton("fooldal", fooldalMezok),
   arakOldal: oldalSingleton("arak-oldal", arakOldalMezok),
   tavakOldal: oldalSingleton("tavak-oldal", tavakOldalMezok),
+  kapcsolatOldal: oldalSingleton("kapcsolat-oldal", kapcsolatOldalMezok),
   telepitesekOldal: oldalSingleton("telepitesek-oldal", telepitesekOldalMezok),
   versenyekOldal: oldalSingleton("versenyek-oldal", versenyekOldalMezok),
   blogOldal: oldalSingleton("blog-oldal", blogOldalMezok),

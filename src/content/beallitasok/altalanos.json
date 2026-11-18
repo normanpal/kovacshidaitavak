@@ -7,9 +7,25 @@
     "km": 4,
     "honnan": "Harkánytól"
   },
-  "megkozelites": "Kovácshida, az Ormánságban – {távolság}, Pécs felől kb. 40 perc.",
-  "parkolas": "parkoló a bejáratnál",
+  "megkozelites": "Kovácshida, az Ormánságban – {távolság}.",
+  "megkozelitesSorok": [
+    {
+      "cimke": "Pécs felől",
+      "ertek": "kb. 40 perc"
+    },
+    {
+      "cimke": "Parkolás",
+      "ertek": "a bejáratnál"
+    }
+  ],
   "terkepUrl": "https://www.google.com/maps/dir/?api=1&destination=Kov%C3%A1cshida%2C%20horg%C3%A1szt%C3%B3",
+  "terkepKep": null,
+  "terkepForras": "",
+  "terkepJelolo": {
+    "x": 46,
+    "y": 45,
+    "felirat": "BCM · halőrház"
+  },
   "adoszam": "19944544-1-02",
   "fizetes": "Bankkártya · OTP SZÉP-kártya",
   "koordinata": {

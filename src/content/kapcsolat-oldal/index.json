@@ -1,0 +1,33 @@
+{
+  "seo": {
+    "cim": "Kapcsolat",
+    "leiras": "Halőrház telefonszáma, e-mail-cím, nyitvatartás szezononként, megközelítés és parkolás – minden, ami a BCM kovácshidai tavaihoz kell.",
+    "kep": null,
+    "noindex": false
+  },
+  "fejlec": {
+    "cimke": "Kapcsolat",
+    "cim": "Hívd a halőrházat.",
+    "bevezeto": "Jegy, szállás, éjszakai horgászat, verseny: a halőrház mindenben segít, nyitvatartási időben minden nap."
+  },
+  "elerhetosegek": {
+    "emailSzoveg": "Nem sürgős kérdésekre, fotókhoz, versenynevezéshez.",
+    "facebookSzoveg": "Facebookon is megtalálsz"
+  },
+  "nyitvatartas": {
+    "cimke": "Nyitvatartás",
+    "cim": "Minden nap nyitva.",
+    "szoveg": "Napijegyet nyitvatartási időben váltasz. Rendkívüli zárásról a hírsávban és a blogon szólunk.",
+    "linkSzoveg": "Éjszakai horgászat",
+    "link": "/arak#horgaszido"
+  },
+  "megkozelites": {
+    "cimke": "Megközelítés",
+    "cim": "Így találsz ide.",
+    "terkepFelirat": "Kattintásra a Google Térkép nyílik meg, útvonaltervezéssel."
+  },
+  "gyik": {
+    "cimke": "Gyakori kérdések",
+    "cim": "Mielőtt hívnál."
+  }
+}
