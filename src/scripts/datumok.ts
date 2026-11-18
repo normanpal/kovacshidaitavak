@@ -3,6 +3,8 @@
  * values (ISO); this script only compares them with today and swaps text. Without JS the
  * build-time text stays.
  */
+import { idovonalHely, idovonalVege } from "@/utils/idovonal.ts";
+
 const TIME_ZONE = "Europe/Budapest";
 
 type Ymd = [number, number, number];
@@ -114,6 +116,21 @@ export function frissitDatumok() {
 
   document.querySelectorAll<HTMLElement>("[data-ev]").forEach((el) => {
     el.textContent = String(today[0]);
+  });
+
+  // /tavak timeline: the axis ends at the decade after this year, so the year moves every
+  // point, „Ma” and the decade ticks (one spare tick is drawn hidden).
+  const ig = idovonalVege(today[0]);
+  document.querySelectorAll<HTMLElement>("[data-idovonal]").forEach((el) => {
+    const tol = Number(el.dataset.idovonal);
+    el.querySelectorAll<HTMLElement>("[data-idovonal-ev]").forEach((p) => {
+      const ev = p.dataset.idovonalEv === "ma" ? today[0] : Number(p.dataset.idovonalEv);
+      p.style.setProperty("--_x", `${idovonalHely(ev, tol, ig)}%`);
+      if (p.hasAttribute("data-idovonal-evtized")) p.hidden = ev > ig;
+    });
+  });
+  document.querySelectorAll<HTMLElement>("[data-idovonal-ig]").forEach((el) => {
+    el.textContent = String(ig);
   });
 
   // Occupancy calendar: today's cell gets data-ma (and its hidden ", ma"), earlier days

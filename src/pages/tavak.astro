@@ -1,8 +1,8 @@
 ---
 /**
  * /tavak (docs/BCM_tavak_oldal.md, Figma 984:306). Texts: Oldalak → Tavak; the lakes'
- * data: Tartalom → Tavak. Tavak T2: header, aerial photo, facts, „Egy pillantásra”.
- * The lakes' own sections and „Indulás előtt” follow in T3.
+ * data: Tartalom → Tavak. Tavak T2: header, aerial photo, facts, „Egy pillantásra”; T3: the
+ * lakes' own sections (the 2nd on forest green, mirrored) and „Indulás előtt”.
  */
 import { oldal, oldalMeta } from "@/utils/meta.ts";
 import Layout from "@/layouts/BaseLayout.astro";
@@ -11,6 +11,8 @@ import OldalFejlec from "@/components/content/OldalFejlec.astro";
 import TavakLegifoto from "@/components/content/TavakLegifoto.astro";
 import TenySor from "@/components/content/TenySor.astro";
 import TavakOsszevetes from "@/components/content/TavakOsszevetes.astro";
+import TavSzakasz from "@/components/content/TavSzakasz.astro";
+import TavakIndulas from "@/components/content/TavakIndulas.astro";
 import { tavak, tavakOsszterulet, legmelyebbTo, beallitasok, szam, toHorgony } from "@/utils/bcm.ts";
 
 const lap = await oldal("tavakOldal");
@@ -51,5 +53,15 @@ const tenyek = [
 
   <Section aria-label={lap.egyPillantasra.cimke}>
     <TavakOsszevetes />
+  </Section>
+
+  {lista.map((to, i) => (
+    <Section theme={i % 2 === 1 ? "brand" : "inherit"} aria-label={to.data.nev}>
+      <TavSzakasz to={to} nr={String(i + 1).padStart(2, "0")} tukrozott={i % 2 === 1} />
+    </Section>
+  ))}
+
+  <Section aria-label={lap.indulasElott.cimke}>
+    <TavakIndulas />
   </Section>
 </Layout>

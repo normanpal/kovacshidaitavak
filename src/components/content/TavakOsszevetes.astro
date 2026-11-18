@@ -4,10 +4,12 @@
  * aspect per row – area and depth as proportional bars, the year each lake was made on a
  * timeline, night fishing as text (the same fields as the Árak table). Titles and notes:
  * Oldalak → Tavak; every value is the lakes' own data or computed from it. Missing data
- * shows as an orange placeholder and the bar is left out. Pure CSS, no script.
+ * shows as an orange placeholder and the bar is left out. Pure CSS; the timeline's end and
+ * „Ma” are refreshed in the browser by datumok.ts (data-idovonal), the build year without JS.
  */
 import { oldal } from "@/utils/meta.ts";
-import { tavak, szam, most, nemTor } from "@/utils/bcm.ts";
+import { tavak, szam, most, nemTor, toMelyseg } from "@/utils/bcm.ts";
+import { idovonalEleje, idovonalVege, idovonalHely } from "@/utils/idovonal.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -33,24 +35,20 @@ const terulet = lista.map((to) => ({
   ertek: `${szam(to.data.terulet)} ha`,
 }));
 
-const melyseg = lista.map(({ data: d }) => {
-  const kiiras = d.melyseg ?? (d.atlagMelyseg != null ? `átlag ${szam(d.atlagMelyseg)} m` : undefined);
-  return {
-    nev: d.nev,
-    atlag: d.atlagMelyseg != null ? arany(d.atlagMelyseg, maxMelyseg) : undefined,
-    max: d.maxMelyseg != null ? arany(d.maxMelyseg, maxMelyseg) : undefined,
-    ertek: [kiiras, d.maxMelyseg != null ? `legmélyebb ${szam(d.maxMelyseg)} m` : undefined]
-      .filter(Boolean)
-      .join(" · "),
-  };
-});
+const melyseg = lista.map(({ data: d }) => ({
+  nev: d.nev,
+  atlag: d.atlagMelyseg != null ? arany(d.atlagMelyseg, maxMelyseg) : undefined,
+  max: d.maxMelyseg != null ? arany(d.maxMelyseg, maxMelyseg) : undefined,
+  ertek: toMelyseg(d) ?? "",
+}));
 
-// Timeline: from the decade of the oldest lake to the decade after this year.
+// Timeline: from the decade of the oldest lake to the decade after this year. One extra
+// decade is drawn hidden: datumok.ts shows it once the year moves the axis on.
 const ev = most().datum.y;
-const tolEv = Math.floor(Math.min(...lista.map((to) => to.data.keletkezes)) / 10) * 10;
-const igEv = Math.ceil((ev + 1) / 10) * 10;
-const hely = (y: number) => ((y - tolEv) / (igEv - tolEv)) * 100;
-const evtizedek = Array.from({ length: (igEv - tolEv) / 10 + 1 }, (_, i) => tolEv + i * 10);
+const tolEv = idovonalEleje(Math.min(...lista.map((to) => to.data.keletkezes)));
+const igEv = idovonalVege(ev);
+const hely = (y: number) => idovonalHely(y, tolEv, igEv);
+const evtizedek = Array.from({ length: (igEv - tolEv) / 10 + 2 }, (_, i) => tolEv + i * 10);
 const keletkezes = [...lista]
   .sort((a, b) => a.data.keletkezes - b.data.keletkezes)
   .map((to, i, tomb) => ({
@@ -122,7 +120,7 @@ const ejszaka = lista.map(({ data: d }) => ({ nev: d.nev, partrol: d.ejszakaPart
         <div class="tavak-osszevetes_fej">
           <h3 class="text-style-h5">{lap.keletkezes.cim}</h3>
           <p class="tavak-osszevetes_megj text-style-small">
-            {lap.keletkezes.magyarazat ?? `${tolEv}–${igEv}`}
+            {lap.keletkezes.magyarazat ?? <>{tolEv}–<span data-idovonal-ig>{igEv}</span></>}
           </p>
         </div>
         <div class="tavak-osszevetes_adat">
@@ -134,18 +132,18 @@ const ejszaka = lista.map(({ data: d }) => ({ nev: d.nev, partrol: d.ejszakaPart
               </li>
             ))}
           </ol>
-          <div class="tavak-osszevetes_idovonal" style={`--_lepcsok: ${keletkezes.length}`} aria-hidden="true">
+          <div class="tavak-osszevetes_idovonal" style={`--_lepcsok: ${keletkezes.length}`} data-idovonal={tolEv} aria-hidden="true">
             {keletkezes.map((k) => (
-              <span class="tavak-osszevetes_pont" style={`--_x: ${k.hely}%; --_lepcso: ${k.lepcso}`}>
+              <span class="tavak-osszevetes_pont" style={`--_x: ${k.hely}%; --_lepcso: ${k.lepcso}`} data-idovonal-ev={k.ev}>
                 <span class="tavak-osszevetes_pont_cimke text-style-ui">{k.nev} · {k.ev}</span>
               </span>
             ))}
-            <span class="tavak-osszevetes_ma" style={`--_x: ${hely(ev)}%`}>
-              <span class="text-style-small">Ma: {ev}</span>
+            <span class="tavak-osszevetes_ma" style={`--_x: ${hely(ev)}%`} data-idovonal-ev="ma">
+              <span class="text-style-small">Ma: <span data-ev>{ev}</span></span>
             </span>
             <span class="tavak-osszevetes_tengely" />
             {evtizedek.map((e) => (
-              <span class="tavak-osszevetes_evtized text-style-small tabular-nums" style={`--_x: ${hely(e)}%`}>{e}</span>
+              <span class="tavak-osszevetes_evtized text-style-small tabular-nums" style={`--_x: ${hely(e)}%`} data-idovonal-ev={e} data-idovonal-evtized hidden={e > igEv}>{e}</span>
             ))}
           </div>
         </div>

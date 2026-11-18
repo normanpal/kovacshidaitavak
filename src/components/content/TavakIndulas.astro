@@ -1,0 +1,84 @@
+---
+/**
+ * /tavak „Indulás előtt” (Figma 985:423, mobile 986:473): a line, label + H2, and three link
+ * cells (title with an arrow, one sentence). Texts and links: Oldalak → Tavak → Indulás előtt.
+ * Desktop: three cells side by side (4 columns each); mobile: one under the other.
+ */
+import { oldal } from "@/utils/meta.ts";
+import { nemTor } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+const lap = (await oldal("tavakOldal")).indulasElott;
+---
+
+{render && lap.linkek.length > 0 && (
+  <div class:list={["tavak-indulas", className]}>
+    <p class="text-style-eyebrow">{lap.cimke}</p>
+    <h2 class="text-style-h2">{nemTor(lap.cim)}</h2>
+    <ul class="tavak-indulas_linkek" role="list">
+      {lap.linkek.map((l) => (
+        <li class="tavak-indulas_cella">
+          <h3 class="text-style-h4">
+            <a class="tavak-indulas_link" href={l.link}>
+              {l.cim} <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </h3>
+          {l.szoveg && <p class="tavak-indulas_szoveg">{l.szoveg}</p>}
+        </li>
+      ))}
+    </ul>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .tavak-indulas {
+      width: 100%;
+      padding-top: var(--space-8);
+      border-top: var(--border-width) solid currentcolor;
+    }
+
+    .tavak-indulas_linkek {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: var(--space-7);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        margin-top: var(--space-8);
+      }
+    }
+
+    .tavak-indulas_cella {
+      padding-block: var(--space-4) var(--space-5);
+      border-top: var(--border-width) solid var(--border);
+      @media (width >= 48rem) {
+        padding-block: var(--space-5) 0;
+      }
+    }
+
+    .tavak-indulas_link {
+      text-decoration: none;
+      @media (hover: hover) {
+        &:hover {
+          text-decoration: underline;
+          text-decoration-thickness: var(--border-width);
+          text-underline-offset: 0.15em;
+        }
+      }
+    }
+
+    /* Title → its sentence: the shared title gap (29.). */
+    .tavak-indulas_szoveg {
+      margin-top: var(--title-gap);
+      color: var(--text-2);
+    }
+  }
+</style>

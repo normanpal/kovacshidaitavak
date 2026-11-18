@@ -227,6 +227,22 @@ export async function legmelyebbTo(): Promise<To | undefined> {
 /** "#szodonyi-to": a lake's section on /tavak (jump links, aerial photo markers). */
 export const toHorgony = (to: To) => `#${to.id}`;
 
+/** "átlag 1,8 m · legmélyebb 6 m": the depth text, else the average; undefined if neither. */
+export function toMelyseg(d: To["data"]) {
+  const kiiras = d.melyseg ?? (d.atlagMelyseg != null ? `átlag ${szam(d.atlagMelyseg)} m` : undefined);
+  const max = d.maxMelyseg != null ? `legmélyebb ${szam(d.maxMelyseg)} m` : undefined;
+  return [kiiras, max].filter(Boolean).join(" · ") || undefined;
+}
+
+/** "partról minden halfajra · csónakból csak ragadozó halra"; one text if both are the same. */
+export function toEjszaka(d: To["data"]) {
+  const kis = (s: string) => s.charAt(0).toLocaleLowerCase(SITE_LOCALE) + s.slice(1);
+  const p = d.ejszakaPartrol;
+  const c = d.ejszakaCsonakbol;
+  if (p && c && p === c) return `partról és csónakból is ${kis(p)}`;
+  return [p && `partról ${kis(p)}`, c && `csónakból ${kis(c)}`].filter(Boolean).join(" · ") || undefined;
+}
+
 /* Stockings */
 
 export type Telepites = CollectionEntry<"telepitesek">;
@@ -244,6 +260,18 @@ export type TelepitesTetel = Telepites["data"]["tetelek"][number];
 /** Lake ids of one item: its own lakes, else the entry's lake; [] when not known. */
 export const tetelTavak = (t: Telepites, tetel: TelepitesTetel) =>
   tetel.tavak.length ? tetel.tavak.map((r) => r.id) : t.data.to ? [t.data.to.id] : [];
+
+/**
+ * A lake's latest stocking and only its own items ("650 kg ponty · 200 kg amur"). A stocking
+ * that names no lake counts for none (Norman, Tavak T3).
+ */
+export async function legutobbiTelepites(to: To) {
+  for (const t of await telepitesek()) {
+    const tetelek = t.data.tetelek.filter((tetel) => tetelTavak(t, tetel).includes(to.id));
+    if (tetelek.length)
+      return { datum: t.data.datum, mennyisegek: telepitesMennyisegek(t, tetelek) };
+  }
+}
 
 /** Every lake a stocking went to, in lake order; [] when the source names none. */
 export async function telepitesTavak(t: Telepites) {
@@ -268,9 +296,9 @@ export function telepitesDb(t: Telepites) {
  * The items per species and unit, lakes added up: a split stocking ("2 000 db süllő a
  * Kertaljába, 1 000 a Szödönyibe") reads as one: "3 000 db süllő". kg wins over db.
  */
-export function telepitesMennyisegek(t: Telepites) {
+export function telepitesMennyisegek(t: Telepites, tetelek = t.data.tetelek) {
   const sorok = new Map<string, { halfaj: string; mennyiseg: number; egyseg: "kg" | "db" }>();
-  for (const tetel of t.data.tetelek) {
+  for (const tetel of tetelek) {
     const egyseg = tetel.kg != null ? "kg" : "db";
     const mennyiseg = (egyseg === "kg" ? tetel.kg : tetel.db) as number;
     const kulcs = `${tetel.halfaj}|${egyseg}`;

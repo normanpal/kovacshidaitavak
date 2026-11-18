@@ -1,0 +1,373 @@
+---
+/**
+ * /tavak: one lake's section (Figma 985:306 / 985:345 / 985:384, mobile 986:392…). Number,
+ * name, short description (shared with the front page), the long description (Markdown body),
+ * up to 3 highlights, the data rows and the latest stocking to this lake (computed). Photos:
+ * the first one large, bleeding off the page edge, its caption under it; the next 3 as
+ * thumbnails; all of them in the FotoLightbox. Mobile: a Slider with „1 / N”. Without photos
+ * the photo column is left out and the text takes 6 columns (Tavak T3). `tukrozott` puts the
+ * photo on the right (Kertalja, on the forest green section).
+ */
+import { getImage } from "astro:assets";
+import { render as renderEntry } from "astro:content";
+import Img from "@/components/media/Img.astro";
+import Slider from "@/components/interactive/Slider.astro";
+import FotoLightbox from "@/components/content/FotoLightbox.astro";
+import {
+  szam,
+  parseYmd,
+  datumHosszu,
+  toMelyseg,
+  toEjszaka,
+  legutobbiTelepites,
+  type To,
+} from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** The lake. */
+  to: To;
+  /** Its number on the page, e.g. "01". */
+  nr: string;
+  /** Photo on the right, text on the left. */
+  tukrozott?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, to, nr, tukrozott = false, class: className } = Astro.props;
+const d = to.data;
+const { Content } = await renderEntry(to);
+
+const fotok = await Promise.all(
+  d.fotok.map(async (f) => ({
+    ...f,
+    // Without JS the photo links open the large image itself.
+    nagy: (await getImage({ src: f.kep, width: Math.min(2000, f.kep.width) })).src,
+  })),
+);
+const vanFoto = fotok.length > 0;
+const MODAL = `${to.id}-fotok`;
+const fotoCim = `${d.nev} – fotók`;
+const alt = (i: number, felirat?: string) => felirat ?? `${d.nev}, ${i + 1}. fotó`;
+
+const melyseg = toMelyseg(d);
+const ejszaka = toEjszaka(d);
+// Rows with no data are left out; a missing depth shows as an orange placeholder.
+const sorok: { cim: string; ertek?: string; hianyzik?: boolean }[] = [
+  { cim: "Terület", ertek: `${szam(d.terulet)} ha` },
+  { cim: "Mélység", ertek: melyseg, hianyzik: !melyseg },
+  { cim: "Jelleg", ertek: d.jelleg },
+  { cim: "Keletkezés", ertek: String(d.keletkezes) },
+  { cim: "Víztérkód", ertek: d.viztercod },
+  { cim: "Éjszaka", ertek: ejszaka },
+].filter((s) => s.ertek || s.hianyzik);
+
+const telepites = await legutobbiTelepites(to);
+---
+
+{render && (
+  <div
+    class:list={["tav-szakasz", vanFoto && "has-foto", tukrozott && "is-tukrozott", className]}
+    id={to.id}
+  >
+    {vanFoto && (
+      <div class="tav-szakasz_fotok">
+        {/* From 48rem: the large photo, its caption, 3 thumbnails and „Mind a N fotó”. */}
+        <div class="tav-szakasz_galeria">
+          <figure class="tav-szakasz_fo">
+            <a class="tav-szakasz_fo_kep" href={fotok[0].nagy} data-modal-open={MODAL} data-lightbox-index={0}>
+              <Img
+                src={fotok[0].kep}
+                alt={alt(0, fotok[0].felirat)}
+                variant="constrained"
+                width={1600}
+                sizes="(min-width: 64rem) 60vw, 100vw"
+              />
+            </a>
+            {fotok[0].felirat && (
+              <figcaption class="tav-szakasz_felirat text-style-small">{fotok[0].felirat}</figcaption>
+            )}
+          </figure>
+          {fotok.length > 1 && (
+            <ul class="tav-szakasz_belyegek" role="list">
+              {fotok.slice(1, 4).map((f, i) => (
+                <li>
+                  <a class="tav-szakasz_belyeg" href={f.nagy} data-modal-open={MODAL} data-lightbox-index={i + 1}>
+                    <Img src={f.kep} alt={alt(i + 1, f.felirat)} variant="constrained" width={640} sizes="20vw" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
+          {fotok.length > 1 && (
+            <a class="tav-szakasz_mind link text-style-ui" href={fotok[0].nagy} data-modal-open={MODAL} data-lightbox-index={0}>
+              Mind a {fotok.length} fotó
+            </a>
+          )}
+        </div>
+
+        {/* Below 48rem: swipe through, each photo with its own caption. */}
+        <div class="tav-szakasz_mobil">
+          <Slider
+            id={`${to.id}-sav`}
+            variant="contained"
+            xsmall={1}
+            label={fotoCim}
+            prevLabel="Előző fotó"
+            nextLabel="Következő fotó"
+            slideLabel="{n}. fotó ({total} közül)"
+            markerLabel="{n}. fotó"
+          >
+            {fotok.map((f, i) => (
+              <figure class="tav-szakasz_dia">
+                <div class="tav-szakasz_dia_kep">
+                  <Img src={f.kep} alt={alt(i, f.felirat)} variant="constrained" width={800} sizes="100vw" />
+                </div>
+                {f.felirat && <figcaption class="tav-szakasz_felirat text-style-small">{f.felirat}</figcaption>}
+              </figure>
+            ))}
+          </Slider>
+          <p class="tav-szakasz_szamlalo text-style-small">
+            <span class="tabular-nums" data-slider-counter={`${to.id}-sav`}>1 / {fotok.length}</span>
+            {" · "}
+            <a class="link" href={fotok[0].nagy} data-modal-open={MODAL} data-lightbox-index={0}>Mind a fotó</a>
+          </p>
+        </div>
+
+        <FotoLightbox id={MODAL} label={fotoCim} fotok={fotok} />
+      </div>
+    )}
+
+    <div class="tav-szakasz_szoveg">
+      <p class="text-style-eyebrow">{nr}</p>
+      <h2 class="text-style-h2">{d.nev}</h2>
+      <p class="tav-szakasz_bevezeto text-style-large">{d.rovidLeiras}</p>
+      <div class="tav-szakasz_leiras">
+        <Content />
+      </div>
+      {d.kiemelesek.length > 0 && (
+        <ul class="tav-szakasz_kiemelesek" role="list">
+          {d.kiemelesek.map((k) => <li class="text-style-ui">{k}</li>)}
+        </ul>
+      )}
+      <dl class="tav-szakasz_adatok">
+        {sorok.map((s) => (
+          <div class="tav-szakasz_adat">
+            <dt class="text-style-eyebrow">{s.cim}</dt>
+            {s.ertek ? (
+              <dd class="text-style-ui">{s.ertek}</dd>
+            ) : (
+              <dd class="tav-szakasz_hianyzik text-style-small">[adat hiányzik]</dd>
+            )}
+          </div>
+        ))}
+      </dl>
+      <div class="tav-szakasz_telepites">
+        {telepites && (
+          <Fragment>
+            <p class="text-style-eyebrow">Legutóbbi telepítés</p>
+            <p class="text-style-h5 cimke-utan">
+              <time datetime={telepites.datum}>{datumHosszu(parseYmd(telepites.datum))}</time>
+              {" · "}{telepites.mennyisegek.join(" · ")}
+            </p>
+          </Fragment>
+        )}
+        <a class="tav-szakasz_telepitesek link text-style-ui" href="/telepitesek">
+          Telepítések <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .tav-szakasz {
+      /* How far the large photo runs past the content edge to the page edge. */
+      --_kifut: max(var(--site-margin), (100vw - var(--max-width-main)) / 2);
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-7);
+      scroll-margin-top: var(--nav-height);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    /* Photos */
+    .tav-szakasz_fotok {
+      @media (width >= 64rem) {
+        grid-column: 1 / span 7;
+        grid-row: 1;
+        .is-tukrozott & {
+          grid-column: 6 / -1;
+        }
+      }
+    }
+
+    .tav-szakasz_galeria {
+      display: none;
+      @media (width >= 48rem) {
+        display: block;
+      }
+    }
+
+    .tav-szakasz_fo_kep {
+      display: block;
+      aspect-ratio: 818 / 640;
+      overflow: hidden;
+      & img {
+        height: 100%;
+      }
+      @media (width >= 64rem) {
+        margin-inline-start: calc(-1 * var(--_kifut));
+        .is-tukrozott & {
+          margin-inline: 0 calc(-1 * var(--_kifut));
+        }
+      }
+    }
+
+    .tav-szakasz_felirat {
+      margin-top: var(--space-3);
+      color: var(--text-2);
+    }
+
+    .tav-szakasz_belyegek {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-4);
+      margin-top: var(--space-4);
+    }
+
+    .tav-szakasz_belyeg {
+      display: block;
+      aspect-ratio: 3 / 2;
+      overflow: hidden;
+      & img {
+        height: 100%;
+        transition: opacity 0.2s;
+      }
+      @media (hover: hover) {
+        &:hover img {
+          opacity: 0.85;
+        }
+      }
+    }
+
+    .tav-szakasz_mind {
+      display: inline-block;
+      margin-top: var(--space-5);
+    }
+
+    .tav-szakasz_mobil {
+      margin-inline: calc(-1 * var(--site-margin));
+      @media (width >= 48rem) {
+        display: none;
+      }
+      .slider_markers {
+        display: none;
+      }
+      & .tav-szakasz_felirat {
+        padding-inline: var(--site-margin);
+      }
+    }
+
+    .tav-szakasz_dia_kep {
+      aspect-ratio: 3 / 2;
+      overflow: hidden;
+      & img {
+        height: 100%;
+      }
+    }
+
+    .tav-szakasz_szamlalo {
+      margin-top: var(--space-3);
+      padding-inline: var(--site-margin);
+      color: var(--text-2);
+    }
+
+    /* Text */
+    .tav-szakasz_szoveg {
+      @media (width >= 48rem) {
+        max-width: 36rem;
+      }
+      @media (width >= 64rem) {
+        max-width: none;
+        grid-column: 9 / -1;
+        grid-row: 1;
+        .is-tukrozott & {
+          grid-column: 1 / span 4;
+        }
+        .tav-szakasz:not(.has-foto) & {
+          grid-column: 1 / span 6;
+        }
+      }
+    }
+
+    /* Title → short description: the shared title gap (29.). */
+    .tav-szakasz_bevezeto {
+      margin-top: var(--title-gap);
+    }
+
+    .tav-szakasz_leiras {
+      margin-top: var(--space-5);
+      & > * + * {
+        margin-top: var(--space-4);
+      }
+    }
+
+    /* Square bullets, as everywhere on the site. */
+    .tav-szakasz_kiemelesek {
+      display: grid;
+      gap: var(--space-3);
+      margin-top: var(--space-6);
+      & > li {
+        position: relative;
+        padding-inline-start: 1.25rem;
+        &::before {
+          content: "";
+          position: absolute;
+          inset-inline-start: 0;
+          top: calc(0.5lh - 3px);
+          width: 6px;
+          aspect-ratio: 1;
+          background-color: currentcolor;
+        }
+      }
+    }
+
+    .tav-szakasz_adatok {
+      margin-top: var(--space-6);
+      border-top: var(--border-width) solid var(--border);
+    }
+
+    .tav-szakasz_adat {
+      display: grid;
+      grid-template-columns: 7.5rem minmax(0, 1fr);
+      align-items: baseline;
+      column-gap: var(--space-3);
+      padding-block: var(--space-4);
+      border-bottom: var(--border-width) solid var(--border);
+      & dt {
+        color: var(--text-2);
+      }
+    }
+
+    .tav-szakasz_hianyzik {
+      color: var(--signal-500);
+    }
+
+    .tav-szakasz_telepites {
+      margin-top: var(--space-6);
+    }
+
+    .tav-szakasz_telepitesek {
+      display: inline-block;
+      margin-top: var(--space-4);
+    }
+  }
+</style>
