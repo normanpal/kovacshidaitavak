@@ -57,6 +57,8 @@ Forrás: a mostani oldal, https://www.kovacshidaitavak.hu/horgaszrend (hatályos
 
 31. **Impresszum – az egyesület hivatalos adatai:** pontos név, székhely, nyilvántartási szám, képviselő (név, tisztség).
 32. **Adatvédelem – jogi szöveg:** az adatkezelési tájékoztatót élesítés előtt jogász nézze át (adatkezelő, tárhelynapló, telefonos / e-mailes megkeresés, szállásfoglalás adatai, megőrzési idő, jogorvoslat).
+33. **Tavak – fotók:** a `/tavak` kész a fotókra, de ma egyik tónak sincs fotója és légifotó sincs (Oldalak → Tavak → Légifotó; Tartalom → Tavak → Fotók, képenként felirattal). Kép nélkül a blokkok elmaradnak (légifotó jelölőkkel, a főoldali drónfotó, a tavak fotóoszlopa). Kell: 1 drónfelvétel a három tóról, tavanként legalább 4 fotó (az első a nagy kép).
+34. ~~**Tavak – keresési cím és leírás:** a `/tavak` SEO-ja javaslat (T4).~~ **Eldöntve (Norman, 2026. 11. 18.):** cím „Tavak”; leírás (rövidebb, a keresők ~155 karakternél vágnak): „Három tőzegbánya-tó Kovácshidán: a Szödönyi-, a Kertalja- és az Új-tó területe, mélysége, éjszakai szabályai és legutóbbi telepítése egy helyen.”
 
 ## Titkári útmutatóba (Keystatic)
 - **Számozott pontok a szabályzatokban:** a pontok „szám + nem törő szóköz + szöveg” bekezdések, nem számozott listák. Új pontnál a számot kézzel kell beírni, és ne a „Számozott lista” gombot használd, mert az 1-től újraszámozza a pontokat. (Később érdemes kényelmesebb megoldást keresni.)

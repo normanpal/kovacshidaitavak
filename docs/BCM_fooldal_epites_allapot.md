@@ -220,7 +220,7 @@ Terv: `docs/BCM_adatvedelem_impresszum_404.md` (Figma `995:308`). Tisztázandók
 ## Kapcsolat, Egyesület, GYIK (Norman, 2026. 11. 18.) – megtervezve, fejlesztésre vár
 Terv: `docs/BCM_kapcsolat_egyesulet_gyik.md` (Figma `990:308`: mindhárom oldal desktopon és mobilon, megjegyzések). Körök a doksi végén. Tisztázandók: `BCM_tisztazando.md` 25–30.
 
-## Tavak oldal (Norman, 2026. 11. 18.) – a véglegesítés 5. köre, folyamatban (T1–T3 kész)
+## Tavak oldal (Norman, 2026. 11. 18.) – a véglegesítés 5. köre, kész (T1–T4)
 Terv: `docs/BCM_tavak_oldal.md` (Figma `984:306`: desktop, mobil, megjegyzések). Körök a doksi végén. Tisztázandók: `BCM_tisztazando.md` 20–24.
 - **Bontás (2026. 11. 18.):** T1 adat · T2 felső fél (fejléc, légifotó jelölőkkel, tények, Egy pillantásra; a légifotó a főoldali Tavaink-ba és a megamenübe; Σ terület a főoldalon; megosztási kép) · T3 tavak szakaszai + Indulás előtt · T4 végső ellenőrzés. Mindegyik után megállás.
 - **T1 – kész** (2026. 11. 18.; oldal még nincs; `astro check` 0 hiba, `npm test` 26/26, térköz-ellenőrző 19 oldalon: 0 hiba; a főoldal és az Árak éjszakai táblája változatlan; Keystatic-űrlapok: Tavak → Új-tó, Oldalak → Tavak):
@@ -244,7 +244,15 @@ Terv: `docs/BCM_tavak_oldal.md` (Figma `984:306`: desktop, mobil, megjegyzések)
   - **Indulás előtt** (`TavakIndulas.astro`, új komponens Norman jóváhagyásával): vonal, címke, H2, három link-cella (H4 cím nyíllal, egy mondat) a `tavakOldal.indulasElott`-ból; mobilon egymás alatt.
   - **Billentyűzet:** a bélyegkép a megfelelő fotónál nyitja a lightboxot, zárás után a fókusz visszatér. A lightbox számlálójának frissülését a rejtett böngészőpanelben nem lehetett látni (a Slider `requestAnimationFrame`-mel számol, ez rejtett lapon nem fut; a görgetés a jó diára megtörtént) – a T4-ben látható panellel újranézem.
   - **Eltérés a Figmától:** a mobil Figmában nincs Éjszaka adatsor, a desktopban van – mindkét nézetben megjelenik. A 375 px-es nézetet DOM-méréssel ellenőriztem (a fej nélküli Edge 375 px alatt szélesebben renderel).
-  - **Következő (T4):** végső ellenőrzés (billentyűzet és lightbox látható panellel, JS nélkül, sitemap, a főoldal és a megamenü linkjei).
+- **T4 – kész** (2026. 11. 18.; végső ellenőrzés, tesztfotókkal és tesztlégifotóval, utána visszaállítva; `astro check` 0 hiba, `npm test` 29/29, térköz-ellenőrző 20 oldalon × 375/768/1440: 0 hiba):
+  - **Billentyűzet (látható panel):** a bélyegkép a megfelelő fotónál nyitja a lightboxot („2 / 5”), → lapoz („3 / 5”), Esc zár, a fókusz visszatér a bélyegképre; mobilon a Slider gombja lapoz („2 / 5”), a dia alatt a saját felirata. Az ugrólinkek és a jelölők horgonyai mind léteznek.
+  - **Fókuszkeret az erdőzöld Kertalja-szakaszban (Norman, 11. 18.):** a nagy fotón, a bélyegképen, a „Mind a N fotó”-n és a „Telepítések →”-en világos (light-100), 2 px-es keret – jól látszik; javítás nem kellett.
+  - **Csökkentett mozgás (Norman, 11. 18.):** az oldalon nincs `scroll-behavior: smooth`, az ugrólinkek és a jelölők mindig animáció nélkül ugranak; a Slider mindhárom görgetése (`go`, jelölő, húzás utáni igazítás) `reduce`-nál `auto`; a `base.css` minden átmenetet kikapcsol. Javítás nem kellett.
+  - **JS nélkül:** az oldal teljes, az idővonal a build évével (a tartalék évtized rejtve), a fotólinkek a nagy képet nyitják, mobilon a fotósáv húzható (a számláló „1 / N”-en marad, mint a Szállásnál).
+  - **Sitemap, linkek, metaadatok:** a `/tavak` a sitemapben; ide visz a főoldali gomb, a megamenü (aktív: `aria-current`) és a lábléc; a `/tavak` saját linkjei élnek (a közös menü `/kapcsolat`, `/gyik`, `/egyesulet`, `/adatvedelem`, `/impresszum` linkjei a későbbi körökben kapnak oldalt). Megosztási kép: a légifotó. **A `seo` cím és leírás üres volt** (a T1-ben kimaradt) – kitöltve (Norman, 11. 18.: cím „Tavak”, a leírás rövidítve, ~155 karakter alatt; tisztázandók 34. – eldöntve).
+  - **768 px (Norman, 11. 18.):** a tó-szakaszok egymás alatt, a fotó a tartalom szélességében (kifutás csak 64rem felett), bélyegképek, szöveg max. 36rem; az Egy pillantásra sávjai rendben, az Új-tó mélység-felirata a sáv alá tör.
+  - **Javítva:** a mobil fotósor „Mind a fotó” → „Mind a {N} fotó” (Norman nyelvi javítása; máshol nem volt szám nélküli); a mobil Slider gombjai a kifutó sávban a szöveg széléhez igazítva.
+  - **Nyitva (tisztázandók):** 20. (hiányzó mélységek), 33. (tó-fotók, légifotó).
 - **Főoldal, Tavaink tények (Norman, 2026. 11. 18.):** a „30 ha” helyett a tavak területéből számolt összeg (ma „28,4 ha”) – `TavakFo.astro` 18. sor ma beégetve. Ugyanaz a számolás, mint a `/tavak` tényeiben (egy közös függvény a `bcm.ts`-ben). A Figma (809:2, 850:2, 853:225, 853:683) frissítve. A Tavak oldal 1. körével együtt.
 
 ## Javítások 44–51 (Norman, 2026. 11. 18., iPhone Safari + desktop) – fejlesztésre vár

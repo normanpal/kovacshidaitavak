@@ -132,7 +132,7 @@ const telepites = await legutobbiTelepites(to);
           <p class="tav-szakasz_szamlalo text-style-small">
             <span class="tabular-nums" data-slider-counter={`${to.id}-sav`}>1 / {fotok.length}</span>
             {" · "}
-            <a class="link" href={fotok[0].nagy} data-modal-open={MODAL} data-lightbox-index={0}>Mind a fotó</a>
+            <a class="link" href={fotok[0].nagy} data-modal-open={MODAL} data-lightbox-index={0}>Mind a {fotok.length} fotó</a>
           </p>
         </div>
 
@@ -270,6 +270,10 @@ const telepites = await legutobbiTelepites(to);
       }
       .slider_markers {
         display: none;
+      }
+      /* The strip bleeds; its buttons and captions line up with the text. */
+      .slider_controls {
+        padding-inline: var(--site-margin);
       }
       & .tav-szakasz_felirat {
         padding-inline: var(--site-margin);
