@@ -1,29 +1,27 @@
 ---
-import { oldalMeta } from "@/utils/meta.ts";
+import { oldal, oldalMeta } from "@/utils/meta.ts";
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
 import OldalFejlec from "@/components/content/OldalFejlec.astro";
 import TelepitesekFo from "@/components/content/TelepitesekFo.astro";
 import FotoSav from "@/components/content/FotoSav.astro";
 import TelepitesArchivum from "@/components/content/TelepitesArchivum.astro";
+
+const lap = await oldal("telepitesekOldal");
 ---
 
 <Layout {...await oldalMeta("telepitesekOldal")}>
-  <Section paddingBottom="small" aria-label="Telepítések">
-    <OldalFejlec
-      cimke="Horgászat · Telepítések"
-      cim="Rendszeresen telepítünk."
-      bevezeto="Ezért nőnek itt nagyra. Minden telepítést ide írunk: mikor, melyik tóba, mennyit és milyen halat."
-    />
+  <Section paddingBottom="small" aria-label={lap.fejlec.cim}>
+    <OldalFejlec cimke={lap.fejlec.cimke} cim={lap.fejlec.cim} bevezeto={lap.fejlec.bevezeto} />
   </Section>
 
   <Section theme="brand" aria-label="Legutóbbi telepítés">
     <TelepitesekFo osszesLink={false} />
   </Section>
 
-  <FotoSav felirat="telepítés a parton: halak a hálóból a vízbe" />
+  <FotoSav {...lap.fotosav} />
 
-  <Section aria-label="Korábbi telepítések">
+  <Section aria-label={lap.archivum.cim}>
     <TelepitesArchivum />
   </Section>
 </Layout>

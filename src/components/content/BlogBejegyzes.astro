@@ -3,8 +3,8 @@ import { getImage } from "astro:assets";
 import Img from "@/components/media/Img.astro";
 import RichText from "@/components/typography/RichText.astro";
 import FotoLightbox from "@/components/content/FotoLightbox.astro";
+import { oldal } from "@/utils/meta.ts";
 import {
-  BLOG_KATEGORIAK,
   KATEGORIAK,
   blogKep,
   kapcsolodoBejegyzesek,
@@ -28,7 +28,8 @@ const { cim, kivonat, kategoria, borito } = b.data;
 const datum = datumHosszu(parseYmd(b.data.datum));
 const kategoriaNev = KATEGORIAK[kategoria];
 const kategoriaHref = `/blog/kategoria/${kategoria}`;
-const galeriaCim = BLOG_KATEGORIAK.find((k) => k.slug === kategoria)?.galeriaCim ?? "Fotók";
+// The gallery's title per category: Blog (lista) → Kategóriák.
+const galeriaCim = (await oldal("blogOldal")).kategoriak[kategoria].galeriaCim;
 const MODAL = "blog-fotok";
 
 // Gallery: each tile links to the big file (it opens without JS too); with JS the lightbox

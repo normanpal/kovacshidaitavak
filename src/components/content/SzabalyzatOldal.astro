@@ -13,7 +13,7 @@ interface Props {
 }
 
 const { render = true, oldal, class: className } = Astro.props;
-const { cim, leiras, modositva } = oldal.data;
+const { cim, leiras, modositva, lezaras } = oldal.data;
 
 const SZABALYZATOK = [
   { id: "horgaszrend", href: "/horgaszrend" },
@@ -26,8 +26,6 @@ const kapcsolodo = [
   { href: "/arak", szoveg: "Jegyek és árak" },
   { href: "/gyik", szoveg: "Gyakori kérdések" },
 ];
-// The Alapszabály is an official document: no tagline at the end.
-const tagline = oldal.id !== "alapszabaly";
 const hatalyos = modositva ? datumHosszu(parseYmd(modositva)) : undefined;
 
 // The Markdown body, split into chapters at every "##". A chapter title that starts
@@ -134,7 +132,7 @@ const fejezetek = darabok.map((d, i) => {
           ))}
 
           <footer class="szabalyzat_zaras">
-            {tagline && <p class="szabalyzat_tagline text-style-h3">Tiszteld a vizeket.</p>}
+            {lezaras && <p class="szabalyzat_tagline text-style-h3">{lezaras}</p>}
             <nav class="szabalyzat_kapcsolodo" aria-label="Kapcsolódó oldalak">
               <p class="text-style-eyebrow">Kapcsolódó</p>
               <ul role="list">

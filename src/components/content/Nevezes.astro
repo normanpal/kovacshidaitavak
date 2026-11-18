@@ -1,5 +1,6 @@
 ---
 import { beallitasok, telHref } from "@/utils/bcm.ts";
+import { oldal } from "@/utils/meta.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -11,11 +12,7 @@ interface Props {
 const { render = true, class: className } = Astro.props;
 const { telefon } = await beallitasok();
 
-const SOROK = [
-  "Helyek száma versenyenként korlátozott.",
-  "A nevezési díjat és a kiírást a verseny bejegyzésénél találod.",
-  "Versenyek idején a horgászrend egyes pontjai alól felmentés adható.",
-];
+const { nevezes } = await oldal("versenyekOldal");
 ---
 
 {/* Versenyek page, on the forest-green section: how to enter. */}
@@ -23,14 +20,16 @@ const SOROK = [
   <div class:list={["nevezes_wrap", className]} id="nevezes">
     <div class="nevezes_bal">
       <p class="nevezes_cimke text-style-eyebrow">Nevezés</p>
-      <h2 class="text-style-h2">Nevezni a halőrháznál vagy telefonon tudsz.</h2>
+      <h2 class="text-style-h2">{nevezes.cim}</h2>
     </div>
     <div class="nevezes_jobb">
       <p class="nevezes_cimke text-style-eyebrow">Halőrház</p>
       <a class="nevezes_tel text-style-h3 tabular-nums cimke-utan" href={telHref(telefon)}>{telefon}</a>
-      <ul class="nevezes_sorok" role="list">
-        {SOROK.map((s) => <li>{s}</li>)}
-      </ul>
+      {nevezes.pontok.length > 0 && (
+        <ul class="nevezes_sorok" role="list">
+          {nevezes.pontok.map((s) => <li>{s}</li>)}
+        </ul>
+      )}
     </div>
   </div>
 )}

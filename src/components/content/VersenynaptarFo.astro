@@ -2,8 +2,10 @@
 import { getEntry } from "astro:content";
 import Button from "@/components/Button.astro";
 import Eyebrow from "@/components/typography/Eyebrow.astro";
-import { webhely } from "@/utils/meta.ts";
+import { oldal, webhely } from "@/utils/meta.ts";
+import { evRaggal } from "@/utils/rag.ts";
 import {
+  jelolok,
   beallitasok,
   telHref,
   versenyek,
@@ -43,6 +45,7 @@ const {
 const ma = most();
 const beall = await beallitasok();
 const { facebook } = await webhely();
+const { szezonVege } = await oldal("versenyekOldal");
 const osszes = await versenyek();
 const jovo = osszes.filter((v) => versenyAllapot(v, ma) !== "lezart");
 const kovetkezo = jovo[0];
@@ -193,16 +196,18 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
   <div class:list={["versenynaptar_wrap is-empty", className]}>
     <div class="versenynaptar_emptyhead">
       <p class="text-style-eyebrow">Versenynaptár {lezartEv}</p>
-      <h2 class="text-style-h2">A szezon véget ért</h2>
+      <h2 class="text-style-h2">{szezonVege.cim}</h2>
       <a class="text-style-eyebrow link" href="/versenyek">Eredmények {lezartEv} <span class="arrow" aria-hidden="true">→</span></a>
     </div>
     <div class="versenynaptar_head">
       <p class="text-style-number-xl">{lezartEv + 1}</p>
-      <p class="text-style-eyebrow">A következő szezon</p>
+      <p class="text-style-eyebrow">{szezonVege.kovetkezoCimke}</p>
     </div>
     <div class="versenynaptar_main">
-      <p class="text-style-h5">Köszönjük, hogy idén is velünk versenyeztél.</p>
-      <p>A {lezartEv + 1}-es versenynaptár hamarosan megjelenik. Addig is napijeggyel várunk a parton.</p>
+      <p class="text-style-h5">{szezonVege.koszonet}</p>
+      {szezonVege.szoveg && (
+        <p>{jelolok(szezonVege.szoveg, { "következő szezon": evRaggal(lezartEv + 1) }, "Versenyek · Szezon vége · Szöveg")}</p>
+      )}
       <div class="versenynaptar_actions">
         <Button element="link" href="/versenyek">Eredmények {lezartEv}</Button>
         {facebook && <Button element="link" href={facebook} emphasis="secondary">Facebook</Button>}
@@ -210,7 +215,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
     </div>
     {statok.length > 0 && (
       <div class="versenynaptar_stats">
-        <p class="text-style-eyebrow">A szezon számokban</p>
+        <p class="text-style-eyebrow">{szezonVege.szamokCimke}</p>
         <ul class="versenynaptar_stats_list" role="list">
           {statok.map((stat, i) => (
             <li class="versenynaptar_stat">

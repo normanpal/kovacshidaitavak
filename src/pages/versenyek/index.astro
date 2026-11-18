@@ -1,5 +1,5 @@
 ---
-import { oldalMeta } from "@/utils/meta.ts";
+import { oldal, oldalMeta } from "@/utils/meta.ts";
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
 import OldalFejlec from "@/components/content/OldalFejlec.astro";
@@ -7,28 +7,26 @@ import VersenynaptarFo from "@/components/content/VersenynaptarFo.astro";
 import FotoSav from "@/components/content/FotoSav.astro";
 import Nevezes from "@/components/content/Nevezes.astro";
 import VersenyEredmenyek from "@/components/content/VersenyEredmenyek.astro";
+
+const lap = await oldal("versenyekOldal");
 ---
 
 <Layout {...await oldalMeta("versenyekOldal")}>
-  <Section paddingBottom="small" aria-label="Versenyek">
-    <OldalFejlec
-      cimke="Versenyek"
-      cim="Sporthorgászatra tervezve."
-      bevezeto="Bojlis találkozók, 24 órás és éjszakai versenyek, pergetőverseny. Itt a teljes naptár, az eredmények és a nevezés."
-    />
+  <Section paddingBottom="small" aria-label={lap.fejlec.cimke}>
+    <OldalFejlec cimke={lap.fejlec.cimke} cim={lap.fejlec.cim} bevezeto={lap.fejlec.bevezeto} />
   </Section>
 
   <Section aria-label="Versenynaptár">
-    <VersenynaptarFo osszes utanaCim="Idén még" osszesLink={false} />
+    <VersenynaptarFo osszes utanaCim={lap.naptar.utanaCim} osszesLink={false} />
   </Section>
 
-  <FotoSav felirat="verseny: sátrak, botállványok, hajnal" />
+  <FotoSav {...lap.fotosav} />
 
   <Section theme="brand" aria-label="Nevezés">
     <Nevezes />
   </Section>
 
-  <Section aria-label="Eredmények">
+  <Section aria-label={lap.eredmenyek.cim}>
     <VersenyEredmenyek />
   </Section>
 </Layout>

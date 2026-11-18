@@ -1,5 +1,5 @@
 ---
-import { oldalMeta } from "@/utils/meta.ts";
+import { oldal, oldalMeta } from "@/utils/meta.ts";
 import type { GetStaticPaths, Page } from "astro";
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
@@ -9,12 +9,14 @@ import { blogBejegyzesek, blogKategoriak, type Bejegyzes, type BlogKategoria } f
 // /blog/kategoria/[k], /blog/kategoria/[k]/2, … – only categories that have posts.
 export const getStaticPaths = (async ({ paginate }) => {
   const osszes = await blogBejegyzesek();
+  // The category's description: Blog (lista) → Kategóriák.
+  const { kategoriak } = await oldal("blogOldal");
   return (await blogKategoriak()).flatMap((k) => {
     const mind = osszes.filter((b) => b.data.kategoria === k.slug);
     return paginate(mind, {
       pageSize: 20,
       params: { kategoria: k.slug },
-      props: { mind, nev: k.nev, leiras: k.leiras },
+      props: { mind, nev: k.nev, leiras: kategoriak[k.slug].leiras },
     });
   });
 }) satisfies GetStaticPaths;

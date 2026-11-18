@@ -2,6 +2,7 @@
 cim: Horgászrend
 leiras: "Mit, mikor, mivel: módszerek, darabszám, méretkorlát."
 modositva: "2023-01-01"
+lezaras: Tiszteld a vizeket.
 ---
 
 **Érvényes 2023. január 1-től a 2023 horgászévre a felsorolt, horgászszervezet által horgászati célra hasznosított halgazdálkodási vízterületre:**

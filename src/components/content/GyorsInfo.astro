@@ -1,6 +1,7 @@
 ---
 import { render as renderEntry } from "astro:content";
 import FizetesiLogok from "@/components/content/FizetesiLogok.astro";
+import { oldal } from "@/utils/meta.ts";
 import {
   beallitasok,
   aktualisSzezon,
@@ -111,7 +112,7 @@ versenyValtozatok.push({
   tol: percel(elozoVege, 1),
   ig: "9999-12-31T23:59",
   ertek: "Még nincs kiírva",
-  al: ["A következő szezon versenyei hamarosan."],
+  al: [(await oldal("versenyekOldal")).uresAllapot],
 });
 const mostStamp = `${ymdToString(ma)}T${most_.ido}`;
 const latszik = (v: Valtozat) => mostStamp >= v.tol && mostStamp <= v.ig;

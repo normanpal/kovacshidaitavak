@@ -1,5 +1,5 @@
 ---
-import { oldalMeta } from "@/utils/meta.ts";
+import { oldal, oldalMeta } from "@/utils/meta.ts";
 import type { GetStaticPaths } from "astro";
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
@@ -16,14 +16,15 @@ export const getStaticPaths = (async ({ paginate }) => {
 const { page, mind } = Astro.props as { page: Page<Bejegyzes>; mind: Bejegyzes[] };
 const lap = page.currentPage > 1 ? ` – ${page.currentPage}. oldal` : "";
 const meta = await oldalMeta("blogOldal");
+const { fejlec } = await oldal("blogOldal");
 ---
 
 <Layout {...meta} title={`${meta.title ?? "Blog"}${lap}`}>
   <Section aria-label="Blog">
     <BlogLista
-      cimke="Blog"
-      cim="Friss a parton."
-      bevezeto="Versenyek, eredmények, telepítések és fogások a tavainkról – fotókkal együtt. A legfrissebb van legfelül."
+      cimke={fejlec.cimke}
+      cim={fejlec.cim}
+      bevezeto={fejlec.bevezeto}
       oldal={page}
       mind={mind}
     />

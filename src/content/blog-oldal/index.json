@@ -4,5 +4,44 @@
     "leiras": "Versenyek, eredmények, telepítések és fogások a kovácshidai tavakról – fotókkal együtt. A BCM hírei, a legfrissebb van legfelül.",
     "kep": null,
     "noindex": false
+  },
+  "fejlec": {
+    "cimke": "Blog",
+    "cim": "Friss a parton.",
+    "bevezeto": "Versenyek, eredmények, telepítések és fogások a tavainkról – fotókkal együtt. A legfrissebb van legfelül."
+  },
+  "kategoriak": {
+    "verseny": {
+      "leiras": "Versenykiírások, nevezési tudnivalók és beszámolók. Az eredmények külön kategóriában.",
+      "galeriaCim": "Képek a versenyről"
+    },
+    "eredmeny": {
+      "leiras": "Versenyeredmények, helyezések és mérlegelések, évről évre.",
+      "galeriaCim": "Képek a versenyről"
+    },
+    "telepites": {
+      "leiras": "A telepítések képei és részletei. A teljes lista a Telepítések oldalon.",
+      "galeriaCim": "Képek a telepítésről"
+    },
+    "fogas": {
+      "leiras": "Szép fogások a tavainkról: hal, súly, hely, csali.",
+      "galeriaCim": "Képek a fogásról"
+    },
+    "felhivas": {
+      "leiras": "Fontos tudnivalók: munkanapok, lezárások, változások a tavakon.",
+      "galeriaCim": "Fotók"
+    },
+    "egyesulet": {
+      "leiras": "A BCM hírei: fejlesztések, közgyűlés, tagság.",
+      "galeriaCim": "Fotók"
+    },
+    "galeria": {
+      "leiras": "Képek a partról: évszakok, tavak, horgásznapok.",
+      "galeriaCim": "Képek a partról"
+    },
+    "egyeb": {
+      "leiras": "Ami máshová nem fér: hírek a BCM-ről és a tavakról.",
+      "galeriaCim": "Fotók"
+    }
   }
 }

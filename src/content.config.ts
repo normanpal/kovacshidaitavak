@@ -69,6 +69,52 @@ const oldalSingleton = <T extends z.ZodRawShape = {}>(mappa: string, mezok?: (im
     schema: ({ image }) => z.object({ seo: seo(image), ...(mezok ? mezok(image) : ({} as T)) }),
   });
 
+/** A blog kategóriáinak kulcsai, a megjelenés sorrendjében (nevük: src/utils/bcm.ts). */
+export const BLOG_KATEGORIA_KULCSOK = [
+  "verseny",
+  "eredmeny",
+  "telepites",
+  "fogas",
+  "felhivas",
+  "egyesulet",
+  "galeria",
+  "egyeb",
+] as const;
+
+/** Telepítések – keystatic.config.tsx: telepitesekOldalMezok. */
+const telepitesekOldalMezok = (image: ImageFunction) => ({
+  fejlec,
+  fotosav: fotosav(image),
+  archivum: z.object({ cimke: z.string(), cim: z.string() }),
+});
+
+/** Versenyek – keystatic.config.tsx: versenyekOldalMezok. */
+const versenyekOldalMezok = (image: ImageFunction) => ({
+  fejlec,
+  naptar: z.object({ utanaCim: z.string() }),
+  uresAllapot: z.string(),
+  szezonVege: z.object({
+    cim: z.string(),
+    kovetkezoCimke: z.string(),
+    koszonet: z.string(),
+    szoveg: szovegOpt,
+    szamokCimke: z.string(),
+  }),
+  fotosav: fotosav(image),
+  nevezes: z.object({ cim: z.string(), pontok: z.array(z.string()).default([]) }),
+  eredmenyek: z.object({ cimke: z.string(), cim: z.string() }),
+});
+
+/** Blog (lista) – keystatic.config.tsx: blogOldalMezok; kategóriánként rögzített csoport. */
+const blogOldalMezok = () => ({
+  fejlec,
+  kategoriak: z.object(
+    Object.fromEntries(
+      BLOG_KATEGORIA_KULCSOK.map((k) => [k, z.object({ leiras: z.string(), galeriaCim: z.string() })]),
+    ) as Record<(typeof BLOG_KATEGORIA_KULCSOK)[number], z.ZodObject<{ leiras: z.ZodString; galeriaCim: z.ZodString }>>,
+  ),
+});
+
 /** Jegyek és árak (/arak) – keystatic.config.tsx: arakOldalMezok. */
 const arakOldalMezok = (image: ImageFunction) => ({
   fejlec,
@@ -317,16 +363,7 @@ const blog = defineCollection({
     z.object({
       cim: z.string(),
       datum,
-      kategoria: z.enum([
-        "verseny",
-        "eredmeny",
-        "felhivas",
-        "egyesulet",
-        "fogas",
-        "galeria",
-        "telepites",
-        "egyeb",
-      ]),
+      kategoria: z.enum(BLOG_KATEGORIA_KULCSOK),
       kivonat: z.string(),
       borito: image().optional(),
       galeria: z
@@ -355,6 +392,8 @@ const oldalak = defineCollection({
       leiras: z.string(),
       // A szabályzat-oldalakon „Hatályos: …”. Üresen: narancs „[dátum pontosítandó]”.
       modositva: datum.optional(),
+      // Záró mondat a szabályzat végén; üresen elmarad (4c – a kódbeli Alapszabály-kivétel helyett).
+      lezaras: szovegOpt,
       seo: seo(image),
     }),
 });
@@ -363,9 +402,9 @@ export const collections = {
   webhely,
   fooldal: oldalSingleton("fooldal"),
   arakOldal: oldalSingleton("arak-oldal", arakOldalMezok),
-  telepitesekOldal: oldalSingleton("telepitesek-oldal"),
-  versenyekOldal: oldalSingleton("versenyek-oldal"),
-  blogOldal: oldalSingleton("blog-oldal"),
+  telepitesekOldal: oldalSingleton("telepitesek-oldal", telepitesekOldalMezok),
+  versenyekOldal: oldalSingleton("versenyek-oldal", versenyekOldalMezok),
+  blogOldal: oldalSingleton("blog-oldal", blogOldalMezok),
   nemTalalhato: oldalSingleton("nem-talalhato"),
   beallitasok,
   arlista,

@@ -550,17 +550,17 @@ export function versenyDatumHosszu(v: Verseny) {
 export type Bejegyzes = CollectionEntry<"blog">;
 export type BlogKategoria = Bejegyzes["data"]["kategoria"];
 
-/** Blog categories in display order (chips, nav), each with its one-sentence description
- *  (the category page lead). "Egyéb" stays last. */
-export const BLOG_KATEGORIAK: { slug: BlogKategoria; nev: string; leiras: string; galeriaCim: string }[] = [
-  { slug: "verseny", nev: "Verseny", leiras: "Versenykiírások, nevezési tudnivalók és beszámolók. Az eredmények külön kategóriában.", galeriaCim: "Képek a versenyről" },
-  { slug: "eredmeny", nev: "Eredmény", leiras: "Versenyeredmények, helyezések és mérlegelések, évről évre.", galeriaCim: "Képek a versenyről" },
-  { slug: "telepites", nev: "Telepítés", leiras: "A telepítések képei és részletei. A teljes lista a Telepítések oldalon.", galeriaCim: "Képek a telepítésről" },
-  { slug: "fogas", nev: "Fogás", leiras: "Szép fogások a tavainkról: hal, súly, hely, csali.", galeriaCim: "Képek a fogásról" },
-  { slug: "felhivas", nev: "Felhívás", leiras: "Fontos tudnivalók: munkanapok, lezárások, változások a tavakon.", galeriaCim: "Fotók" },
-  { slug: "egyesulet", nev: "Egyesület", leiras: "A BCM hírei: fejlesztések, közgyűlés, tagság.", galeriaCim: "Fotók" },
-  { slug: "galeria", nev: "Galéria", leiras: "Képek a partról: évszakok, tavak, horgásznapok.", galeriaCim: "Képek a partról" },
-  { slug: "egyeb", nev: "Egyéb", leiras: "Ami máshová nem fér: hírek a BCM-ről és a tavakról.", galeriaCim: "Fotók" },
+/** Blog categories in display order (chips, nav): key and name. Their description and
+ *  gallery title are content: Blog (lista) → Kategóriák (véglegesítés 4c). "Egyéb" stays last. */
+export const BLOG_KATEGORIAK: { slug: BlogKategoria; nev: string }[] = [
+  { slug: "verseny", nev: "Verseny" },
+  { slug: "eredmeny", nev: "Eredmény" },
+  { slug: "telepites", nev: "Telepítés" },
+  { slug: "fogas", nev: "Fogás" },
+  { slug: "felhivas", nev: "Felhívás" },
+  { slug: "egyesulet", nev: "Egyesület" },
+  { slug: "galeria", nev: "Galéria" },
+  { slug: "egyeb", nev: "Egyéb" },
 ];
 
 export const KATEGORIAK = Object.fromEntries(BLOG_KATEGORIAK.map((k) => [k.slug, k.nev])) as Record<

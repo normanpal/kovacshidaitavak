@@ -1,6 +1,7 @@
 ---
 cim: Házirend
 leiras: Part, sátor, hulladék, csend – hogy mindenkinek jó legyen.
+lezaras: Tiszteld a vizeket.
 ---
 
 ## Gépjármű-közlekedésre vonatkozó szabályok

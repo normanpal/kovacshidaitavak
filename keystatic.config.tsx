@@ -9,7 +9,7 @@
  * hitelesítéssel ír a repóba; ehhez a mi szerverünknek (a /api/keystatic
  * végpontnak) nincs dolga, se titkos kulcs, se KV-kötés nem kell.
  */
-import { collection, config, fields, singleton } from "@keystatic/core";
+import { collection, config, fields, singleton, type ComponentSchema } from "@keystatic/core";
 import { foglalasCimke, foglalasNaptar } from "./src/keystatic/FoglalasNaptar.tsx";
 
 const storage = import.meta.env.PROD
@@ -94,7 +94,7 @@ const fotosavMezo = (label: string, javaslat: string) =>
 const oldalSingleton = (
   label: string,
   mappa: string,
-  mezok: Record<string, ReturnType<typeof fields.object>> = {},
+  mezok: Record<string, ComponentSchema> = {},
 ) =>
   singleton({
     label,
@@ -102,6 +102,18 @@ const oldalSingleton = (
     format: "json",
     schema: { seo: seoMezok(), ...mezok },
   });
+
+/** A blog kategóriái a megjelenés sorrendjében (src/utils/bcm.ts: BLOG_KATEGORIAK). */
+const BLOG_KATEGORIAK = [
+  { label: "Verseny", value: "verseny" },
+  { label: "Eredmény", value: "eredmeny" },
+  { label: "Telepítés", value: "telepites" },
+  { label: "Fogás", value: "fogas" },
+  { label: "Felhívás", value: "felhivas" },
+  { label: "Egyesület", value: "egyesulet" },
+  { label: "Galéria", value: "galeria" },
+  { label: "Egyéb", value: "egyeb" },
+];
 
 /** A szövegekben használható jelölők (src/utils/bcm.ts: jelolok). */
 const JELOLOK_SUGO =
@@ -114,6 +126,81 @@ const szoveg = (label: string, opt: { kotelezo?: boolean; tobbsoros?: boolean; s
     multiline: opt.tobbsoros,
     ...(opt.kotelezo ? { validation: { isRequired: true } } : {}),
   });
+
+/** Telepítések (/telepitesek). */
+const telepitesekOldalMezok = {
+  fejlec: fejlecMezok(),
+  fotosav: fotosavMezo("Fotósáv – a legutóbbi telepítés alatt", "telepítés a parton: halak a hálóból a vízbe"),
+  archivum: fields.object(
+    { cimke: szoveg("Címke", { kotelezo: true }), cim: szoveg("Cím", { kotelezo: true }) },
+    { label: "Archívum (korábbi telepítések)" },
+  ),
+};
+
+/** Versenyek (/versenyek). */
+const versenyekOldalMezok = {
+  fejlec: fejlecMezok(),
+  naptar: fields.object(
+    { utanaCim: szoveg("A további versenyek címe", { kotelezo: true }) },
+    { label: "Versenynaptár", description: "A versenyek: Tartalom → Versenyek." },
+  ),
+  uresAllapot: szoveg("Ha még nincs kiírt verseny", {
+    kotelezo: true,
+    sugo: "A főoldali Gyors infó „Következő verseny” cellájában is ez látszik.",
+  }),
+  szezonVege: fields.object(
+    {
+      cim: szoveg("Cím", { kotelezo: true }),
+      kovetkezoCimke: szoveg("A következő év címkéje", { kotelezo: true }),
+      koszonet: szoveg("Kiemelt mondat", { kotelezo: true }),
+      szoveg: szoveg("Szöveg", {
+        tobbsoros: true,
+        sugo: "Jelölő: {következő szezon} = a következő év, raggal („2027-es”). Más kapcsos zárójeles szöveg nem jelenik meg.",
+      }),
+      szamokCimke: szoveg("Az összesítő címkéje", { kotelezo: true }),
+    },
+    { label: "Szezon vége", description: "Az utolsó verseny után, a következő szezon kiírásáig látszik." },
+  ),
+  fotosav: fotosavMezo("Fotósáv – a naptár alatt", "verseny: sátrak, botállványok, hajnal"),
+  nevezes: fields.object(
+    {
+      cim: szoveg("Cím", { kotelezo: true }),
+      pontok: fields.array(fields.text({ label: "Pont", validation: { isRequired: true } }), {
+        label: "Pontok (a telefonszám alatt)",
+        itemLabel: (p) => p.value || "Pont",
+      }),
+    },
+    { label: "Nevezés" },
+  ),
+  eredmenyek: fields.object(
+    { cimke: szoveg("Címke", { kotelezo: true }), cim: szoveg("Cím", { kotelezo: true }) },
+    { label: "Eredmények (archívum)" },
+  ),
+};
+
+/** Blog (lista): fejléc + kategóriánként rögzített csoport (Norman, 4c). */
+const blogOldalMezok = {
+  fejlec: fejlecMezok(),
+  kategoriak: fields.object(
+    Object.fromEntries(
+      BLOG_KATEGORIAK.map((k) => [
+        k.value,
+        fields.object(
+          {
+            leiras: szoveg("Leírás", {
+              kotelezo: true,
+              tobbsoros: true,
+              sugo: "A kategória oldalán a cím alatt, és a Google-találatban.",
+            }),
+            galeriaCim: szoveg("Galéria címe a bejegyzésben", { kotelezo: true }),
+          },
+          { label: k.label },
+        ),
+      ]),
+    ),
+    { label: "Kategóriák", description: "Új kategória a kódban kerül fel (a lista egy sora); itt a szövegei." },
+  ),
+};
 
 /** Jegyek és árak (/arak). */
 const arakOldalMezok = {
@@ -508,9 +595,9 @@ export default config({
     // a fejlécek és a szakaszszövegek a véglegesítés 4. körében kerülnek ide.
     fooldal: oldalSingleton("Főoldal", "fooldal"),
     arakOldal: oldalSingleton("Jegyek és árak", "arak-oldal", arakOldalMezok),
-    telepitesekOldal: oldalSingleton("Telepítések", "telepitesek-oldal"),
-    versenyekOldal: oldalSingleton("Versenyek", "versenyek-oldal"),
-    blogOldal: oldalSingleton("Blog (lista)", "blog-oldal"),
+    telepitesekOldal: oldalSingleton("Telepítések", "telepitesek-oldal", telepitesekOldalMezok),
+    versenyekOldal: oldalSingleton("Versenyek", "versenyek-oldal", versenyekOldalMezok),
+    blogOldal: oldalSingleton("Blog (lista)", "blog-oldal", blogOldalMezok),
     nemTalalhato: oldalSingleton("404 – nem található", "nem-talalhato"),
   },
 
@@ -728,16 +815,7 @@ export default config({
         datum: fields.date({ label: "Dátum", validation: { isRequired: true } }),
         kategoria: fields.select({
           label: "Kategória",
-          options: [
-            { label: "Verseny", value: "verseny" },
-            { label: "Eredmény", value: "eredmeny" },
-            { label: "Felhívás", value: "felhivas" },
-            { label: "Egyesület", value: "egyesulet" },
-            { label: "Fogás", value: "fogas" },
-            { label: "Galéria", value: "galeria" },
-            { label: "Telepítés", value: "telepites" },
-            { label: "Egyéb", value: "egyeb" },
-          ],
+          options: BLOG_KATEGORIAK,
           defaultValue: "egyesulet",
         }),
         kivonat: fields.text({
@@ -817,6 +895,10 @@ export default config({
         modositva: fields.date({
           label: "Hatályos",
           description: "A szabályzat hatálybalépése. Üresen az oldalon „[dátum pontosítandó]” áll.",
+        }),
+        lezaras: fields.text({
+          label: "Záró mondat",
+          description: "Nagy betűvel a szabályzat végén (pl. „Tiszteld a vizeket.”). Üresen elmarad.",
         }),
         // Üresen: a cím és a leírás. A lapos (*.md) gyűjteményben a kép egy közös mappába kerül.
         seo: seoMezok({

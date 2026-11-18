@@ -1,5 +1,6 @@
 ---
 import EvesArchivum from "@/components/content/EvesArchivum.astro";
+import { oldal } from "@/utils/meta.ts";
 import {
   telepitesek,
   telepitesTavak,
@@ -22,6 +23,7 @@ interface Props {
 
 const { render = true, nyitottEvek = 2, class: className } = Astro.props;
 
+const { archivum } = await oldal("telepitesekOldal");
 const lista = await telepitesek();
 const tavakLista = await tavak();
 const evek = [...new Set(lista.map((t) => parseYmd(t.data.datum).y))].sort((a, b) => b - a);
@@ -66,8 +68,8 @@ const OSZLOPOK = [
   <div class:list={["telepites-archivum", className]} data-telepites-archivum>
     <div class="telepites-archivum_fej">
       <div>
-        <p class="telepites-archivum_cimke text-style-eyebrow">Archívum</p>
-        <h2 class="text-style-h2">Korábbi telepítések</h2>
+        <p class="telepites-archivum_cimke text-style-eyebrow">{archivum.cimke}</p>
+        <h2 class="text-style-h2">{archivum.cim}</h2>
       </div>
       {/* JS only: without it every row shows and there is nothing to filter. */}
       <div class="telepites-archivum_szuro chip-sor" role="group" aria-label="Szűrés tó szerint" data-szuro hidden>

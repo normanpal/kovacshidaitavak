@@ -1,6 +1,7 @@
 ---
 import { getEntry } from "astro:content";
 import EvesArchivum from "@/components/content/EvesArchivum.astro";
+import { oldal } from "@/utils/meta.ts";
 import { versenyek, versenyAllapot, versenyStatok, versenyNapok, parseYmd, szam, most, HONAPOK_ROVID } from "@/utils/bcm.ts";
 
 interface Props {
@@ -15,6 +16,7 @@ interface Props {
 const { render = true, nyitottEvek = 2, class: className } = Astro.props;
 
 // Finished competitions only, newest first, by the year they started in.
+const { eredmenyek } = await oldal("versenyekOldal");
 const ma = most();
 const lezart = (await versenyek()).filter((v) => versenyAllapot(v, ma) === "lezart").reverse();
 const evek = [...new Set(lezart.map((v) => parseYmd(v.data.kezdes).y))].sort((a, b) => b - a);
@@ -62,8 +64,8 @@ const OSZLOPOK = [
 
 {render && evAdatok.length > 0 && (
   <div class:list={["verseny-eredmenyek", className]} id="eredmenyek">
-    <p class="verseny-eredmenyek_cimke text-style-eyebrow">Archívum</p>
-    <h2 class="verseny-eredmenyek_cim text-style-h2">Eredmények</h2>
+    <p class="verseny-eredmenyek_cimke text-style-eyebrow">{eredmenyek.cimke}</p>
+    <h2 class="verseny-eredmenyek_cim text-style-h2">{eredmenyek.cim}</h2>
 
     {evAdatok.map((ev, i) => (
       <EvesArchivum ev={ev.ev} oszlopok={OSZLOPOK} osszecsukva={i >= nyitottEvek}>

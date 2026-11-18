@@ -4,5 +4,18 @@
     "leiras": "Minden telepítés egy helyen: mikor, melyik tóba, mennyit és milyen halat telepített a BCM a kovácshidai tavakba.",
     "kep": null,
     "noindex": false
+  },
+  "fejlec": {
+    "cimke": "Horgászat · Telepítések",
+    "cim": "Rendszeresen telepítünk.",
+    "bevezeto": "Ezért nőnek itt nagyra. Minden telepítést ide írunk: mikor, melyik tóba, mennyit és milyen halat."
+  },
+  "fotosav": {
+    "kep": null,
+    "felirat": ""
+  },
+  "archivum": {
+    "cimke": "Archívum",
+    "cim": "Korábbi telepítések"
   }
 }
