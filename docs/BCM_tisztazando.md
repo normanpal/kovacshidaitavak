@@ -42,7 +42,7 @@ Forrás: a mostani oldal, https://www.kovacshidaitavak.hu/horgaszrend (hatályos
     - Galéria: „Képek a partról: évszakok, tavak, horgásznapok.”
     - Egyéb: „Ami máshová nem fér: hírek a BCM-ről és a tavakról.”
 
-20. **Tavak – Kertalja-tó átlagmélysége:** a mostani oldalon nincs adat (a Szödönyi 1,8 m, az Új-tó 3–3,5 m, helyenként 5–6 m). A `/tavak` összevetése ezt mutatja.
+20. **Tavak – mélységadatok:** a **Kertalja-tó átlagmélysége** hiányzik (a mostani oldalon nincs adat; a Szödönyi 1,8 m, az Új-tó 3–3,5 m, helyenként 5–6 m). Hiányzik a **Szödönyi- és a Kertalja-tó legmélyebb pontja** is (a Keystatic-ben `maxMelyseg`; ma csak az Új-tónál van: 6 m). A `/tavak` összevetése ezt mutatja: a mélység-sávoknál a világos „legmélyebb pont” sáv ezért csak az Új-tónál látszik, a Kertalja átlag-sávja helyén helykitöltő áll.
 21. **Tavak – Kertalja-tó, 1984:** a mostani szöveg szerint ekkor „került az egyesület tulajdonába”; a főoldal és a `/tavak` keletkezésként mutatja. Melyik a helyes, és van-e külön keletkezési év?
 22. **Tavak – „Szuezi-csatorna”:** a név írásmódja (idézőjel, kötőjel) és a méret (kb. 1 km hosszú, 8 m széles árok) pontos-e.
 23. **Tavak – Új-tó:** hány parti horgászhely van ma (a szöveg: „a meglévő három parti horgászhely 2013. év tavaszán további helyekkel és 15 csónakkikötő hellyel bővült”), és maradhat-e a „rekordméretű halak” állítás (van-e mögötte rekord, pl. a legnagyobb fogás).

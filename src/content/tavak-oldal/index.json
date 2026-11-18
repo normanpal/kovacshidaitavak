@@ -1,0 +1,58 @@
+{
+  "seo": {
+    "cim": "",
+    "leiras": "",
+    "kep": null,
+    "noindex": false
+  },
+  "fejlec": {
+    "cimke": "Horgászat · Tavak",
+    "cim": "Három tó, három karakter.",
+    "bevezeto": "Süllő és ponty, amur és csuka: három tőzegbánya-tó Kovácshidán, egymás mellett. Csónakból és partról is horgászhatsz, és szállással több napig maradhatsz."
+  },
+  "legifoto": {
+    "kep": null,
+    "felirat": "A három tó Kovácshidán, {távolság}-re: balra a Szödönyi-tó, középen a Kertalja-tó, jobbra az Új-tó."
+  },
+  "egyPillantasra": {
+    "cimke": "Egy pillantásra",
+    "cim": "Melyik tó a tiéd?",
+    "terulet": {
+      "cim": "Terület",
+      "magyarazat": "hektár, arányosan"
+    },
+    "melyseg": {
+      "cim": "Mélység",
+      "magyarazat": "átlag (sötét) és a legmélyebb pont (világos), méter"
+    },
+    "keletkezes": {
+      "cim": "Keletkezés",
+      "magyarazat": ""
+    },
+    "ejszaka": {
+      "cim": "Éjszakai horgászat",
+      "magyarazat": "partról · csónakból"
+    }
+  },
+  "indulasElott": {
+    "cimke": "Indulás előtt",
+    "cim": "Jegy, szabályok, szállás.",
+    "linkek": [
+      {
+        "cim": "Jegyek és árak",
+        "szoveg": "Napijegy, éjszakai jegy, területi engedély.",
+        "link": "/arak"
+      },
+      {
+        "cim": "Horgászrend",
+        "szoveg": "Módszerek, darabszám, méretkorlát.",
+        "link": "/horgaszrend"
+      },
+      {
+        "cim": "Szállás",
+        "szoveg": "Vendégház a Szödönyi-tó partján, sátor, lakókocsi.",
+        "link": "/szallas"
+      }
+    ]
+  }
+}

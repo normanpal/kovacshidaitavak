@@ -220,8 +220,14 @@ Terv: `docs/BCM_adatvedelem_impresszum_404.md` (Figma `995:308`). Tisztázandók
 ## Kapcsolat, Egyesület, GYIK (Norman, 2026. 11. 18.) – megtervezve, fejlesztésre vár
 Terv: `docs/BCM_kapcsolat_egyesulet_gyik.md` (Figma `990:308`: mindhárom oldal desktopon és mobilon, megjegyzések). Körök a doksi végén. Tisztázandók: `BCM_tisztazando.md` 25–30.
 
-## Tavak oldal (Norman, 2026. 11. 18.) – megtervezve, fejlesztésre vár
+## Tavak oldal (Norman, 2026. 11. 18.) – a véglegesítés 5. köre, folyamatban (T1 kész)
 Terv: `docs/BCM_tavak_oldal.md` (Figma `984:306`: desktop, mobil, megjegyzések). Körök a doksi végén. Tisztázandók: `BCM_tisztazando.md` 20–24.
+- **Bontás (2026. 11. 18.):** T1 adat · T2 felső fél (fejléc, légifotó jelölőkkel, tények, Egy pillantásra; a légifotó a főoldali Tavaink-ba és a megamenübe; Σ terület a főoldalon; megosztási kép) · T3 tavak szakaszai + Indulás előtt · T4 végső ellenőrzés. Mindegyik után megállás.
+- **T1 – kész** (2026. 11. 18.; oldal még nincs; `astro check` 0 hiba, `npm test` 26/26, térköz-ellenőrző 19 oldalon: 0 hiba; a főoldal és az Árak éjszakai táblája változatlan; Keystatic-űrlapok: Tavak → Új-tó, Oldalak → Tavak):
+  - **`tavak` új mezői** (mind opcionális): `atlagMelyseg`, `maxMelyseg` (szám, a sávokhoz; a súgó szerint a `melyseg` szöveg a kiíráshoz), `jelleg`, `viztercod`, `kiemelesek` (≤ 3), `terkepX` / `terkepY` (a jelölő bal felső sarka a légifotón, %). A `fotok` most `[{kep, felirat}]` (eddig sima képlista, mindhárom tónál üres volt).
+  - **Kitöltve a Figmából** (`985:306`, `985:345`, `985:384`): hosszú leírás (a helykitöltők helyett), kiemelések, víztérkód, jelölőhelyek (Szödönyi 21/33, Kertalja 44/62, Új-tó 71/39). Norman döntései: `jelleg` mindháromnál „tőzegbánya-tó” (tisztázandók 24.: csak megerősítés); a Kertalja `keletkezes` 1984 marad (21.); Új-tó `atlagMelyseg` 3,25, `maxMelyseg` 6, kiírás „átlag 3–3,5 m”. A Szödönyi `atlagMelyseg` 1,8. **Üresen:** a Kertalja átlagmélysége és mélység-kiírása (20.), a Szödönyi és a Kertalja legmélyebb pontja.
+  - **Új `tavakOldal` singleton** (Oldalak → Tavak, `src/content/tavak-oldal/index.json`; `oldalak.ts`-ben a `/tavak`-kal): `seo`, `fejlec`, `legifoto` {kep, felirat – `{távolság}` jelölővel}, `egyPillantasra` {cimke = ugrólink szövege, cim, 4 szempont {cim, magyarazat}}, `indulasElott` {cimke, cim, 3 link}. A Figma szempont-magyarázatairól a tervezői megjegyzést levettem („a CMS-ből számolva”); a keletkezésé üres (a tengely számolt).
+  - **Következő (T2):** a `/tavak` felső fele; a főoldali Σ terület számolva (ma 28,4 ha, a „30 ha” helyett).
 - **Főoldal, Tavaink tények (Norman, 2026. 11. 18.):** a „30 ha” helyett a tavak területéből számolt összeg (ma „28,4 ha”) – `TavakFo.astro` 18. sor ma beégetve. Ugyanaz a számolás, mint a `/tavak` tényeiben (egy közös függvény a `bcm.ts`-ben). A Figma (809:2, 850:2, 853:225, 853:683) frissítve. A Tavak oldal 1. körével együtt.
 
 ## Javítások 44–51 (Norman, 2026. 11. 18., iPhone Safari + desktop) – fejlesztésre vár

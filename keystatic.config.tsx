@@ -255,6 +255,54 @@ const fooldalMezok = {
   ),
 };
 
+/** Tavak (/tavak). A tavak saját adatai (terület, mélység, fotók …): Tartalom → Tavak. */
+const szempontMezo = (label: string) =>
+  fields.object(
+    { cim: szoveg("Cím", { kotelezo: true }), magyarazat: szoveg("Magyarázat (a cím alatt, kicsiben)") },
+    { label },
+  );
+
+const tavakOldalMezok = {
+  fejlec: fejlecMezok(),
+  legifoto: fields.object(
+    {
+      kep: fields.image({
+        label: "Légifotó",
+        description:
+          "Drónfelvétel felülről, a három tóval. Fekvő, legalább 2400 px széles. Ugyanez a kép a főoldali Tavaink-ban és a menü „Tavak” előnézetében. A tavak jelölőinek helye: Tartalom → Tavak → Jelölő a légifotón. Üresen a fotó mindhárom helyen elmarad.",
+      }),
+      felirat: szoveg("Képaláírás", { sugo: "Jelölő: {távolság} („Harkánytól 4 km”, Elérhetőség → Távolság)." }),
+    },
+    { label: "Légifotó" },
+  ),
+  egyPillantasra: fields.object(
+    {
+      cimke: szoveg("Címke (az ugrólink szövege is)", { kotelezo: true }),
+      cim: szoveg("Cím", { kotelezo: true }),
+      terulet: szempontMezo("Szempont: terület"),
+      melyseg: szempontMezo("Szempont: mélység"),
+      keletkezes: szempontMezo("Szempont: keletkezés"),
+      ejszaka: szempontMezo("Szempont: éjszakai horgászat"),
+    },
+    { label: "Egy pillantásra (összevetés)", description: "A sávok és az idővonal a tavak adataiból számolódnak." },
+  ),
+  indulasElott: fields.object(
+    {
+      cimke: szoveg("Címke", { kotelezo: true }),
+      cim: szoveg("Cím", { kotelezo: true }),
+      linkek: fields.array(
+        fields.object({
+          cim: szoveg("Link szövege", { kotelezo: true }),
+          szoveg: szoveg("Egy mondat alatta"),
+          link: szoveg("Link címe (pl. /arak)", { kotelezo: true }),
+        }),
+        { label: "Linkek", itemLabel: (p) => p.fields.cim.value || "Link" },
+      ),
+    },
+    { label: "Indulás előtt (az oldal alján)" },
+  ),
+};
+
 /** Telepítések (/telepitesek). */
 const telepitesekOldalMezok = {
   fejlec: fejlecMezok(),
@@ -441,6 +489,7 @@ export default config({
         "fooldal",
         "arakOldal",
         "szallas",
+        "tavakOldal",
         "telepitesekOldal",
         "versenyekOldal",
         "blogOldal",
@@ -736,6 +785,7 @@ export default config({
     // fejlécével és szakaszszövegeivel (véglegesítés 4. kör).
     fooldal: oldalSingleton("Főoldal", "fooldal", fooldalMezok),
     arakOldal: oldalSingleton("Jegyek és árak", "arak-oldal", arakOldalMezok),
+    tavakOldal: oldalSingleton("Tavak", "tavak-oldal", tavakOldalMezok),
     telepitesekOldal: oldalSingleton("Telepítések", "telepitesek-oldal", telepitesekOldalMezok),
     versenyekOldal: oldalSingleton("Versenyek", "versenyek-oldal", versenyekOldalMezok),
     blogOldal: oldalSingleton("Blog (lista)", "blog-oldal", blogOldalMezok),
@@ -831,7 +881,37 @@ export default config({
           validation: { isRequired: true },
         }),
         keletkezes: fields.integer({ label: "Keletkezés éve", validation: { isRequired: true } }),
-        melyseg: fields.text({ label: "Mélység" }),
+        melyseg: fields.text({
+          label: "Mélység – kiírás",
+          description: "Ahogy az oldalon olvasható, pl. „átlag 1,8 m”. A sávokhoz az alábbi két számmező kell.",
+        }),
+        atlagMelyseg: fields.number({
+          label: "Átlagmélység (m) – a sávokhoz",
+          description: "Szám, pl. 1,8; tartománynál a közepe (3–3,5 m → 3,25). Az összevető sávhoz kell; üresen helykitöltő.",
+          step: 0.05,
+        }),
+        maxMelyseg: fields.number({
+          label: "Legmélyebb pont (m) – a sávokhoz",
+          description: "Szám. A sávhoz és a /tavak „legmélyebb pont” tényéhez (a tavak közül a legnagyobb).",
+          step: 0.1,
+        }),
+        jelleg: fields.text({ label: "Jelleg", description: "Pl. „tőzegbánya-tó”." }),
+        viztercod: fields.text({ label: "Víztérkód", description: "Pl. 02-050-1-1." }),
+        kiemelesek: fields.array(fields.text({ label: "Kiemelés" }), {
+          label: "Kiemelések (legfeljebb 3 rövid sor)",
+          itemLabel: (p) => p.value || "Kiemelés",
+          validation: { length: { max: 3 } },
+        }),
+        terkepX: fields.number({
+          label: "Jelölő a légifotón – vízszintesen (%)",
+          description: "0 = bal szél, 100 = jobb szél; a jelölő bal felső sarka. A légifotó: Oldalak → Tavak.",
+          validation: { min: 0, max: 100 },
+        }),
+        terkepY: fields.number({
+          label: "Jelölő a légifotón – függőlegesen (%)",
+          description: "0 = felső szél, 100 = alsó szél.",
+          validation: { min: 0, max: 100 },
+        }),
         halfajok: fields.array(fields.text({ label: "Halfaj" }), { label: "Halfajok" }),
         horgaszhelyek: fields.integer({ label: "Horgászhelyek száma" }),
         ejszakaPartrol: fields.text({
@@ -841,9 +921,17 @@ export default config({
           label: "Éjszaka csónakból (Árak oldal, pl. „Csak ragadozó halra”)",
         }),
         // Nincs directory: a kép a bejegyzés saját mappájába kerül.
-        fotok: fields.array(fields.image({ label: "Fotó" }), {
-          label: "Fotók",
-        }),
+        fotok: fields.array(
+          fields.object({
+            kep: fields.image({ label: "Fotó", validation: { isRequired: true } }),
+            felirat: fields.text({ label: "Felirat" }),
+          }),
+          {
+            label: "Fotók",
+            description: "Az első nagyban, a következő 3 bélyegképként, mind a lapozóban. Fotó nélkül a fotóhely elmarad.",
+            itemLabel: (p) => p.fields.felirat.value || "Fotó",
+          },
+        ),
         // Üresen: a tó neve, a rövid leírás és az első fotó (a /tavak megépültekor).
         seo: seoMezok({ noindex: false }),
         tartalom: fields.markdoc({ label: "Hosszú leírás", extension: "md" }),

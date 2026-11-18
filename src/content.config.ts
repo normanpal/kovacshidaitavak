@@ -27,6 +27,8 @@ const ora = z.string().regex(/^\d{2}:\d{2}$/, "Idő: ÓÓ:PP");
 // A Keystatic az üres szövegmezőt ""-ként, az üres képmezőt null-ként menti: nincs megadva.
 const nincs = (value: unknown) => (value === "" || value === null ? undefined : value);
 const szovegOpt = z.preprocess(nincs, z.string().optional());
+const szamOpt = z.preprocess(nincs, z.number().positive().optional());
+const szazalekOpt = z.preprocess(nincs, z.number().min(0).max(100).optional());
 
 /** „Keresők és megosztás” (keystatic.config.tsx: seoMezok). Minden mező opcionális. */
 const seo = (image: ImageFunction) =>
@@ -114,6 +116,28 @@ const blogOldalMezok = () => ({
     ) as Record<(typeof BLOG_KATEGORIA_KULCSOK)[number], z.ZodObject<{ leiras: z.ZodString; galeriaCim: z.ZodString }>>,
   ),
 });
+
+/** Tavak (/tavak) – keystatic.config.tsx: tavakOldalMezok. A tavak adatai a `tavak` gyűjteményben. */
+const tavakOldalMezok = (image: ImageFunction) => {
+  const szempont = z.object({ cim: z.string(), magyarazat: szovegOpt });
+  return {
+    fejlec,
+    legifoto: fotosav(image),
+    egyPillantasra: z.object({
+      cimke: z.string(),
+      cim: z.string(),
+      terulet: szempont,
+      melyseg: szempont,
+      keletkezes: szempont,
+      ejszaka: szempont,
+    }),
+    indulasElott: z.object({
+      cimke: z.string(),
+      cim: z.string(),
+      linkek: z.array(z.object({ cim: z.string(), szoveg: szovegOpt, link: z.string() })).default([]),
+    }),
+  };
+};
 
 /** A főoldal szolgáltatás-ikonjai (src/components/content/MiertNalunk.astro: IKONOK). */
 export const FOOLDAL_IKONOK = [
@@ -337,13 +361,22 @@ const tavak = defineCollection({
       rovidLeiras: z.string(),
       terulet: z.number().positive(),
       keletkezes: z.number().int(),
-      melyseg: z.string().optional(),
+      // A kiíráshoz („átlag 1,8 m”); a számok a /tavak sávjaihoz és a „legmélyebb pont”-hoz.
+      melyseg: szovegOpt,
+      atlagMelyseg: szamOpt,
+      maxMelyseg: szamOpt,
+      jelleg: szovegOpt,
+      viztercod: szovegOpt,
+      kiemelesek: z.array(z.string()).max(3).default([]),
+      // A jelölő bal felső sarka a /tavak légifotóján, %-ban (tavakOldal.legifoto).
+      terkepX: szazalekOpt,
+      terkepY: szazalekOpt,
       halfajok: z.array(z.string()).optional(),
       horgaszhelyek: z.number().int().optional(),
       // Árak oldal, „Éjszaka, tavanként”. Üresen: a tó kimarad a táblából.
       ejszakaPartrol: z.string().optional(),
       ejszakaCsonakbol: z.string().optional(),
-      fotok: z.array(image()).optional(),
+      fotok: z.array(z.object({ kep: image(), felirat: szovegOpt })).default([]),
       seo: seo(image),
     }),
 });
@@ -454,6 +487,7 @@ export const collections = {
   webhely,
   fooldal: oldalSingleton("fooldal", fooldalMezok),
   arakOldal: oldalSingleton("arak-oldal", arakOldalMezok),
+  tavakOldal: oldalSingleton("tavak-oldal", tavakOldalMezok),
   telepitesekOldal: oldalSingleton("telepitesek-oldal", telepitesekOldalMezok),
   versenyekOldal: oldalSingleton("versenyek-oldal", versenyekOldalMezok),
   blogOldal: oldalSingleton("blog-oldal", blogOldalMezok),
