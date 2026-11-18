@@ -4,5 +4,102 @@
     "leiras": "Napijegyes horgásztavak és szállás Kovácshidán. Három tó, nagy halak, rendezett part, korrekt ár – 1977 óta.",
     "kep": null,
     "noindex": false
+  },
+  "hero": {
+    "h1": "Napijegyes horgásztavak és szállás Kovácshidán",
+    "bevezeto": "Három tó Kovácshidán, rendezett part, áram és vizesblokk – napijeggyel vagy több napra.",
+    "kiemelesek": [
+      "Nagy halak.",
+      "Rendezett part.",
+      "Korrekt ár."
+    ],
+    "video": "/video/bcm_hero.mp4",
+    "poster": "/video/bcm_hero.jpg",
+    "felirat": "A horgásztavak madártávlatból"
+  },
+  "gyorsInfo": {
+    "cimke": "Gyors infó",
+    "gyikCim": "Gyakori kérdések"
+  },
+  "tavak": {
+    "cimke": "Tavaink",
+    "cim": "Nagyhalas horgásztavak, {alapítás éve} óta.",
+    "bevezeto": "Kovácshidán, az Ormánságban, {távolság}-re. A három tó szinte kört formáz, és közöttük igazi vadregényes helyeket találsz."
+  },
+  "miertNalunk": {
+    "cimke": "Miért nálunk",
+    "cim": "Sporthorgászatra tervezve.",
+    "igeretek": [
+      {
+        "cim": "Nagy halak",
+        "szoveg": "Rendszeres telepítés, kíméletes visszaengedés – ezért nőnek itt nagyra. A logónkban is ez van: a csíkos körben a hal.",
+        "linkSzoveg": "Telepítések",
+        "link": "/telepitesek"
+      },
+      {
+        "cim": "Rendezett part",
+        "szoveg": "Gondozott partszakaszok, kijelölt horgászhelyek, halőr a parton. Autóval nem állunk a vízhez, ezért nyugodt a part.",
+        "linkSzoveg": "Horgászrend",
+        "link": "/horgaszrend"
+      },
+      {
+        "cim": "Korrekt ár",
+        "szoveg": "Napijegy {ár}. Minden díj – kiegészítők, szállás is – egy oldalon, rejtett tétel nélkül.",
+        "linkSzoveg": "Jegyek és árak",
+        "link": "/arak"
+      }
+    ],
+    "szolgaltatasokCim": "Ami a parton vár",
+    "szolgaltatasok": [
+      {
+        "ikon": "sator",
+        "cim": "Sátrazás",
+        "szoveg": "Többnapos horgászathoz"
+      },
+      {
+        "ikon": "aram",
+        "cim": "Áramvételezés",
+        "szoveg": "Kijelölt helyeken"
+      },
+      {
+        "ikon": "zuhany",
+        "cim": "Zuhany, WC",
+        "szoveg": "Vizesblokk a parton"
+      },
+      {
+        "ikon": "bufe",
+        "cim": "Büfé",
+        "szoveg": "Nyitvatartási időben"
+      },
+      {
+        "ikon": "vendeghaz",
+        "cim": "Vendégház",
+        "szoveg": "Érdeklődj telefonon"
+      },
+      {
+        "ikon": "halorhaz",
+        "cim": "Halőrház",
+        "szoveg": "Jegy, infó, segítség"
+      }
+    ]
+  },
+  "szallas": {
+    "cimke": "Szállás",
+    "cim": "Vízpart, amihez visszatérsz.",
+    "bevezeto": "Maradj több napra: vendégház, sátorhely vagy lakókocsi árammal, mind a part közelében. Foglalni telefonon tudsz, a halőrháznál."
+  },
+  "cta": {
+    "cim": "Mikor jössz?",
+    "bevezeto": "Napijegyet a halőrháznál veszel. Szállásért, versenyért vagy bármilyen kérdéssel hívd a halőrházat – szívesen segítünk.",
+    "terkepFelirat": "Kattintásra a Google Térkép nyílik meg, útvonaltervezéssel."
+  },
+  "blog": {
+    "cimke": "Blog · hírek és galéria",
+    "cim": "Friss a parton."
+  },
+  "tamogatas": {
+    "cimke": "Támogatás",
+    "cim": "Adód 1%-ával a vizeket támogatod.",
+    "szoveg": "A felajánlás a telepítésekre és a part rendben tartására megy. Köszönjük."
   }
 }

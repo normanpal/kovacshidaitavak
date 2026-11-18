@@ -2,7 +2,7 @@
 import Icon from "@/components/media/Icon.astro";
 import sator from "@/assets/icons/ikon-sator.svg";
 import lakokocsi from "@/assets/icons/ikon-lakokocsi.svg";
-import { szallasOldal, arlista, arEgyseggel } from "@/utils/bcm.ts";
+import { szallasOldal, arlista, arEgyseggel, nemTor } from "@/utils/bcm.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -45,7 +45,7 @@ const hasabok = [
     {hasabok.map((h) => (
       <section class="szallas-kh_hasab" id={h.id} aria-labelledby={`${h.id}-cim`}>
         <div class="szallas-kh_fej">
-          <h2 class="text-style-h2" id={`${h.id}-cim`}>{h.cim}</h2>
+          <h2 class="text-style-h2" id={`${h.id}-cim`}>{nemTor(h.cim)}</h2>
           <span class="szallas-kh_ikon"><Icon src={h.ikon} /></span>
         </div>
         <p class="szallas-kh_bevezeto text-style-large">{h.bevezeto}</p>

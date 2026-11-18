@@ -2,7 +2,7 @@
 import { getEntry } from "astro:content";
 import EvesArchivum from "@/components/content/EvesArchivum.astro";
 import { oldal } from "@/utils/meta.ts";
-import { versenyek, versenyAllapot, versenyStatok, versenyNapok, parseYmd, szam, most, HONAPOK_ROVID } from "@/utils/bcm.ts";
+import { versenyek, versenyAllapot, versenyStatok, versenyNapok, parseYmd, szam, most, HONAPOK_ROVID, nemTor } from "@/utils/bcm.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -65,7 +65,7 @@ const OSZLOPOK = [
 {render && evAdatok.length > 0 && (
   <div class:list={["verseny-eredmenyek", className]} id="eredmenyek">
     <p class="verseny-eredmenyek_cimke text-style-eyebrow">{eredmenyek.cimke}</p>
-    <h2 class="verseny-eredmenyek_cim text-style-h2">{eredmenyek.cim}</h2>
+    <h2 class="verseny-eredmenyek_cim text-style-h2">{nemTor(eredmenyek.cim)}</h2>
 
     {evAdatok.map((ev, i) => (
       <EvesArchivum ev={ev.ev} oszlopok={OSZLOPOK} osszecsukva={i >= nyitottEvek}>

@@ -115,6 +115,56 @@ const blogOldalMezok = () => ({
   ),
 });
 
+/** A főoldal szolgáltatás-ikonjai (src/components/content/MiertNalunk.astro: IKONOK). */
+export const FOOLDAL_IKONOK = [
+  "sator",
+  "aram",
+  "zuhany",
+  "wc",
+  "bufe",
+  "vendeghaz",
+  "halorhaz",
+  "lakokocsi",
+  "horgaszhely",
+  "parkolo",
+  "elsosegely",
+  "info",
+] as const;
+
+/** Főoldal (/) – keystatic.config.tsx: fooldalMezok. A H1 saját mező, a nagy sor a Webhely szlogenje. */
+const fooldalMezok = () => {
+  const cimkeCim = { cimke: z.string(), cim: z.string() };
+  return {
+    hero: z.object({
+      h1: z.string(),
+      bevezeto: z.string(),
+      kiemelesek: z.array(z.string()).default([]),
+      video: szovegOpt,
+      poster: szovegOpt,
+      felirat: szovegOpt,
+    }),
+    gyorsInfo: z.object({ cimke: z.string(), gyikCim: z.string() }),
+    tavak: z.object({
+      ...cimkeCim,
+      bevezeto: szovegOpt,
+    }),
+    miertNalunk: z.object({
+      ...cimkeCim,
+      igeretek: z
+        .array(z.object({ cim: z.string(), szoveg: z.string(), linkSzoveg: szovegOpt, link: szovegOpt }))
+        .default([]),
+      szolgaltatasokCim: z.string(),
+      szolgaltatasok: z
+        .array(z.object({ ikon: z.enum(FOOLDAL_IKONOK), cim: z.string(), szoveg: szovegOpt }))
+        .default([]),
+    }),
+    szallas: z.object({ ...cimkeCim, bevezeto: szovegOpt }),
+    cta: z.object({ cim: z.string(), bevezeto: szovegOpt, terkepFelirat: szovegOpt }),
+    blog: z.object(cimkeCim),
+    tamogatas: z.object({ ...cimkeCim, szoveg: szovegOpt }),
+  };
+};
+
 /** Jegyek és árak (/arak) – keystatic.config.tsx: arakOldalMezok. */
 const arakOldalMezok = (image: ImageFunction) => ({
   fejlec,
@@ -138,6 +188,8 @@ const beallitasok = defineCollection({
     email: z.string(),
     cim: z.string(),
     telepules: z.string(),
+    // „Harkánytól 4 km”: az egyetlen forrás; a szövegekben a {távolság} jelölő.
+    tavolsag: z.object({ km: z.number().positive(), honnan: z.string() }),
     megkozelites: z.string(),
     parkolas: z.string(),
     terkepUrl: z.string().url(),
@@ -400,7 +452,7 @@ const oldalak = defineCollection({
 
 export const collections = {
   webhely,
-  fooldal: oldalSingleton("fooldal"),
+  fooldal: oldalSingleton("fooldal", fooldalMezok),
   arakOldal: oldalSingleton("arak-oldal", arakOldalMezok),
   telepitesekOldal: oldalSingleton("telepitesek-oldal", telepitesekOldalMezok),
   versenyekOldal: oldalSingleton("versenyek-oldal", versenyekOldalMezok),

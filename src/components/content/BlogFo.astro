@@ -1,6 +1,7 @@
 ---
 import Img from "@/components/media/Img.astro";
-import { blogBejegyzesek, blogKep, KATEGORIAK, parseYmd, datumHosszu, most } from "@/utils/bcm.ts";
+import { blogBejegyzesek, blogKep, KATEGORIAK, parseYmd, datumHosszu, most, nemTor } from "@/utils/bcm.ts";
+import { oldal } from "@/utils/meta.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -12,6 +13,7 @@ interface Props {
 const { render = true, class: className } = Astro.props;
 
 const ev = most().datum.y;
+const szoveg = (await oldal("fooldal")).blog;
 const [kiemelt, ...tobbi] = await blogBejegyzesek();
 const lista = tobbi.slice(0, 4);
 // Cover, else the first gallery photo; without either the photo slot is left out (as on /blog).
@@ -25,8 +27,8 @@ const datum = (value: string, mindig = false) => {
 {render && kiemelt && (
   <div class:list={["blog-fo_wrap", className]}>
     <div class="blog-fo_head">
-      <p class="blog-fo_eyebrow text-style-eyebrow">Blog · hírek és galéria</p>
-      <h2 class="blog-fo_title text-style-h2">Friss a parton.</h2>
+      <p class="blog-fo_eyebrow text-style-eyebrow">{szoveg.cimke}</p>
+      <h2 class="blog-fo_title text-style-h2">{nemTor(szoveg.cim)}</h2>
     </div>
 
     <article class="blog-fo_featured">

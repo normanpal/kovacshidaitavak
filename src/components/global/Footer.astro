@@ -4,7 +4,7 @@ import Button from "@/components/Button.astro";
 import logo from "@/assets/logo/bcm-felirat.svg";
 import K4 from "@/assets/graphics/k4-savos-sarok.svg";
 import NyitvaJelzes from "@/components/global/NyitvaJelzes.astro";
-import { beallitasok, telHref, szezonIdo, most } from "@/utils/bcm.ts";
+import { beallitasok, telHref, szezonIdo, most, nemTor } from "@/utils/bcm.ts";
 import { webhely } from "@/utils/meta.ts";
 
 interface Props {
@@ -15,7 +15,7 @@ interface Props {
 const { render = true } = Astro.props;
 
 const beall = await beallitasok();
-// Facebook and Instagram: the „Webhely” singleton (one place for the social links).
+// Name, slogan, association, founding year, footnote and social links: the „Webhely” singleton.
 const site = await webhely();
 const tel = telHref(beall.telefon);
 const ev = most().datum.y;
@@ -57,8 +57,8 @@ const oszlopok = [
     <div class="footer_inner">
       <div class="footer_top">
         <div class="footer_claim">
-          <p class="footer_eyebrow text-style-eyebrow">BCM Kovácshida Horgásztavak</p>
-          <p class="footer_tagline text-style-h2 cimke-utan">Komoly horgászat. Valódi vizek.</p>
+          <p class="footer_eyebrow text-style-eyebrow">{site.nev}</p>
+          <p class="footer_tagline text-style-h2 cimke-utan">{nemTor(site.szlogen)}</p>
         </div>
         <div class="footer_call">
           <NyitvaJelzes class="text-style-eyebrow" />
@@ -112,15 +112,13 @@ const oszlopok = [
 
       <div class="footer_legal text-style-small">
         <p class="footer_copyright">
-          Copyright © BCM Kovácshida Horgászegyesület 1977–<span data-ev>{ev}</span>. Minden jog fenntartva.
+          Copyright © {site.egyesuletNeve} {site.alapitasEve}–<span data-ev>{ev}</span>. Minden jog fenntartva.
         </p>
         <ul class="footer_legal_links" role="list">
           <li><a class="footer_legal_link" href="/adatvedelem">Adatvédelem</a></li>
           <li><a class="footer_legal_link" href="/impresszum">Impresszum</a></li>
         </ul>
-        <p class="footer_disclaimer">
-          Az egyesület csak ezen honlapján közölt adatokért vállal felelősséget. Ez a weboldal nem gyűjt személyes információt.
-        </p>
+        {site.labjegyzet && <p class="footer_disclaimer">{site.labjegyzet}</p>}
       </div>
 
       <a class="footer_logo" href="/" aria-label="BCM – vissza a főoldalra">

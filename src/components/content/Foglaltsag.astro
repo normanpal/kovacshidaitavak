@@ -10,8 +10,7 @@ import {
   ido,
   szallasOldal,
   type NapAllapot,
-  type NaptarNap,
-} from "@/utils/bcm.ts";
+  type NaptarNap, nemTor } from "@/utils/bcm.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -78,7 +77,7 @@ const hetek = (h: (typeof honapok)[number]) => {
     <div class="foglaltsag_fej">
       <div>
         <p class="foglaltsag_cimke text-style-eyebrow">{cimke}</p>
-        <h2 class="text-style-h2">{cim}</h2>
+        <h2 class="text-style-h2">{nemTor(cim)}</h2>
         {frissitve && <p class="foglaltsag_frissitve text-style-small">Frissítve: {datumHosszu(parseYmd(frissitve))}</p>}
       </div>
       {/* JS only: without it the first three months show, with nothing to page. */}

@@ -38,6 +38,7 @@ interface Props {
 const { render = true, gyikModal = false, class: className } = Astro.props;
 
 const beall = await beallitasok();
+const szoveg = (await oldal("fooldal")).gyorsInfo;
 const ma = most().datum;
 const szezon = aktualisSzezon(beall.nyitvatartas, ma);
 const holnapDate = new Date(Date.UTC(ma.y, ma.m - 1, ma.d + 1));
@@ -174,7 +175,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
 
 {render && (
   <div class:list={["gyors-info_wrap", className]}>
-    <p class="gyors-info_title text-style-eyebrow">Gyors infó</p>
+    <p class="gyors-info_title text-style-eyebrow">{szoveg.cimke}</p>
 
     <ul class="gyors-info_cells" role="list">
       {cellak.map((cella, i) => (
@@ -222,7 +223,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
 
     {kerdesek.length > 0 && (
       <div class="gyors-info_faq">
-        <p class="gyors-info_faq_title text-style-eyebrow">Gyakori kérdések</p>
+        <p class="gyors-info_faq_title text-style-eyebrow">{szoveg.gyikCim}</p>
         <ul class="gyors-info_faq_list" role="list">
           {kerdesek.map((k) => (
             <li>

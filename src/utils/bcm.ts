@@ -121,6 +121,21 @@ export async function beallitasok() {
 
 export const telHref = (telefon: string) => `tel:${telefon.replace(/[^\d+]/g, "")}`;
 
+/** "Harkánytól 4 km": the one source of the distance (Elérhetőség → Távolság), the {távolság} marker. */
+export const tavolsagSzoveg = (t: { km: number; honnan: string }) => `${t.honnan} ${szam(t.km)} km`;
+
+/** The approach text with its {távolság} marker filled in (front page CTA, later /kapcsolat). */
+export async function megkozelites() {
+  const b = await beallitasok();
+  return jelolok(b.megkozelites, { távolság: tavolsagSzoveg(b.tavolsag) }, "Elérhetőség → Megközelítés");
+}
+
+/**
+ * Keeps the last two words of a short, large line together (slogan, H1, display lines,
+ * H2s; Norman, 4d): the last space becomes a no-break space. Not for running text.
+ */
+export const nemTor = (s: string) => s.trim().replace(/\s+(\S+)$/, " $1");
+
 /* Opening hours */
 
 export type Szezon = CollectionEntry<"beallitasok">["data"]["nyitvatartas"][number];

@@ -1,4 +1,5 @@
 ---
+import { nemTor } from "@/utils/bcm.ts";
 interface Props {
   /** Set to `false` to omit the component. */
   render?: boolean;
@@ -22,7 +23,7 @@ const { render = true, eyebrow, cim, szoveg, href, linkSzoveg, class: className 
 {render && cim && href && (
   <div class:list={["utalas-sor_wrap", className]}>
     <p class="utalas-sor_eyebrow text-style-eyebrow">{eyebrow}</p>
-    <h2 class="utalas-sor_title text-style-h4">{cim}</h2>
+    <h2 class="utalas-sor_title text-style-h4">{nemTor(cim)}</h2>
     {szoveg && <p class="utalas-sor_text">{szoveg}</p>}
     <a class="utalas-sor_link link text-style-ui" href={href}>
       {linkSzoveg} <span class="arrow" aria-hidden="true">→</span>

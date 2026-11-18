@@ -15,19 +15,21 @@ import {
   most,
 } from "@/utils/bcm.ts";
 import { getEntry } from "astro:content";
+import { fooldal, webhely } from "@/utils/meta.ts";
+import { nemTor } from "@/utils/bcm.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
   render?: boolean;
-  /** Video file in `public/`. Without it a placeholder stands in. */
-  video?: string;
-  /** Still image in `public/` shown before the video starts, and instead of it with reduced motion. */
-  poster?: string;
-  /** Caption under the video. */
-  caption?: string;
 }
 
-const { render = true, video, poster, caption = "Kertalja-tó, hajnal" } = Astro.props;
+const { render = true } = Astro.props;
+
+// Texts, video and poster: Oldalak → Főoldal → Nyitókép; the large line is the
+// Webhely slogan, not the H1 (Norman, 4d). Without a video a placeholder stands in.
+const { lap, j } = await fooldal();
+const { h1, bevezeto, kiemelesek, video, poster, felirat } = lap.hero;
+const { szlogen } = await webhely();
 
 const ma = most();
 const FRISS_NAP = 7;
@@ -148,7 +150,7 @@ if (telepites && telepitesDatum && napKulonbseg(telepitesDatum, ma.datum) <= FRI
     )}
 
     <div class="hero-main_caption">
-      <p class="hero-main_caption_text text-style-small">{caption}</p>
+      <p class="hero-main_caption_text text-style-small">{felirat}</p>
       {video && (
         <button
           class="hero-main_pause"
@@ -162,24 +164,20 @@ if (telepites && telepitesDatum && napKulonbseg(telepitesDatum, ma.datum) <= FRI
     </div>
 
     <div class="hero-main_content">
-      <h1 class="hero-main_seo text-style-eyebrow" id="hero-main-title">
-        Napijegyes horgásztavak és szállás Kovácshidán
-      </h1>
-      <p class="hero-main_tagline text-style-display">
-        Komoly horgászat. Valódi&nbsp;vizek.
-      </p>
+      <h1 class="hero-main_seo text-style-eyebrow" id="hero-main-title">{nemTor(h1)}</h1>
+      <p class="hero-main_tagline text-style-display">{nemTor(szlogen)}</p>
       <div class="hero-main_lead">
-        <p class="text-style-large">
-          Három tó Kovácshidán, rendezett part, áram és vizesblokk – napijeggyel vagy több napra.
-        </p>
+        <p class="text-style-large">{j(bevezeto, "Nyitókép → Bevezető")}</p>
         <div class="hero-main_buttons">
           <Button element="link" href="/arak">Jegyek és árak</Button>
           <Button element="link" href="/szallas" emphasis="secondary">Szállás</Button>
         </div>
       </div>
-      <p class="hero-main_promise text-style-eyebrow">
-        Nagy halak.<br />Rendezett part.<br />Korrekt ár.
-      </p>
+      {kiemelesek.length > 0 && (
+        <p class="hero-main_promise text-style-eyebrow">
+          {kiemelesek.map((sor, i) => <Fragment>{i > 0 && <br />}{sor}</Fragment>)}
+        </p>
+      )}
     </div>
   </section>
 )}

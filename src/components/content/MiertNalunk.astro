@@ -6,7 +6,14 @@ import zuhany from "@/assets/icons/ikon-zuhany.svg";
 import bufe from "@/assets/icons/ikon-bufe.svg";
 import vendeghaz from "@/assets/icons/ikon-vendeghaz.svg";
 import halorhaz from "@/assets/icons/ikon-halorhaz.svg";
-import { napijegyTol } from "@/utils/bcm.ts";
+import wc from "@/assets/icons/ikon-wc.svg";
+import lakokocsi from "@/assets/icons/ikon-lakokocsi.svg";
+import horgaszhely from "@/assets/icons/ikon-horgaszhely.svg";
+import parkolo from "@/assets/icons/ikon-parkolo.svg";
+import elsosegely from "@/assets/icons/ikon-elsosegely.svg";
+import info from "@/assets/icons/ikon-info.svg";
+import { nemTor } from "@/utils/bcm.ts";
+import { fooldal } from "@/utils/meta.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -17,37 +24,16 @@ interface Props {
 
 const { render = true, class: className } = Astro.props;
 
-const napijegy = await napijegyTol();
+// Keys: FOOLDAL_IKONOK in src/content.config.ts.
+const IKONOK = { sator, aram, zuhany, wc, bufe, vendeghaz, halorhaz, lakokocsi, horgaszhely, parkolo, elsosegely, info };
 
-const igeretek = [
-  {
-    cim: "Nagy halak",
-    szoveg: "Rendszeres telepítés, kíméletes visszaengedés – ezért nőnek itt nagyra. A logónkban is ez van: a csíkos körben a hal.",
-    link: "/telepitesek",
-    linkSzoveg: "Telepítések",
-  },
-  {
-    cim: "Rendezett part",
-    szoveg: "Gondozott partszakaszok, kijelölt horgászhelyek, halőr a parton. Autóval nem állunk a vízhez, ezért nyugodt a part.",
-    link: "/horgaszrend",
-    linkSzoveg: "Horgászrend",
-  },
-  {
-    cim: "Korrekt ár",
-    szoveg: `Napijegy ${napijegy}. Minden díj – kiegészítők, szállás is – egy oldalon, rejtett tétel nélkül.`,
-    link: "/arak",
-    linkSzoveg: "Jegyek és árak",
-  },
-];
-
-const szolgaltatasok = [
-  { ikon: sator, cim: "Sátrazás", szoveg: "Többnapos horgászathoz" },
-  { ikon: aram, cim: "Áramvételezés", szoveg: "Kijelölt helyeken" },
-  { ikon: zuhany, cim: "Zuhany, WC", szoveg: "Vizesblokk a parton" },
-  { ikon: bufe, cim: "Büfé", szoveg: "Nyitvatartási időben" },
-  { ikon: vendeghaz, cim: "Vendégház", szoveg: "Érdeklődj telefonon" },
-  { ikon: halorhaz, cim: "Halőrház", szoveg: "Jegy, infó, segítség" },
-];
+const { lap, j } = await fooldal();
+const szoveg = lap.miertNalunk;
+const igeretek = szoveg.igeretek.map((ig, i) => ({
+  ...ig,
+  szoveg: j(ig.szoveg, `Miért nálunk → Ígéret ${i + 1}`),
+}));
+const szolgaltatasok = szoveg.szolgaltatasok.map((sz) => ({ ...sz, ikon: IKONOK[sz.ikon] }));
 
 const nr = (i: number) => String(i + 1).padStart(2, "0");
 ---
@@ -55,8 +41,8 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
 {render && (
   <div class:list={["miert_wrap", className]}>
     <div class="miert_head">
-      <p class="miert_eyebrow text-style-eyebrow">Miért nálunk</p>
-      <h2 class="miert_title text-style-h2">Sporthorgászatra tervezve.</h2>
+      <p class="miert_eyebrow text-style-eyebrow">{szoveg.cimke}</p>
+      <h2 class="miert_title text-style-h2">{nemTor(szoveg.cim)}</h2>
     </div>
 
     <ol class="miert_promises" role="list">
@@ -64,18 +50,20 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
         <li class="miert_promise">
           <p class="miert_nr text-style-eyebrow">{nr(i)}</p>
           <h3 class="miert_claim text-style-h1">
-            {igeret.cim}<span class="miert_dot">.</span>
+            {nemTor(igeret.cim)}<span class="miert_dot">.</span>
           </h3>
           <div class="miert_proof">
             <p class="text-style-large">{igeret.szoveg}</p>
-            <a class="text-style-ui link" href={igeret.link}>{igeret.linkSzoveg} <span class="arrow" aria-hidden="true">→</span></a>
+            {igeret.link && igeret.linkSzoveg && (
+              <a class="text-style-ui link" href={igeret.link}>{igeret.linkSzoveg} <span class="arrow" aria-hidden="true">→</span></a>
+            )}
           </div>
         </li>
       ))}
     </ol>
 
     <div class="miert_services">
-      <p class="text-style-eyebrow">Ami a parton vár</p>
+      <p class="text-style-eyebrow">{szoveg.szolgaltatasokCim}</p>
       <ul class="miert_service_list" role="list">
         {szolgaltatasok.map((sz) => (
           <li class="miert_service">
@@ -83,7 +71,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
               <Icon src={sz.ikon} variant="large" />
             </span>
             <p class="text-style-h6">{sz.cim}</p>
-            <p class="miert_service_text">{sz.szoveg}</p>
+            {sz.szoveg && <p class="miert_service_text">{sz.szoveg}</p>}
           </li>
         ))}
       </ul>

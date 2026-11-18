@@ -5,7 +5,8 @@ import vendeghaz from "@/assets/icons/ikon-vendeghaz.svg";
 import sator from "@/assets/icons/ikon-sator.svg";
 import lakokocsi from "@/assets/icons/ikon-lakokocsi.svg";
 import Img from "@/components/media/Img.astro";
-import { arlista, ft, beallitasok, szallasOldal, telHref } from "@/utils/bcm.ts";
+import { arlista, ft, beallitasok, szallasOldal, telHref, nemTor } from "@/utils/bcm.ts";
+import { oldal } from "@/utils/meta.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -17,6 +18,7 @@ interface Props {
 const { render = true, class: className } = Astro.props;
 
 const beall = await beallitasok();
+const szoveg = (await oldal("fooldal")).szallas;
 const arak = await arlista("szallas");
 // Keys are the price files' names (src/content/arlista/<id>.yaml).
 const ikonok: Record<string, typeof vendeghaz> = {
@@ -40,12 +42,10 @@ const ketJegy = (n: number) => String(n).padStart(2, "0");
 {render && (
   <div class:list={["szallas-fo_wrap", className]} data-szallas>
     <div class="szallas-fo_head">
-      <p class="szallas-fo_eyebrow text-style-eyebrow">Szállás</p>
+      <p class="szallas-fo_eyebrow text-style-eyebrow">{szoveg.cimke}</p>
       <div class="szallas-fo_intro">
-        <h2 class="text-style-h2">Vízpart, amihez visszatérsz.</h2>
-        <p class="szallas-fo_lead text-style-large">
-          Maradj több napra: vendégház, sátorhely vagy lakókocsi árammal, mind a part közelében. Foglalni telefonon tudsz, a halőrháznál.
-        </p>
+        <h2 class="text-style-h2">{nemTor(szoveg.cim)}</h2>
+        {szoveg.bevezeto && <p class="szallas-fo_lead text-style-large">{szoveg.bevezeto}</p>}
       </div>
     </div>
 

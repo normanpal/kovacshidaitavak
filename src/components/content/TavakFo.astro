@@ -1,6 +1,7 @@
 ---
 import Button from "@/components/Button.astro";
-import { tavak, szam } from "@/utils/bcm.ts";
+import { tavak, szam, beallitasok, nemTor } from "@/utils/bcm.ts";
+import { fooldal, webhely } from "@/utils/meta.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -12,23 +13,29 @@ interface Props {
 const { render = true, class: className } = Astro.props;
 
 const lista = await tavak();
+const { lap, j } = await fooldal();
+const szoveg = lap.tavak;
+const { alapitasEve } = await webhely();
+const { tavolsag } = await beallitasok();
+// The values are computed (the founding year and the distance have one source each);
+// the "30 ha" is counted in the Tavak round. The labels are interface text.
 const tenyek = [
-  { ertek: "1977", cim: "óta horgászunk itt" },
+  { ertek: String(alapitasEve), cim: "óta horgászunk itt" },
   { ertek: String(lista.length), cim: "tó, egymás mellett" },
   { ertek: "30 ha", cim: "vízfelület" },
-  { ertek: "4 km", cim: "Harkánytól" },
+  { ertek: `${szam(tavolsag.km)} km`, cim: tavolsag.honnan },
 ];
 const nr = (i: number) => String(i + 1).padStart(2, "0");
 ---
 
 {render && (
   <div class:list={["tavak-fo_wrap", className]}>
-    <p class="tavak-fo_eyebrow text-style-eyebrow">Tavaink</p>
+    <p class="tavak-fo_eyebrow text-style-eyebrow">{szoveg.cimke}</p>
     <div class="tavak-fo_intro">
-      <h2 class="text-style-h1 cimke-utan">Nagyhalas horgásztavak, 1977 óta.</h2>
-      <p class="tavak-fo_lead text-style-large">
-        Kovácshidán, az Ormánságban, Harkánytól 4 km-re. A három tó szinte kört formáz, és közöttük igazi vadregényes helyeket találsz.
-      </p>
+      <h2 class="text-style-h1 cimke-utan">{nemTor(j(szoveg.cim, "Tavaink → Cím"))}</h2>
+      {szoveg.bevezeto && (
+        <p class="tavak-fo_lead text-style-large">{j(szoveg.bevezeto, "Tavaink → Bevezető")}</p>
+      )}
     </div>
 
     <ul class="tavak-fo_facts" role="list">
@@ -40,6 +47,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       ))}
     </ul>
 
+    {/* The aerial photo comes from the Tavak page in the Tavak round (docs/BCM_veglegesites.md, 5.). */}
     <figure class="tavak-fo_figure">
       <div class="tavak-fo_image placeholder text-style-eyebrow" aria-hidden="true">Fotó · drónfelvétel – a három tó felülről</div>
       <figcaption class="tavak-fo_caption text-style-small">

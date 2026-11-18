@@ -9,7 +9,7 @@ import agy from "@/assets/icons/ikon-agy.svg";
 import aram from "@/assets/icons/ikon-aram.svg";
 import sator from "@/assets/icons/ikon-sator.svg";
 import lakokocsi from "@/assets/icons/ikon-lakokocsi.svg";
-import { szallasOldal, arlista, ft, arOsszeg, ido, jelolok } from "@/utils/bcm.ts";
+import { szallasOldal, arlista, ft, arOsszeg, ido, jelolok, nemTor } from "@/utils/bcm.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -42,7 +42,7 @@ const MODAL = "vendeghaz-fotok";
 {render && (
   <div class:list={["szallas-vh", className]} id="vendeghaz">
     <div class="szallas-vh_fej">
-      <h2 class="text-style-h2">{v.cim}</h2>
+      <h2 class="text-style-h2">{nemTor(v.cim)}</h2>
       <p class="szallas-vh_bevezeto text-style-large">{v.bevezeto}</p>
     </div>
 

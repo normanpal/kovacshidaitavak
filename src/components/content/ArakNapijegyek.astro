@@ -1,5 +1,5 @@
 ---
-import { arlista, arOsszeg, beallitasok, datumHosszu, ft, parseYmd } from "@/utils/bcm.ts";
+import { arlista, arOsszeg, beallitasok, datumHosszu, ft, parseYmd, nemTor } from "@/utils/bcm.ts";
 import { oldal } from "@/utils/meta.ts";
 
 interface Props {
@@ -42,7 +42,7 @@ const span = (i: number, n: number) => {
 {render && csoportok.length > 0 && (
   <div class:list={["arak-napijegyek_wrap", className]} id="napijegyek">
     <p class="arak-napijegyek_nr text-style-eyebrow">01</p>
-    <h2 class="text-style-h2">{napijegyek.cim}</h2>
+    <h2 class="text-style-h2">{nemTor(napijegyek.cim)}</h2>
     <p class="arak-napijegyek_note text-style-small">
       Minden ár bruttó. Frissítve: {datumHosszu(parseYmd(arakFrissitve))}
     </p>

@@ -9,8 +9,7 @@ import {
   telepitesEvOsszesito,
   tavak,
   parseYmd,
-  HONAPOK_ROVID,
-} from "@/utils/bcm.ts";
+  HONAPOK_ROVID, nemTor } from "@/utils/bcm.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -69,7 +68,7 @@ const OSZLOPOK = [
     <div class="telepites-archivum_fej">
       <div>
         <p class="telepites-archivum_cimke text-style-eyebrow">{archivum.cimke}</p>
-        <h2 class="text-style-h2">{archivum.cim}</h2>
+        <h2 class="text-style-h2">{nemTor(archivum.cim)}</h2>
       </div>
       {/* JS only: without it every row shows and there is nothing to filter. */}
       <div class="telepites-archivum_szuro chip-sor" role="group" aria-label="Szűrés tó szerint" data-szuro hidden>

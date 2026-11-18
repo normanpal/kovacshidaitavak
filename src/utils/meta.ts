@@ -5,7 +5,15 @@
  */
 import { getCollection, getEntry, type CollectionEntry } from "astro:content";
 import type { SeoProps } from "@/types.ts";
-import { blogBejegyzesek, blogKep, type Bejegyzes } from "@/utils/bcm.ts";
+import {
+  beallitasok,
+  blogBejegyzesek,
+  blogKep,
+  jelolok,
+  napijegyTol,
+  tavolsagSzoveg,
+  type Bejegyzes,
+} from "@/utils/bcm.ts";
 import { OLDALAK, type OldalKulcs } from "@/utils/oldalak.ts";
 
 export type Webhely = CollectionEntry<"webhely">["data"];
@@ -21,6 +29,20 @@ export async function oldal<K extends OldalKulcs>(kulcs: K): Promise<CollectionE
   const entry = await getEntry(kulcs as "fooldal", "index");
   if (!entry) throw new Error(`Hiányzik: a(z) „${kulcs}” oldal singletonja (src/content/…/index).`);
   return entry.data as CollectionEntry<K>["data"];
+}
+
+/**
+ * The front page singleton and its markers (keystatic.config.tsx: FOOLDAL_JELOLOK_SUGO):
+ * `const { lap, j } = await fooldal(); j(lap.tavak.cim, "Tavaink → Cím")`.
+ */
+export async function fooldal() {
+  const [lap, site, beall, ar] = await Promise.all([oldal("fooldal"), webhely(), beallitasok(), napijegyTol()]);
+  const ertekek = {
+    ár: ar,
+    "alapítás éve": String(site.alapitasEve),
+    távolság: tavolsagSzoveg(beall.tavolsag),
+  };
+  return { lap, j: (szoveg: string, hol: string) => jelolok(szoveg, ertekek, `Főoldal → ${hol}`) };
 }
 
 async function oldalSeo(kulcs: OldalKulcs) {

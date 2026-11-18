@@ -3,7 +3,11 @@
   "email": "halor@kovacshidaitavak.hu",
   "cim": "7847 Kovácshida, külterület 0112 hrsz",
   "telepules": "Kovácshida",
-  "megkozelites": "Kovácshida, az Ormánságban – Harkánytól 4 km, Pécs felől kb. 40 perc.",
+  "tavolsag": {
+    "km": 4,
+    "honnan": "Harkánytól"
+  },
+  "megkozelites": "Kovácshida, az Ormánságban – {távolság}, Pécs felől kb. 40 perc.",
   "parkolas": "parkoló a bejáratnál",
   "terkepUrl": "https://www.google.com/maps/dir/?api=1&destination=Kov%C3%A1cshida%2C%20horg%C3%A1szt%C3%B3",
   "adoszam": "19944544-1-02",

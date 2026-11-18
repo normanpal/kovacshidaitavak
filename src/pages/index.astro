@@ -1,5 +1,5 @@
 ---
-import { oldalMeta } from "@/utils/meta.ts";
+import { oldal, oldalMeta } from "@/utils/meta.ts";
 import JsonLd from "@/components/utility/JsonLd.astro";
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
@@ -11,46 +11,49 @@ import SzallasFo from "@/components/content/SzallasFo.astro";
 import CtaMain from "@/components/content/CtaMain.astro";
 import BlogFo from "@/components/content/BlogFo.astro";
 import Tamogatas from "@/components/content/Tamogatas.astro";
+
+// Every text of the page: Oldalak → Főoldal (véglegesítés 4d).
+const lap = await oldal("fooldal");
 ---
 
 <Layout {...await oldalMeta("fooldal")}>
   <JsonLd slot="head" />
 
   {/* 01 Hero */}
-  <HeroMain video="/video/bcm_hero.mp4" poster="/video/bcm_hero.jpg" caption="A horgásztavak madártávlatból" />
+  <HeroMain />
 
   {/* 02 Gyors infó */}
-  <Section paddingTop="small" aria-label="Gyors infó">
+  <Section paddingTop="small" aria-label={lap.gyorsInfo.cimke}>
     <GyorsInfo gyikModal />
   </Section>
 
   {/* 03 Tavaink */}
-  <Section aria-label="Tavaink">
+  <Section aria-label={lap.tavak.cimke}>
     <TavakFo />
   </Section>
 
   {/* 04 Miért nálunk */}
-  <Section aria-label="Miért nálunk">
+  <Section aria-label={lap.miertNalunk.cimke}>
     <MiertNalunk />
   </Section>
 
   {/* 05 Szállás */}
-  <Section aria-label="Szállás">
+  <Section aria-label={lap.szallas.cimke}>
     <SzallasFo />
   </Section>
 
   {/* 06 CTA */}
-  <Section theme="brand" aria-label="Mikor jössz?">
+  <Section theme="brand" aria-label={lap.cta.cim}>
     <CtaMain />
   </Section>
 
   {/* 07 Blog */}
-  <Section aria-label="Blog">
+  <Section aria-label={lap.blog.cimke}>
     <BlogFo />
   </Section>
 
   {/* 08 Támogatás */}
-  <Section paddingTop="small" paddingBottom="small" class="background-3" aria-label="Támogatás">
+  <Section paddingTop="small" paddingBottom="small" class="background-3" aria-label={lap.tamogatas.cimke}>
     <Tamogatas />
   </Section>
 </Layout>

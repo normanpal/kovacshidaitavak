@@ -10,8 +10,7 @@ import {
   kapcsolodoBejegyzesek,
   parseYmd,
   datumHosszu,
-  type Bejegyzes,
-} from "@/utils/bcm.ts";
+  type Bejegyzes, nemTor } from "@/utils/bcm.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -60,7 +59,7 @@ const kapcsolodok = (await kapcsolodoBejegyzesek(b)).map((k) => ({
       <p class="blog-bejegyzes_meta text-style-eyebrow">
         <a class="link" href={kategoriaHref}>{kategoriaNev}</a> · <time datetime={b.data.datum}>{datum}</time>
       </p>
-      <h1 class="blog-bejegyzes_cim text-style-h1">{cim}</h1>
+      <h1 class="blog-bejegyzes_cim text-style-h1">{nemTor(cim)}</h1>
       <p class="blog-bejegyzes_kivonat text-style-large">{kivonat}</p>
     </header>
 
@@ -107,7 +106,7 @@ const kapcsolodok = (await kapcsolodoBejegyzesek(b)).map((k) => ({
         <div class="blog-bejegyzes_szakasz_fej">
           <div>
             <p class="blog-bejegyzes_cimke text-style-eyebrow">Galéria</p>
-            <h2 class="text-style-h2" id="galeria-cim">{galeriaCim}</h2>
+            <h2 class="text-style-h2" id="galeria-cim">{nemTor(galeriaCim)}</h2>
           </div>
           <p class="blog-bejegyzes_szakasz_mellek">{fotoSzam} · kattints a nagyításhoz</p>
         </div>

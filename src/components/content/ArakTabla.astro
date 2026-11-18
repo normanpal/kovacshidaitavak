@@ -1,4 +1,5 @@
 ---
+import { nemTor } from "@/utils/bcm.ts";
 interface Sor {
   /** One text per column. */
   cellak: string[];
@@ -72,7 +73,7 @@ const tipus = (i: number, n: number) => (i === 0 ? "name" : ar && i === n - 1 ? 
   <div class:list={["arak-tabla_wrap", className]} id={id}>
     <div class="arak-tabla_head">
       <p class="arak-tabla_nr text-style-eyebrow">{nr}</p>
-      <h2 class="text-style-h2">{cim}</h2>
+      <h2 class="text-style-h2">{nemTor(cim)}</h2>
       {bevezeto && <p class="arak-tabla_lead">{bevezeto}</p>}
     </div>
     <div class="arak-tabla_body">

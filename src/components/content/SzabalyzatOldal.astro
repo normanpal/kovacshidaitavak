@@ -1,7 +1,7 @@
 ---
 import { getCollection, type CollectionEntry } from "astro:content";
 import Section from "@/components/wrapper/Section.astro";
-import { datumHosszu, parseYmd } from "@/utils/bcm.ts";
+import { datumHosszu, parseYmd, nemTor } from "@/utils/bcm.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -68,7 +68,7 @@ const fejezetek = darabok.map((d, i) => {
     <Section paddingBottom="none" aria-label={cim} class:list={["szabalyzat", className]}>
       <header class="szabalyzat_fejlec">
         <p class="szabalyzat_eyebrow text-style-eyebrow">Horgászat · Szabályzat</p>
-        <h1 class="text-style-h1">{cim}</h1>
+        <h1 class="text-style-h1">{nemTor(cim)}</h1>
         <p class="szabalyzat_lead text-style-large">{leiras}</p>
         <div class="szabalyzat_meta">
           <p class="text-style-small">

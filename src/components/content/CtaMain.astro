@@ -9,7 +9,11 @@ import {
   szezonIdoszak,
   szezonIdoszakRovid,
   most,
+  megkozelites,
+  nemTor,
+  tavolsagSzoveg,
 } from "@/utils/bcm.ts";
+import { oldal } from "@/utils/meta.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -21,6 +25,7 @@ interface Props {
 const { render = true, class: className } = Astro.props;
 
 const beall = await beallitasok();
+const szoveg = (await oldal("fooldal")).cta;
 const ma = most().datum;
 const mai = aktualisSzezon(beall.nyitvatartas, ma);
 const nyitvaData = JSON.stringify(
@@ -37,14 +42,14 @@ const akciok = [
   {
     cim: "Útvonal",
     ertek: beall.telepules,
-    al: "Harkánytól 4 km · Google Térkép",
+    al: `${tavolsagSzoveg(beall.tavolsag)} · Google Térkép`,
     href: beall.terkepUrl,
     kulso: true,
   },
   {
     cim: "Jegyek és árak",
     ertek: await napijegyTol(),
-    al: "Napijegy · bankkártya, OTP SZÉP-kártya",
+    al: `Napijegy · ${beall.fizetes.charAt(0).toLocaleLowerCase("hu")}${beall.fizetes.slice(1)}`,
     href: "/arak",
   },
 ];
@@ -61,10 +66,8 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
 {render && (
   <div class:list={["cta-main_wrap", className]}>
     <div class="cta-main_intro">
-      <h2 class="text-style-h1">Mikor jössz?</h2>
-      <p class="cta-main_lead text-style-large">
-        Napijegyet a halőrháznál veszel. Szállásért, versenyért vagy bármilyen kérdéssel hívd a halőrházat – szívesen segítünk.
-      </p>
+      <h2 class="text-style-h1">{nemTor(szoveg.cim)}</h2>
+      {szoveg.bevezeto && <p class="cta-main_lead text-style-large">{szoveg.bevezeto}</p>}
     </div>
 
     <div class="cta-main_seasons" id="nyitvatartas">
@@ -116,11 +119,11 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
 
     <div class="cta-main_route">
       <p class="cta-main_route_label text-style-eyebrow">Megközelítés</p>
-      <p class="cta-main_route_text text-style-large">{beall.megkozelites} {beall.cim}</p>
+      <p class="cta-main_route_text text-style-large">{await megkozelites()} {beall.cim}</p>
       <a class="cta-main_map" href={beall.terkepUrl} rel="noopener" aria-label="Térkép: útvonaltervezés a Google Térképen">
         <span class="cta-main_map_image placeholder text-style-eyebrow">Térkép · statikus kép</span>
       </a>
-      <p class="cta-main_map_caption text-style-small">Kattintásra a Google Térkép nyílik meg, útvonaltervezéssel.</p>
+      {szoveg.terkepFelirat && <p class="cta-main_map_caption text-style-small">{szoveg.terkepFelirat}</p>}
       <a class="cta-main_map_link text-style-ui link" href={beall.terkepUrl} rel="noopener">Útvonaltervezés <span class="arrow" aria-hidden="true">→</span></a>
     </div>
 

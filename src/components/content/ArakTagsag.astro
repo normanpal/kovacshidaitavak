@@ -1,5 +1,5 @@
 ---
-import { beallitasok, ft } from "@/utils/bcm.ts";
+import { beallitasok, ft, nemTor } from "@/utils/bcm.ts";
 import { oldal } from "@/utils/meta.ts";
 
 interface Props {
@@ -19,7 +19,7 @@ const { tagsag } = await oldal("arakOldal");
   <div class:list={["arak-tagsag_wrap", className]} id="tagsag">
     <div class="arak-tagsag_intro">
       <p class="arak-tagsag_eyebrow text-style-eyebrow">05 · Tagság</p>
-      <h2 class="text-style-h2">{tagsag.cim}</h2>
+      <h2 class="text-style-h2">{nemTor(tagsag.cim)}</h2>
       {tagsag.szoveg && <p class="arak-tagsag_lead text-style-large">{tagsag.szoveg}</p>}
     </div>
     <div class="arak-tagsag_fee">

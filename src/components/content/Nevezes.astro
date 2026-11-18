@@ -1,5 +1,5 @@
 ---
-import { beallitasok, telHref } from "@/utils/bcm.ts";
+import { beallitasok, telHref, nemTor } from "@/utils/bcm.ts";
 import { oldal } from "@/utils/meta.ts";
 
 interface Props {
@@ -20,7 +20,7 @@ const { nevezes } = await oldal("versenyekOldal");
   <div class:list={["nevezes_wrap", className]} id="nevezes">
     <div class="nevezes_bal">
       <p class="nevezes_cimke text-style-eyebrow">Nevezés</p>
-      <h2 class="text-style-h2">{nevezes.cim}</h2>
+      <h2 class="text-style-h2">{nemTor(nevezes.cim)}</h2>
     </div>
     <div class="nevezes_jobb">
       <p class="nevezes_cimke text-style-eyebrow">Halőrház</p>

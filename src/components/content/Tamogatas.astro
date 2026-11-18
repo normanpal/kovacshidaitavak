@@ -1,6 +1,7 @@
 ---
 import Button from "@/components/Button.astro";
-import { beallitasok } from "@/utils/bcm.ts";
+import { beallitasok, nemTor } from "@/utils/bcm.ts";
+import { oldal } from "@/utils/meta.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -12,14 +13,15 @@ interface Props {
 const { render = true, class: className } = Astro.props;
 
 const { adoszam } = await beallitasok();
+const szoveg = (await oldal("fooldal")).tamogatas;
 ---
 
 {render && (
   <div class:list={["tamogatas_wrap", className]}>
-    <p class="tamogatas_eyebrow text-style-eyebrow">Támogatás</p>
+    <p class="tamogatas_eyebrow text-style-eyebrow">{szoveg.cimke}</p>
     <div class="tamogatas_text">
-      <h2 class="text-style-h3">Adód 1%-ával a vizeket támogatod.</h2>
-      <p class="tamogatas_lead">A felajánlás a telepítésekre és a part rendben tartására megy. Köszönjük.</p>
+      <h2 class="text-style-h3">{nemTor(szoveg.cim)}</h2>
+      {szoveg.szoveg && <p class="tamogatas_lead">{szoveg.szoveg}</p>}
     </div>
     <div class="tamogatas_number">
       <p class="tamogatas_label text-style-eyebrow">Adószám</p>

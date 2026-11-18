@@ -19,6 +19,7 @@ import {
   HONAPOK,
   HONAPOK_ROVID,
   most,
+  nemTor,
 } from "@/utils/bcm.ts";
 
 interface Props {
@@ -196,7 +197,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
   <div class:list={["versenynaptar_wrap is-empty", className]}>
     <div class="versenynaptar_emptyhead">
       <p class="text-style-eyebrow">Versenynaptár {lezartEv}</p>
-      <h2 class="text-style-h2">{szezonVege.cim}</h2>
+      <h2 class="text-style-h2">{nemTor(szezonVege.cim)}</h2>
       <a class="text-style-eyebrow link" href="/versenyek">Eredmények {lezartEv} <span class="arrow" aria-hidden="true">→</span></a>
     </div>
     <div class="versenynaptar_head">

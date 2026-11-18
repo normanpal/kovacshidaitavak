@@ -127,6 +127,134 @@ const szoveg = (label: string, opt: { kotelezo?: boolean; tobbsoros?: boolean; s
     ...(opt.kotelezo ? { validation: { isRequired: true } } : {}),
   });
 
+/** A főoldal szövegeiben használható jelölők (src/utils/bcm.ts: fooldalJelolok). */
+const FOOLDAL_JELOLOK_SUGO =
+  "Jelölők: {ár} = a legolcsóbb napijegy („… Ft-tól”, az Árlistából), {alapítás éve} = Webhely → Alapítás éve, {távolság} = Elérhetőség → Távolság („Harkánytól 4 km”). Más kapcsos zárójeles szöveg nem jelenik meg.";
+
+/** Főoldal (/): szakaszonként egy csoport, a megjelenés sorrendjében. */
+const fooldalMezok = {
+  hero: fields.object(
+    {
+      h1: szoveg("Kulcsszavas cím (H1)", {
+        kotelezo: true,
+        sugo: "Kis betűs sor a nagy szlogen mellett; a Google ezt olvassa címként. A nagy sor a Webhely → Szlogen.",
+      }),
+      bevezeto: szoveg("Bevezető", { kotelezo: true, tobbsoros: true, sugo: FOOLDAL_JELOLOK_SUGO }),
+      kiemelesek: fields.array(fields.text({ label: "Sor" }), {
+        label: "Kiemelések (jobb oldalt, soronként; mobilon nem látszik)",
+        itemLabel: (p) => p.value || "Sor",
+      }),
+      video: fields.file({
+        label: "Videó",
+        description:
+          "MP4, legfeljebb kb. 10 MB, hang nélkül, ismétlődve játszik. Videó nélkül helykitöltő látszik.",
+        directory: "public/video",
+        publicPath: "/video/",
+      }),
+      poster: fields.image({
+        label: "Állókép (a videó első kockája)",
+        description: "Ez látszik a videó betöltéséig, és helyette, ha a látogató kikapcsolta a mozgást. Fekvő, JPG.",
+        directory: "public/video",
+        publicPath: "/video/",
+      }),
+      felirat: szoveg("Képaláírás (a videó alatt)"),
+    },
+    { label: "Nyitókép (hero)" },
+  ),
+  gyorsInfo: fields.object(
+    {
+      cimke: szoveg("Címke", { kotelezo: true }),
+      gyikCim: szoveg("A kérdések blokk címe", { kotelezo: true }),
+    },
+    { label: "Gyors infó", description: "A négy cella adatai a beállításokból, telepítésekből, árakból és versenyekből jönnek." },
+  ),
+  tavak: fields.object(
+    {
+      cimke: szoveg("Címke", { kotelezo: true }),
+      cim: szoveg("Cím", { kotelezo: true, sugo: FOOLDAL_JELOLOK_SUGO }),
+      bevezeto: szoveg("Bevezető", { tobbsoros: true, sugo: FOOLDAL_JELOLOK_SUGO }),
+    },
+    {
+      label: "Tavaink",
+      description:
+        "A tények (alapítás, tavak száma, terület, távolság) és a tavak listája számolódik; a légifotó a Tavak oldalról jön majd.",
+    },
+  ),
+  miertNalunk: fields.object(
+    {
+      cimke: szoveg("Címke", { kotelezo: true }),
+      cim: szoveg("Cím", { kotelezo: true }),
+      igeretek: fields.array(
+        fields.object({
+          cim: szoveg("Cím (pont nélkül, a pontot a kód teszi ki)", { kotelezo: true }),
+          szoveg: szoveg("Szöveg", { kotelezo: true, tobbsoros: true, sugo: FOOLDAL_JELOLOK_SUGO }),
+          linkSzoveg: szoveg("Link szövege"),
+          link: szoveg("Link címe (pl. /arak)"),
+        }),
+        { label: "Ígéretek", itemLabel: (p) => p.fields.cim.value || "Ígéret" },
+      ),
+      szolgaltatasokCim: szoveg("A szolgáltatások címe", { kotelezo: true }),
+      szolgaltatasok: fields.array(
+        fields.object({
+          ikon: fields.select({
+            label: "Ikon",
+            options: [
+              { label: "Sátor", value: "sator" },
+              { label: "Áram", value: "aram" },
+              { label: "Zuhany", value: "zuhany" },
+              { label: "WC", value: "wc" },
+              { label: "Büfé", value: "bufe" },
+              { label: "Vendégház", value: "vendeghaz" },
+              { label: "Halőrház", value: "halorhaz" },
+              { label: "Lakókocsi", value: "lakokocsi" },
+              { label: "Horgászhely", value: "horgaszhely" },
+              { label: "Parkoló", value: "parkolo" },
+              { label: "Elsősegély", value: "elsosegely" },
+              { label: "Információ", value: "info" },
+            ],
+            defaultValue: "sator",
+          }),
+          cim: szoveg("Cím", { kotelezo: true }),
+          szoveg: szoveg("Egy sor alatta"),
+        }),
+        { label: "Szolgáltatások (ikonnal)", itemLabel: (p) => p.fields.cim.value || "Szolgáltatás" },
+      ),
+    },
+    { label: "Miért nálunk" },
+  ),
+  szallas: fields.object(
+    {
+      cimke: szoveg("Címke", { kotelezo: true }),
+      cim: szoveg("Cím", { kotelezo: true }),
+      bevezeto: szoveg("Bevezető", { tobbsoros: true }),
+    },
+    {
+      label: "Szállás",
+      description: "A szállástípusok és áraik az Árlistából, a fotók: Oldalak → Szállás → Főoldali fotók.",
+    },
+  ),
+  cta: fields.object(
+    {
+      cim: szoveg("Cím", { kotelezo: true }),
+      bevezeto: szoveg("Bevezető", { tobbsoros: true }),
+      terkepFelirat: szoveg("A térkép alatti sor"),
+    },
+    { label: "Mikor jössz? (zöld szakasz)", description: "A nyitvatartás, a telefon és a megközelítés a beállításokból jön." },
+  ),
+  blog: fields.object(
+    { cimke: szoveg("Címke", { kotelezo: true }), cim: szoveg("Cím", { kotelezo: true }) },
+    { label: "Blog", description: "A bejegyzések a Tartalom → Blog-ból jönnek." },
+  ),
+  tamogatas: fields.object(
+    {
+      cimke: szoveg("Címke", { kotelezo: true }),
+      cim: szoveg("Cím", { kotelezo: true }),
+      szoveg: szoveg("Szöveg", { tobbsoros: true }),
+    },
+    { label: "Támogatás (1%)", description: "Az adószám: Webhely → Elérhetőség és nyitvatartás." },
+  ),
+};
+
 /** Telepítések (/telepitesek). */
 const telepitesekOldalMezok = {
   fejlec: fejlecMezok(),
@@ -346,7 +474,7 @@ export default config({
         }),
         szlogen: fields.text({
           label: "Szlogen",
-          description: "A főoldal nagy címe és a lábléc.",
+          description: "A főoldal nagy sora (nem H1, az a Főoldal → Nyitókép) és a lábléc. Az utolsó két szó nem válik el.",
           validation: { isRequired: true },
         }),
         leiras: fields.text({
@@ -365,6 +493,7 @@ export default config({
         instagram: fields.url({ label: "Instagram" }),
         labjegyzet: fields.text({
           label: "Lábjegyzet (lábléc alja)",
+          description: "Üresen elmarad.",
           multiline: true,
         }),
       },
@@ -379,8 +508,20 @@ export default config({
         email: fields.text({ label: "E-mail", validation: { isRequired: true } }),
         cim: fields.text({ label: "Cím", validation: { isRequired: true } }),
         telepules: fields.text({ label: "Település", validation: { isRequired: true } }),
+        tavolsag: fields.object(
+          {
+            km: fields.number({ label: "Km", validation: { isRequired: true, min: 0 } }),
+            honnan: fields.text({ label: "Honnan (ragozva: „Harkánytól”)", validation: { isRequired: true } }),
+          },
+          {
+            label: "Távolság",
+            description:
+              "Egy helyen: „Harkánytól 4 km”. A szövegekben a {távolság} jelölő; a főoldal Tavaink-tényei és az „Útvonal” sor is innen.",
+          },
+        ),
         megkozelites: fields.text({
           label: "Megközelítés",
+          description: "Jelölő: {távolság} („Harkánytól 4 km”, a fenti mezőből).",
           multiline: true,
           validation: { isRequired: true },
         }),
@@ -591,9 +732,9 @@ export default config({
       },
     }),
 
-    // Oldalanként külön singleton (Norman, 2026. 11. 18.). Egyelőre csak a SEO-mezők;
-    // a fejlécek és a szakaszszövegek a véglegesítés 4. körében kerülnek ide.
-    fooldal: oldalSingleton("Főoldal", "fooldal"),
+    // Oldalanként külön singleton (Norman, 2026. 11. 18.), a SEO-mezők mellett az oldal
+    // fejlécével és szakaszszövegeivel (véglegesítés 4. kör).
+    fooldal: oldalSingleton("Főoldal", "fooldal", fooldalMezok),
     arakOldal: oldalSingleton("Jegyek és árak", "arak-oldal", arakOldalMezok),
     telepitesekOldal: oldalSingleton("Telepítések", "telepitesek-oldal", telepitesekOldalMezok),
     versenyekOldal: oldalSingleton("Versenyek", "versenyek-oldal", versenyekOldalMezok),
