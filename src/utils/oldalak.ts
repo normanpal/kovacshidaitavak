@@ -14,6 +14,8 @@ export const OLDALAK = [
   { kulcs: "telepitesekOldal", mappa: "telepitesek-oldal", utvonal: "/telepitesek", fajl: "index.json" },
   { kulcs: "versenyekOldal", mappa: "versenyek-oldal", utvonal: "/versenyek", fajl: "index.json" },
   { kulcs: "blogOldal", mappa: "blog-oldal", utvonal: "/blog", fajl: "index.json" },
+  { kulcs: "adatvedelemOldal", mappa: "adatvedelem-oldal", utvonal: "/adatvedelem", fajl: "index.md" },
+  { kulcs: "impresszumOldal", mappa: "impresszum-oldal", utvonal: "/impresszum", fajl: "index.json" },
   { kulcs: "nemTalalhato", mappa: "nem-talalhato", utvonal: "/404", fajl: "index.json" },
 ] as const;
 

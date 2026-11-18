@@ -1,0 +1,55 @@
+{
+  "seo": {
+    "cim": "Impresszum",
+    "leiras": "A BCM Kovácshida Horgászegyesület és a kovacshidaitavak.hu weboldal adatai: elérhetőség, szolgáltatók.",
+    "kep": null,
+    "noindex": false
+  },
+  "fejlec": {
+    "cimke": "Információk · Impresszum",
+    "cim": "Impresszum",
+    "bevezeto": "Az egyesület és a weboldal adatai."
+  },
+  "modositva": null,
+  "blokkok": [
+    {
+      "cim": "Az egyesület",
+      "sorok": [
+        { "cimke": "Név", "ertek": "[BCM Kovácshida Horgászegyesület – hivatalos név]" },
+        { "cimke": "Székhely", "ertek": "[cím]" },
+        { "cimke": "Nyilvántartási szám", "ertek": "[…]" },
+        { "cimke": "Adószám", "ertek": "{adószám}" },
+        { "cimke": "Képviseli", "ertek": "[név, tisztség]" }
+      ],
+      "szoveg": ""
+    },
+    {
+      "cim": "Elérhetőség",
+      "sorok": [
+        { "cimke": "Halőrház", "ertek": "{telefon}" },
+        { "cimke": "E-mail", "ertek": "{e-mail}" },
+        { "cimke": "Cím", "ertek": "{cím}" }
+      ],
+      "szoveg": ""
+    },
+    {
+      "cim": "Szolgáltatók",
+      "sorok": [
+        { "cimke": "E-mail-tárhely, domain", "ertek": "MediaCenter – [cégnév, cím, elérhetőség]" },
+        { "cimke": "Tárhely, közzététel", "ertek": "Cloudflare, Inc. – [cím, elérhetőség]" },
+        { "cimke": "Forráskód, fejlesztés", "ertek": "GitHub, Inc. – [cím, elérhetőség]" }
+      ],
+      "szoveg": ""
+    },
+    {
+      "cim": "Felelősség",
+      "sorok": [],
+      "szoveg": "Az egyesület csak ezen a honlapon közölt adatokért vállal felelősséget."
+    },
+    {
+      "cim": "Fotók és szövegek",
+      "sorok": [],
+      "szoveg": "[A fotók szerzői / forrás; a szövegek és képek felhasználása csak engedéllyel.]"
+    }
+  ]
+}

@@ -4,5 +4,13 @@
     "leiras": "Ez az oldal nem létezik.",
     "kep": null,
     "noindex": true
-  }
+  },
+  "cim": "Ez a part üres.",
+  "szoveg": "Az oldal, amit keresel, nincs itt – lehet, hogy elköltözött a régi weboldalról. Innen biztosan továbbjutsz:",
+  "linkek": [
+    { "cim": "Főoldal", "szoveg": "Komoly horgászat. Valódi vizek.", "link": "/" },
+    { "cim": "Jegyek és árak", "szoveg": "Napijegy, éjszakai jegy, engedélyek.", "link": "/arak" },
+    { "cim": "Tavak", "szoveg": "Szödönyi-tó, Kertalja-tó, Új-tó.", "link": "/tavak" },
+    { "cim": "Blog", "szoveg": "Hírek, telepítések, fogások.", "link": "/blog" }
+  ]
 }

@@ -533,6 +533,45 @@ const egyesuletOldal = defineCollection({
     }),
 });
 
+/** Üres dátummező (Keystatic: null) = nincs megadva; az oldalon narancs helykitöltő. */
+const datumOpt = z.preprocess(nincs, datum.optional());
+
+/**
+ * Adatvédelem (/adatvedelem) – keystatic.config.tsx: adatvedelemOldal. Markdown-törzsű
+ * singleton (src/content/adatvedelem-oldal/index.md): a törzs a tájékoztató, Címsor 2 = szakasz.
+ */
+const adatvedelemOldal = defineCollection({
+  loader: glob({ pattern: "index.md", base: "./src/content/adatvedelem-oldal" }),
+  schema: ({ image }) =>
+    z.object({ seo: seo(image), fejlec, hatalyos: datumOpt, modositva: datumOpt }),
+});
+
+/**
+ * Impresszum (/impresszum) – keystatic.config.tsx: impresszumMezok. Blokkok: cím, és adatsorok
+ * (címke + érték) vagy egy rövid szöveg. Az értékben jelölők: {adószám}, {telefon}, {e-mail},
+ * {cím} (Beállítások).
+ */
+const impresszumMezok = () => ({
+  fejlec,
+  modositva: datumOpt,
+  blokkok: z
+    .array(
+      z.object({
+        cim: z.string(),
+        sorok: z.array(z.object({ cimke: z.string(), ertek: z.string() })).default([]),
+        szoveg: szovegOpt,
+      }),
+    )
+    .default([]),
+});
+
+/** 404 – keystatic.config.tsx: nemTalalhatoMezok. A „404” és a halőrház sora a kódban. */
+const nemTalalhatoMezok = () => ({
+  cim: z.string(),
+  szoveg: szovegOpt,
+  linkek: z.array(z.object({ cim: z.string(), szoveg: szovegOpt, link: z.string() })).max(4).default([]),
+});
+
 /**
  * A vezetőség és a halőr (Egyesület). Csak a hozzájárulással megjelölt személy jelenik meg
  * (GDPR; alapérték: nem). Mappánkénti: <slug>/index.yaml, a portré mellette.
@@ -577,7 +616,9 @@ export const collections = {
   telepitesekOldal: oldalSingleton("telepitesek-oldal", telepitesekOldalMezok),
   versenyekOldal: oldalSingleton("versenyek-oldal", versenyekOldalMezok),
   blogOldal: oldalSingleton("blog-oldal", blogOldalMezok),
-  nemTalalhato: oldalSingleton("nem-talalhato"),
+  nemTalalhato: oldalSingleton("nem-talalhato", nemTalalhatoMezok),
+  impresszumOldal: oldalSingleton("impresszum-oldal", impresszumMezok),
+  adatvedelemOldal,
   beallitasok,
   arlista,
   foglalasok,

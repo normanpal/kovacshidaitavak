@@ -409,6 +409,79 @@ const egyesuletOldal = singleton({
   },
 });
 
+const HELYKITOLTO_SUGO = "A „[…]” szögletes zárójeles szöveg narancsszínnel látszik (pontosítandó).";
+
+/**
+ * Adatvédelem (/adatvedelem): src/content/adatvedelem-oldal/index.md – a frontmatterben a
+ * fejléc és a dátumok, a törzsben a tájékoztató (formázott szöveg).
+ */
+const adatvedelemOldal = singleton({
+  label: "Adatvédelem",
+  path: "src/content/adatvedelem-oldal/",
+  format: { contentField: "szoveg" },
+  schema: {
+    seo: seoMezok(),
+    fejlec: fejlecMezok(),
+    hatalyos: fields.date({
+      label: "Hatályos",
+      description: "A tájékoztató hatálybalépése. Üresen az oldalon narancs „[dátum]” áll.",
+    }),
+    modositva: fields.date({
+      label: "Módosítva",
+      description: "Az utolsó módosítás napja. Üresen az oldalon narancs „[dátum]” áll.",
+    }),
+    szoveg: fields.markdoc({
+      label: "Szöveg",
+      description: `Címsor 2 = szakasz („Ki kezeli az adatokat?”). ${HELYKITOLTO_SUGO}`,
+      extension: "md",
+    }),
+  },
+});
+
+/** Az Impresszum értékeiben használható jelölők (Beállítások → Elérhetőség). */
+const IMPRESSZUM_JELOLOK_SUGO =
+  "Jelölők: {adószám}, {telefon} (a halőrház), {e-mail}, {cím} – a Beállításokból, így csak ott kell átírni.";
+
+/** Impresszum (/impresszum): blokkok, mindegyikben adatsorok vagy egy rövid szöveg. */
+const impresszumMezok = {
+  fejlec: fejlecMezok(),
+  modositva: fields.date({
+    label: "Módosítva",
+    description: "Az utolsó módosítás napja. Üresen az oldalon narancs „[dátum]” áll.",
+  }),
+  blokkok: fields.array(
+    fields.object({
+      cim: szoveg("Blokk címe", { kotelezo: true }),
+      sorok: fields.array(
+        fields.object({
+          cimke: szoveg("Címke", { kotelezo: true }),
+          ertek: szoveg("Érték", { kotelezo: true, sugo: `${IMPRESSZUM_JELOLOK_SUGO} ${HELYKITOLTO_SUGO}` }),
+        }),
+        { label: "Adatsorok", itemLabel: (p) => p.fields.cimke.value || "Sor" },
+      ),
+      szoveg: szoveg("Szöveg", {
+        tobbsoros: true,
+        sugo: `Adatsorok helyett vagy alattuk, egy rövid bekezdés. ${HELYKITOLTO_SUGO}`,
+      }),
+    }),
+    { label: "Blokkok", itemLabel: (p) => p.fields.cim.value || "Blokk" },
+  ),
+};
+
+/** 404: a „404” szám és a halőrház sora a kódban (a telefonszám a Beállításokból). */
+const nemTalalhatoMezok = {
+  cim: szoveg("Cím (H1)", { kotelezo: true }),
+  szoveg: szoveg("Szöveg", { tobbsoros: true, sugo: "A régi weboldalról érkezőknek, a linkek fölött." }),
+  linkek: fields.array(
+    fields.object({
+      cim: szoveg("Link szövege", { kotelezo: true }),
+      szoveg: szoveg("Egy mondat alatta"),
+      link: szoveg("Cél (pl. /arak)", { kotelezo: true }),
+    }),
+    { label: "Linkek (legfeljebb 4)", itemLabel: (p) => p.fields.cim.value || "Link", validation: { length: { max: 4 } } },
+  ),
+};
+
 /** A GYIK-válaszok jelölői (src/utils/meta.ts: gyikJelolok). */
 const GYIK_JELOLOK_SUGO =
   "Jelölők a válaszban: {ár} = a legolcsóbb napijegy, {fizetés} = Elérhetőség → Fizetés, {telefon}, {távolság}, {megközelítés} = Elérhetőség → Megközelítés mondata, a megközelítés-sorok a címkéjükkel kisbetűvel (pl. {parkolás}, {pécs felől}), {éjszaka} = tavanként az éjszakai horgászat (Tavak), {sátrazás}, {áram}, {foglalás} = a Szállás oldal Sátrazás / Lakókocsi és áram bevezetője és a Foglalás címe, továbbá {alapítás éve}, {tavak száma}. Más kapcsos zárójeles szöveg nem jelenik meg (a build figyelmeztet). A „[Helykitöltő …]” narancsszínnel látszik.";
@@ -647,6 +720,8 @@ export default config({
         "kapcsolatOldal",
         "gyikOldal",
         "egyesuletOldal",
+        "adatvedelemOldal",
+        "impresszumOldal",
         "nemTalalhato",
       ],
       Tartalom: ["blog", "telepitesek", "versenyek", "tavak", "gyik", "oldalak", "szemelyek"],
@@ -997,7 +1072,9 @@ export default config({
     telepitesekOldal: oldalSingleton("Telepítések", "telepitesek-oldal", telepitesekOldalMezok),
     versenyekOldal: oldalSingleton("Versenyek", "versenyek-oldal", versenyekOldalMezok),
     blogOldal: oldalSingleton("Blog (lista)", "blog-oldal", blogOldalMezok),
-    nemTalalhato: oldalSingleton("404 – nem található", "nem-talalhato"),
+    adatvedelemOldal,
+    impresszumOldal: oldalSingleton("Impresszum", "impresszum-oldal", impresszumMezok),
+    nemTalalhato: oldalSingleton("404 – nem található", "nem-talalhato", nemTalalhatoMezok),
   },
 
   collections: {

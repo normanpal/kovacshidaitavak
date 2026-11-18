@@ -214,8 +214,15 @@ Terv és körök: `docs/BCM_veglegesites.md`.
 - **Frissítési teendő:** Astro-frissítéskor a sharp verzióját is igazítani kell. Ehhez nézd meg, melyik sharp-verziót használja az Astro (`node_modules/astro/package.json`), és ahhoz igazítsd a `package.json`-ban lévő `sharp`-ot (most `~0.35.5`). Utána építsd újra a megosztási képeket: `astro build`, majd nézd meg a `dist/client/megosztas/` mappát.
 - **2. kör (felmérés) – kész** (2026. 11. 18.; Norman döntései: `b0002f2`): `docs/BCM_felmeres_beegetett.md` – metaadat-tábla, `public/` és konfiguráció, oldalanként a beégetett tételek besorolva (CMS / felület / számolt) javasolt mezővel, a `bcm.ts` állandói, Keystatic-vázlat oldalanként külön singletonnal (`ui.navigation`: Webhely · Oldalak · Tartalom · Árak és szállás), a még meg nem épült oldalak mezőivel együtt; 10 talált ellentmondás és 8 döntendő kérdés (9. pont). Kód nem változott. Következő: a 3. kör (Webhely + SEO) Norman döntései után. Ebben vannak Norman kiegészítései a Kapcsolat, Egyesület (vezetőség 4 fő + Halőr szakasz, mérföldkövek CMS), GYIK, Adatvédelem és Impresszum (MediaCenter, Cloudflare, GitHub) tervéhez is.
 
-## Adatvédelem, Impresszum, 404 (Norman, 2026. 11. 18.) – megtervezve, fejlesztésre vár
-Terv: `docs/BCM_adatvedelem_impresszum_404.md` (Figma `995:308`). Tisztázandók: `BCM_tisztazando.md` 31–32.
+## Adatvédelem, Impresszum, 404 (Norman, 2026. 11. 18.) – a véglegesítés 5. köre, folyamatban (I1 kész)
+Terv: `docs/BCM_adatvedelem_impresszum_404.md` (Figma `995:308`). Tisztázandók: `BCM_tisztazando.md` 31–32. Körök: I1 adat · I2 Adatvédelem + Impresszum oldal (új közös `InfoOldal.astro`, Norman jóváhagyta, csak Lumos-tokenekkel) · I3 404 · I4 végső ellenőrzés.
+
+- **I1 – adat: kész (2026. 11. 18.).**
+  - **`adatvedelemOldal`** singleton (Oldalak → Adatvédelem): `src/content/adatvedelem-oldal/index.md`, frontmatterben `seo`, `fejlec`, `hatalyos`, `modositva` (dátum, üresen narancs „[dátum]” lesz), a törzsben a tájékoztató Markdownban (Címsor 2 = szakasz). Szöveg a Figmából (`995:309`); a jogi részek „[…]” helykitöltők (tisztázandó 32.), valódi az alapállítás (nincs követő süti, analitika, hirdetési kód, űrlap; a térkép statikus kép), a Szállásfoglalás és a Külső oldalak mondata.
+  - **`impresszumOldal`** singleton (Oldalak → Impresszum): `index.json`, `fejlec`, `modositva`, `blokkok` [{cím, sorok [{címke, érték}], szöveg}]. Az értékben jelölők: `{adószám}`, `{telefon}`, `{e-mail}`, `{cím}` (Beállítások; a feloldás az I2-ben). Öt blokk a Figmából (`995:426`): Az egyesület (hivatalos adatok helykitöltők, tisztázandó 31.), Elérhetőség, Szolgáltatók (MediaCenter · Cloudflare, Inc. · GitHub, Inc., cím és elérhetőség helykitöltő), Felelősség, Fotók és szövegek.
+  - **`nemTalalhato`** bővítve: `cim`, `szoveg`, `linkek` (legfeljebb 4: Főoldal, Jegyek és árak, Tavak, Blog, egy-egy mondattal). A „404” és a halőrház sora a kódban (a szám a Beállításokból).
+  - `oldalak.ts`: `adatvedelemOldal` (/adatvedelem), `impresszumOldal` (/impresszum); Keystatic-navigáció: … Egyesület, Adatvédelem, Impresszum, 404.
+  - Ellenőrizve: `astro check` 0 hiba, `npm test` 40/40, a három Keystatic-űrlap betölt (blokkok, linkek, dátum, Markdown), a meglévő oldalak változatlanok (a térköz-ellenőrző: nincs hiba; az ismert 46/53 vágott sorok). Az `/adatvedelem` és az `/impresszum` még 404 (I2).
 
 ## Kapcsolat, Egyesület, GYIK (Norman, 2026. 11. 18.) – megtervezve, fejlesztésre vár
 Terv: `docs/BCM_kapcsolat_egyesulet_gyik.md` (Figma `990:308`: mindhárom oldal desktopon és mobilon, megjegyzések). Körök a doksi végén. Tisztázandók: `BCM_tisztazando.md` 25–30.
@@ -368,6 +375,7 @@ Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. 
 33. **Elnevezés:** `SzallasFo` › `--szallas-inset` → `--_szallas-inset` (csak a komponens használja, Lumos-konvenció a privát változóra).
 34. **Nyers térközök (68 db; főleg `Nav` 11, `HeroMain` 7, `CtaMain` 6, `Foglaltsag` 5):** ahol a legközelebbi `--space-*` legfeljebb 2 px-re van, cserélni; a többit listázni indoklással (pl. Figmához igazított eltolás).
 35. **`lumos-audit-props`** futtatása (még sosem futott): a találatok listája, javítás külön döntés után.
+35a. **Egy fejléc-minta (Norman, 2026. 11. 18.) – később, most nem:** a `SzabalyzatOldal` fejléce (címke, H1, bevezető, a vonal alatt dátum + Nyomtatás) álljon át az `InfoOldal.astro` közös fejlécére (Adatvédelem, Impresszum, I2), hogy egy fejléc-minta legyen a szabályzatokra és az információs oldalakra. A szabályzat saját része (tartalomjegyzék, fejezetek, záró blokk) marad.
 - **Szándékosan marad:** a csak egyszer használt alapértékek (`--letter-spacing-snug`, `--letter-spacing-tighter`, `--line-height-tight`) – a Lumos-skála része.
 - **Ellenőrzés:** minden oldal 375 és 1440 px-en előtte–utána képernyőképpel (eltérés ≤ 2 px), `astro check` 0, a build hibátlan, állapotdoksi.
 
