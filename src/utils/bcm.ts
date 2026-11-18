@@ -130,11 +130,8 @@ export async function megkozelites() {
   return jelolok(b.megkozelites, { távolság: tavolsagSzoveg(b.tavolsag) }, "Elérhetőség → Megközelítés");
 }
 
-/**
- * Keeps the last two words of a short, large line together (slogan, H1, display lines,
- * H2s; Norman, 4d): the last space becomes a no-break space. Not for running text.
- */
-export const nemTor = (s: string) => s.trim().replace(/\s+(\S+)$/, " $1");
+/** Keeps a short last word pair of a large line together: src/utils/nemtor.ts. */
+export { nemTor } from "./nemtor.ts";
 
 /* Opening hours */
 
