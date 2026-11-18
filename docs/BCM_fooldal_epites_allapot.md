@@ -170,7 +170,9 @@ Terv: `docs/BCM_blog_oldal.md` (Figma `972:306`: lista, bejegyzés galériával 
 - **Hátra a Blogból:** a végső ellenőrzés (billentyűzet, JS nélkül, sitemap) a körökben megvolt; a régi URL-ek átirányítása (`_redirects`) a webstratégia szerint, külön.
 
 ## VÉGLEGESÍTÉS – minden tartalom és metaadat a CMS-ből (Norman, 2026. 11. 18.) – a következő fejlesztési szakasz
-Terv és körök: `docs/BCM_veglegesites.md`. Ebben vannak Norman kiegészítései a Kapcsolat, Egyesület (vezetőség 4 fő + Halőr szakasz, mérföldkövek CMS), GYIK, Adatvédelem és Impresszum (MediaCenter, Cloudflare, GitHub) tervéhez is.
+Terv és körök: `docs/BCM_veglegesites.md`.
+- **1. kör (50–51) – kész** (`7f9e6f4`, lásd lent „Javítások 50–51”).
+- **2. kör (felmérés) – kész, döntésre vár** (2026. 11. 18.): `docs/BCM_felmeres_beegetett.md` – metaadat-tábla, `public/` és konfiguráció, oldalanként a beégetett tételek besorolva (CMS / felület / számolt) javasolt mezővel, a `bcm.ts` állandói, Keystatic-vázlat oldalanként külön singletonnal (`ui.navigation`: Webhely · Oldalak · Tartalom · Árak és szállás), a még meg nem épült oldalak mezőivel együtt; 10 talált ellentmondás és 8 döntendő kérdés (9. pont). Kód nem változott. Következő: a 3. kör (Webhely + SEO) Norman döntései után. Ebben vannak Norman kiegészítései a Kapcsolat, Egyesület (vezetőség 4 fő + Halőr szakasz, mérföldkövek CMS), GYIK, Adatvédelem és Impresszum (MediaCenter, Cloudflare, GitHub) tervéhez is.
 
 ## Adatvédelem, Impresszum, 404 (Norman, 2026. 11. 18.) – megtervezve, fejlesztésre vár
 Terv: `docs/BCM_adatvedelem_impresszum_404.md` (Figma `995:308`). Tisztázandók: `BCM_tisztazando.md` 31–32.
