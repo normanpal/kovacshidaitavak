@@ -1,24 +1,110 @@
 ---
-import { oldalMeta } from "@/utils/meta.ts";
+/**
+ * 404 (docs/BCM_adatvedelem_impresszum_404.md; Figma 995:552, mobile 996:479).
+ * Oldalak → 404: the title, one sentence for visitors from the old site, and up to four
+ * links with a sentence each. The big „404” and the halőrház line are fixed here; the
+ * phone number comes from Beállítások. The nav marks no item (none points here).
+ */
+import { oldal, oldalMeta } from "@/utils/meta.ts";
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
-import Heading from "@/components/typography/Heading.astro";
-import Paragraph from "@/components/typography/Paragraph.astro";
-import ButtonWrapper from "@/components/wrapper/ButtonWrapper.astro";
-import Button from "@/components/Button.astro";
-import ContentWrapper from "@/components/wrapper/ContentWrapper.astro";
+import { beallitasok, nemTor, telHref } from "@/utils/bcm.ts";
+
+const [lap, { telefon }] = await Promise.all([oldal("nemTalalhato"), beallitasok()]);
 ---
 
 <Layout {...await oldalMeta("nemTalalhato")}>
-  <Section paddingTop="large" paddingBottom="large" class="flex-grow">
-    <ContentWrapper>
-      <Heading variant="h2" tag="h1" maxWidth={20}>Ez az oldal nem létezik</Heading>
-      <Paragraph variant="large" maxWidth={45}>
-        Lehet, hogy elköltözött, vagy elavult a link, ami ide hozott.
-      </Paragraph>
-      <ButtonWrapper>
-        <Button element="link" href="/">Vissza a főoldalra</Button>
-      </ButtonWrapper>
-    </ContentWrapper>
+  <Section paddingTop="large" paddingBottom="large" aria-labelledby="nem-talalhato-cim">
+    <div class="nem-talalhato">
+      <p class="nem-talalhato_szam text-style-number-xl" aria-hidden="true">404</p>
+      <h1 class="nem-talalhato_cim text-style-h1" id="nem-talalhato-cim">{nemTor(lap.cim)}</h1>
+      {lap.szoveg && <p class="nem-talalhato_szoveg">{lap.szoveg}</p>}
+
+      {lap.linkek.length > 0 && (
+        <ul class="nem-talalhato_linkek" role="list" style={`--_db: ${lap.linkek.length}`}>
+          {lap.linkek.map((l) => (
+            <li class="nem-talalhato_cella">
+              <a class="nem-talalhato_link text-style-h5" href={l.link}>
+                {l.cim} <span class="arrow" aria-hidden="true">→</span>
+              </a>
+              {l.szoveg && <p class="nem-talalhato_mondat text-style-small">{l.szoveg}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {telefon && (
+        <p class="nem-talalhato_halor text-style-small">
+          Kérdésed van? Halőrház: <a class="link" href={telHref(telefon)}>{telefon}</a>
+        </p>
+      )}
+    </div>
   </Section>
 </Layout>
+
+<style is:global>
+  @layer components {
+    .nem-talalhato {
+      width: 100%;
+    }
+
+    /* The big number, then the H1 (design: 80 px apart at 1440). */
+    .nem-talalhato_cim {
+      margin-top: var(--space-8);
+    }
+
+    /* Title → text: the shared title gap (29.). */
+    .nem-talalhato_szoveg {
+      max-width: 40rem;
+      margin-top: var(--title-gap);
+    }
+
+    /* Links: a dark line above, light lines between and below; from 64rem side by side,
+       one column each, with light lines between them (design); at 768 four columns are
+       too narrow („Jegyek és / árak”), so rows as on phones. */
+    .nem-talalhato_linkek {
+      display: grid;
+      margin-top: var(--space-7);
+      border-top: var(--border-width) solid currentcolor;
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(var(--_db), minmax(0, 1fr));
+        border-bottom: var(--border-width) solid var(--border);
+      }
+    }
+
+    .nem-talalhato_cella {
+      padding-block: var(--space-4);
+      border-bottom: var(--border-width) solid var(--border);
+      @media (width >= 64rem) {
+        padding: var(--space-5) var(--space-4) var(--space-6);
+        border-bottom: 0;
+        & + & {
+          border-inline-start: var(--border-width) solid var(--border);
+        }
+        &:first-child {
+          padding-inline-start: 0;
+        }
+      }
+    }
+
+    .nem-talalhato_link {
+      text-decoration: none;
+      @media (hover: hover) {
+        &:hover {
+          text-decoration: underline;
+          text-decoration-thickness: var(--border-width);
+          text-underline-offset: 0.15em;
+        }
+      }
+    }
+
+    /* Link → its sentence: the small title gap (29.). */
+    .nem-talalhato_mondat {
+      margin-top: var(--title-gap-small);
+    }
+
+    .nem-talalhato_halor {
+      margin-top: var(--space-5);
+    }
+  }
+</style>
