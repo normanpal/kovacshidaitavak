@@ -253,6 +253,8 @@ const beallitasok = defineCollection({
       })
       .optional(),
     tagfelveteliDij: z.number().int().nonnegative(),
+    // Az Egyesület „Számok” sora; üresen a cella elmarad.
+    tagokSzama: z.preprocess(nincs, z.number().int().positive().optional()),
     // Az Árak oldalon: „Minden ár bruttó. Frissítve: [dátum].”
     arakFrissitve: datum,
     horgaszidoNappal: z.string(),
@@ -497,6 +499,60 @@ const gyik = defineCollection({
   }),
 });
 
+/**
+ * Egyesület (/egyesulet) – keystatic.config.tsx: egyesuletOldal. Az egyetlen Markdown-törzsű
+ * oldal-singleton (src/content/egyesulet-oldal/index.md): a törzs a történet szövege.
+ */
+const egyesuletOldal = defineCollection({
+  loader: glob({ pattern: "index.md", base: "./src/content/egyesulet-oldal" }),
+  schema: ({ image }) =>
+    z.object({
+      seo: seo(image),
+      fejlec,
+      szamok: z.object({ alapitas: z.string(), tavak: z.string(), tagok: z.string() }),
+      tortenet: z.object({
+        cimke: z.string(),
+        cim: z.string(),
+        archivKep: z.preprocess(nincs, image().optional()),
+        archivFelirat: szovegOpt,
+      }),
+      merfoldkovek: z
+        .object({
+          cimke: z.string(),
+          lista: z.array(z.object({ ev: z.number().int(), szoveg: z.string() })).default([]),
+        })
+        .transform((m) => ({ ...m, lista: [...m.lista].sort((a, b) => a.ev - b.ev) })),
+      tagsag: z.object({ cimke: z.string(), cim: z.string(), bevezeto: szovegOpt, dijCimke: z.string() }),
+      vezetoseg: z.object({ cimke: z.string(), cim: z.string() }),
+      halor: z.object({ cimke: z.string(), cim: z.string(), szoveg: szovegOpt, gomb: z.string() }),
+      dokumentumok: z.object({
+        cimke: z.string(),
+        egySzazalek: z.string(),
+        impresszumLeiras: szovegOpt,
+      }),
+    }),
+});
+
+/**
+ * A vezetőség és a halőr (Egyesület). Csak a hozzájárulással megjelölt személy jelenik meg
+ * (GDPR; alapérték: nem). Mappánkénti: <slug>/index.yaml, a portré mellette.
+ */
+export const SZEMELY_CSOPORTOK = ["vezetoseg", "halor"] as const;
+const szemelyek = defineCollection({
+  loader: glob({ pattern: "*/index.yaml", base: "./src/content/szemelyek" }),
+  schema: ({ image }) =>
+    z.object({
+      pozicio: z.string(),
+      nev: z.string(),
+      telefon: szovegOpt,
+      email: szovegOpt,
+      portre: z.preprocess(nincs, image().optional()),
+      csoport: z.enum(SZEMELY_CSOPORTOK),
+      sorrend: z.number().int(),
+      hozzajarulas: z.boolean().default(false),
+    }),
+});
+
 const oldalak = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/oldalak" }),
   schema: ({ image }) =>
@@ -532,4 +588,6 @@ export const collections = {
   blog,
   gyik,
   oldalak,
+  egyesuletOldal,
+  szemelyek,
 };

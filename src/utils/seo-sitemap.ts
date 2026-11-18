@@ -1,7 +1,7 @@
 /**
  * Routes hidden by the CMS (`seo.noindex` in a page singleton), for the sitemap filter in
  * astro.config. The config runs before the content layer, so this reads the singleton
- * files directly (JSON, or the Szállás YAML) instead of using astro:content.
+ * files directly (JSON, or YAML: the Szállás file and the Egyesület Markdown frontmatter) instead of using astro:content.
  */
 import { readFileSync } from "node:fs";
 import { OLDALAK } from "./oldalak.ts";

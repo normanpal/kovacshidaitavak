@@ -319,6 +319,96 @@ const gyikOldalMezok = {
   ),
 };
 
+/**
+ * Egyesület (/egyesulet): src/content/egyesulet-oldal/index.md – a frontmatterben a mezők,
+ * a törzsben a történet (formázott szöveg). A számok, a díj, az adószám és a személyek
+ * máshonnan jönnek (Beállítások, Tavak, Személyek).
+ */
+const egyesuletOldal = singleton({
+  label: "Egyesület",
+  path: "src/content/egyesulet-oldal/",
+  format: { contentField: "tortenetSzoveg" },
+  schema: {
+    seo: seoMezok(),
+    fejlec: fejlecMezok({ cimSugo: `A címben és a bevezetőben is. ${SEO_JELOLOK_SUGO}` }),
+    szamok: fields.object(
+      {
+        alapitas: szoveg("Az alapítás éve alatt", { kotelezo: true }),
+        tavak: szoveg("A tavak száma alatt (a terület számolt, pl. „tó, 28,4 ha”)", { kotelezo: true }),
+        tagok: szoveg("A tagok száma alatt", { kotelezo: true }),
+      },
+      {
+        label: "Számok – feliratok",
+        description:
+          "A számok: alapítás éve (Webhely), tavak és összterület (Tavak), tagok száma (Beállítások; üresen a cella elmarad). A negyedik cella számolt: 2027 előtt „50 · év 2027-ben”, utána „[eltelt évek] · éve”.",
+      },
+    ),
+    tortenet: fields.object(
+      {
+        cimke: szoveg("Címke", { kotelezo: true }),
+        cim: szoveg("Cím (H2)", { kotelezo: true }),
+        archivKep: fields.image({ label: "Archív fotó", description: "Opcionális; kifutó kép a történet mellett." }),
+        archivFelirat: szoveg("Az archív fotó képaláírása", { sugo: "Honnan, kik láthatók." }),
+      },
+      { label: "Történet", description: "A történet szövege lent: „Történet – szöveg”." },
+    ),
+    merfoldkovek: fields.object(
+      {
+        cimke: szoveg("Címke", { kotelezo: true }),
+        lista: fields.array(
+          fields.object({
+            ev: fields.integer({ label: "Év", validation: { isRequired: true } }),
+            szoveg: szoveg("Egy mondat", { kotelezo: true }),
+          }),
+          {
+            label: "Mérföldkövek",
+            description: "Év szerint rendezve jelenik meg. Desktopon soronként 6 hasáb, a 7. új sorba kerül.",
+            itemLabel: (p) => `${p.fields.ev.value ?? "?"} – ${p.fields.szoveg.value}`,
+          },
+        ),
+      },
+      { label: "Mérföldkövek" },
+    ),
+    tagsag: fields.object(
+      {
+        cimke: szoveg("Címke", { kotelezo: true }),
+        cim: szoveg("Cím", { kotelezo: true }),
+        bevezeto: szoveg("Bevezető", { tobbsoros: true }),
+        dijCimke: szoveg("A díj felirata", { kotelezo: true, sugo: "Az összeg: Beállítások → Új tagfelvételi díj." }),
+      },
+      { label: "Tagság (erdőzöld szakasz)" },
+    ),
+    vezetoseg: fields.object(
+      { cimke: szoveg("Címke", { kotelezo: true }), cim: szoveg("Cím (H2)", { kotelezo: true }) },
+      { label: "Vezetőség", description: "A személyek: Tartalom → Személyek (csoport: vezetőség)." },
+    ),
+    halor: fields.object(
+      {
+        cimke: szoveg("Címke", { kotelezo: true }),
+        cim: szoveg("Cím (H2)", { kotelezo: true }),
+        szoveg: szoveg("Mondat az adatok alatt", { tobbsoros: true }),
+        gomb: szoveg("Gomb felirata", {
+          kotelezo: true,
+          sugo: "A gomb a halőr saját számát hívja; ha az üres, a halőrházét.",
+        }),
+      },
+      { label: "Halőr", description: "A személy: Tartalom → Személyek (csoport: halőr)." },
+    ),
+    dokumentumok: fields.object(
+      {
+        cimke: szoveg("Címke", { kotelezo: true }),
+        egySzazalek: szoveg("Az adó 1%-a sor címe", { kotelezo: true, sugo: "Az adószám: Beállítások." }),
+        impresszumLeiras: szoveg("Az Impresszum sor leírása"),
+      },
+      {
+        label: "Dokumentumok és adatok",
+        description: "A szabályzatok címe és leírása: Tartalom → Szabályzatok.",
+      },
+    ),
+    tortenetSzoveg: fields.markdoc({ label: "Történet – szöveg", extension: "md" }),
+  },
+});
+
 /** A GYIK-válaszok jelölői (src/utils/meta.ts: gyikJelolok). */
 const GYIK_JELOLOK_SUGO =
   "Jelölők a válaszban: {ár} = a legolcsóbb napijegy, {fizetés} = Elérhetőség → Fizetés, {telefon}, {távolság}, {megközelítés} = Elérhetőség → Megközelítés mondata, a megközelítés-sorok a címkéjükkel kisbetűvel (pl. {parkolás}, {pécs felől}), {éjszaka} = tavanként az éjszakai horgászat (Tavak), {sátrazás}, {áram}, {foglalás} = a Szállás oldal Sátrazás / Lakókocsi és áram bevezetője és a Foglalás címe, továbbá {alapítás éve}, {tavak száma}. Más kapcsos zárójeles szöveg nem jelenik meg (a build figyelmeztet). A „[Helykitöltő …]” narancsszínnel látszik.";
@@ -556,9 +646,10 @@ export default config({
         "blogOldal",
         "kapcsolatOldal",
         "gyikOldal",
+        "egyesuletOldal",
         "nemTalalhato",
       ],
-      Tartalom: ["blog", "telepitesek", "versenyek", "tavak", "gyik", "oldalak"],
+      Tartalom: ["blog", "telepitesek", "versenyek", "tavak", "gyik", "oldalak", "szemelyek"],
       "Árak és szállás": ["arlista", "foglaltsagVendeghaz"],
     },
   },
@@ -700,6 +791,11 @@ export default config({
         tagfelveteliDij: fields.integer({
           label: "Új tagfelvételi díj, halasítás (Ft)",
           validation: { isRequired: true, min: 0 },
+        }),
+        tagokSzama: fields.integer({
+          label: "Tagok száma (Egyesület oldal)",
+          description: "Opcionális; üresen a cella elmarad.",
+          validation: { min: 1 },
         }),
         arakFrissitve: fields.date({
           label: "Árak frissítve (Árak oldal: „Minden ár bruttó. Frissítve: …”)",
@@ -897,6 +993,7 @@ export default config({
     tavakOldal: oldalSingleton("Tavak", "tavak-oldal", tavakOldalMezok),
     kapcsolatOldal: oldalSingleton("Kapcsolat", "kapcsolat-oldal", kapcsolatOldalMezok),
     gyikOldal: oldalSingleton("GYIK", "gyik-oldal", gyikOldalMezok),
+    egyesuletOldal,
     telepitesekOldal: oldalSingleton("Telepítések", "telepitesek-oldal", telepitesekOldalMezok),
     versenyekOldal: oldalSingleton("Versenyek", "versenyek-oldal", versenyekOldalMezok),
     blogOldal: oldalSingleton("Blog (lista)", "blog-oldal", blogOldalMezok),
@@ -1055,6 +1152,37 @@ export default config({
     // FONTOS: ez a mező szándékosan NEM "slug" nevű – az Astro content-loader a nyers
     // frontmatterben külön figyeli a "slug" kulcsot, és ha nem üres, azzal felülírná
     // a mappanévből számolt azonosítót (minden hivatkozást eltérítve).
+    szemelyek: collection({
+      label: "Személyek (vezetőség, halőr)",
+      // Záró "/": mappánkénti szerkezet – a portré a személy saját mappájába kerül.
+      path: "src/content/szemelyek/*/",
+      slugField: "pozicio",
+      columns: ["nev", "csoport", "hozzajarulas"],
+      schema: {
+        pozicio: fields.slug({
+          name: { label: "Pozíció", description: "Pl. Elnök, Halőr.", validation: { isRequired: true } },
+        }),
+        nev: szoveg("Név", { kotelezo: true }),
+        telefon: szoveg("Telefon"),
+        email: szoveg("E-mail"),
+        portre: fields.image({ label: "Portré", description: "Álló, 4:5 arányú. Üresen szürke helykitöltő." }),
+        csoport: fields.select({
+          label: "Csoport",
+          options: [
+            { label: "Vezetőség", value: "vezetoseg" },
+            { label: "Halőr", value: "halor" },
+          ],
+          defaultValue: "vezetoseg",
+        }),
+        sorrend: fields.integer({ label: "Sorrend", description: "A csoporton belül, növekvő.", defaultValue: 1, validation: { isRequired: true } }),
+        hozzajarulas: fields.checkbox({
+          label: "Hozzájárult a megjelenéshez (GDPR)",
+          description: "Csak bepipálva jelenik meg az oldalon (pozíció, név, telefon, e-mail, portré).",
+          defaultValue: false,
+        }),
+      },
+    }),
+
     telepitesek: collection({
       label: "Telepítések",
       // Záró "/": mappánkénti szerkezet – a fotó a bejegyzés saját mappájába kerül.
