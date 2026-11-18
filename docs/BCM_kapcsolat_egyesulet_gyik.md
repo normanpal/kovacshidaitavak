@@ -31,7 +31,7 @@ Ugyanazok az adatok, mint a főoldali CTA-ban és a láblécben (egy forrás: `b
 | Történet | H2 „Ötven év a parton.”; a történet Markdown (bevezető méret, 6–11. hasáb); archív fotó kifutva + képaláírás; **mérföldkövek** idővonala (év H3 + egy mondat, 6 elem, CMS-lista) |
 | Tagság (**erdőzöld**) | „Legyél BCM-tag.” + bevezető; jobbra „Új tagfelvételi díj” + összeg (H1, a beállításokból), „Tagság és árak →” (`/arak#tagsag`), „Alapszabály →” |
 | Vezetőség | H2 „Akik a vizet gondozzák.”; 4 kártya 3 hasábon (Elnök, Alelnök, Titkár, Ifjúsági- és versenyfelelős): portré 4:5, pozíció (címke), név H4, telefon, e-mail – bemutatkozás nincs (Norman, 11. 18.). **Csak hozzájárulással** jelenik meg (GDPR); személyes telefon helyett egyesületi e-mail vagy a halőrház. Mobilon sorok kis portréval. |
-| Halőr | külön szakasz a vezetőség után (Figma `1000:316` / `1000:337`): „A parton ő a gazda.”, nagy portré, pozíció, név, egy mondat, adatsorok (telefon, e-mail, halőrház), „Halőr hívása” gomb |
+| Halőr | külön szakasz a vezetőség után (Figma `1000:316` / `1000:337`): „A parton ő a gazda.”, a vezetőségével azonos kártya (portré 4:5, pozíció, név, telefon, e-mail), mellette egy mondat és „Halőr hívása” gomb |
 | Dokumentumok és adatok | vonalas sorok: Alapszabály · Horgászrend · Házirend · Adód 1%-a (adószám + „Adószám másolása”, a meglévő szkript) · Impresszum |
 | Lábléc | a meglévő |
 
