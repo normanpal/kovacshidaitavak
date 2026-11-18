@@ -99,7 +99,7 @@
 | | értékek, napszámok | S | |
 | `TavakFo` | „Tavaink”, H2 „Nagyhalas horgásztavak, 1977 óta.”, bevezető | C | `tavak.cimke`, `.cim`, `.bevezeto` |
 | | tények: 1977 · tavak száma · 30 ha · 4 km | 1977: C (`webhely.alapitasEve`) · darab: S · terület: **S** (Σ – Tavak kör) · 4 km: C (`beallitasok.tavolsag`, közös a `/tavak`-kal és a Kapcsolattal) |
-| | tény-címkék („óta horgászunk itt”, „tó, egymás mellett”, „vízfelület”, „Harkánytól”) | C | `tavak.tenyCimkek` – vagy F, ha a tény szerkezete kötött (döntendő, 9. pont) |
+| | tény-címkék („óta horgászunk itt”, „tó, egymás mellett”, „vízfelület”, „Harkánytól”) | F | kódban (döntés 3) |
 | | drónfotó + képaláírás | C | `tavakOldal.legifoto` (Tavak kör, döntve) |
 | | „Bővebben a tavakról”, „Mindhárom tó részletesen” | F | |
 | `MiertNalunk` | „Miért nálunk”, H2 „Sporthorgászatra tervezve.” | C | `miertNalunk.cimke`, `.cim` |
@@ -196,7 +196,7 @@
 | Tétel | Bes. | Javasolt mező |
 |---|---|---|
 | cím, leírás, hatályos, szöveg | C ✓ | marad |
-| „Horgászat · Szabályzat” (címke) | C | `oldalak.cimke` (opcionális) – vagy F (döntendő) |
+| „Horgászat · Szabályzat” (címke) | F | kódban (döntés 4) |
 | lezárás „Tiszteld a vizeket.” (az Alapszabálynál nincs) | C | `oldalak.lezaras` (üresen elmarad – a mai kódbeli kivétel megszűnik) |
 | „Kapcsolódó” linkek (Jegyek és árak, Gyakori kérdések) | F | szerkezet |
 | „Nyomtatás”, „Tartalom”, „[dátum pontosítandó]” | F | |
@@ -210,7 +210,7 @@ A mai oldal (H1 „Ez az oldal nem létezik”, egy mondat, gomb) a terv szerint
 | Tétel | Bes. | Javaslat |
 |---|---|---|
 | menüpontok, sorrend, URL-ek, csoport („Szabályzatok”) | F | a doksi szerint kód |
-| megamenü bevezető („Három tó, egy rend. Minden, ami a parton kell – egy helyen.”) | C? | **döntendő**: tartalomnak tűnik, de a menühöz tartozik; javaslat: F (a nav egésze kód) |
+| megamenü bevezető („Három tó, egy rend. Minden, ami a parton kell – egy helyen.”) | F | kódban (döntés 2) |
 | menüpont-alcímek („Mit, mikor, mivel”, „Halőrház, nyitvatartás, útvonal”…) és előnézeti feliratok („Horgászrend · módszerek, darabszám…”) | F | ugyanaz a döntés; az árak és a dátumok S ✓ |
 | megamenü előnézeti kép | C | meglévő forrásokból (döntve, 1. kör) |
 | info-sor: nyitvatartás, napijegy ár, telefon | S ✓ | |
@@ -263,9 +263,9 @@ ui: {
 | Singleton | Mezők |
 |---|---|
 | `webhely` – **új** | `nev`, `egyesuletNeve`, `alapitasEve`, `szlogen`, `leiras`, `megosztasiKep`, `facebook`, `instagram` (a `beallitasok`-ból áthozva), `labjegyzet` |
-| `beallitasok` (meglévő, menücím: „Elérhetőség és nyitvatartás”) | a mai mezők − Facebook / Instagram; **új:** `tavolsag` („Harkánytól 4 km”: szám + hely), `megkozelitesSorok` (lista: címke + érték – Kapcsolat), `terkepKep` (Kapcsolat, főoldali CTA), `tagokSzama` (Egyesület, opcionális); a `kulsosSor` átköltözhet az `arakOldal`-ba |
-| `fooldal` – új | `seo`; `hero` {cimke, bevezeto, kiemelesek[3], video (file), poster, felirat}; `gyorsInfo` {cimke, gyikCim}; `tavak` {cimke, cim, bevezeto, tenyCimkek?}; `miertNalunk` {cimke, cim, okok[{cim, szoveg, linkSzoveg, href}], szolgaltatasokCim, szolgaltatasok[{cim, szoveg}]}; `szallas` {cimke, cim, bevezeto}; `cta` {cim, bevezeto, terkepFelirat}; `blog` {cimke, cim}; `tamogatas` {cimke, cim, szoveg} |
-| `arakOldal` – új | `seo`, `fejlec`, `feltetelekCim`, `feltetelek[]`, `kulsosSor`, `fotosavok[3]`, `napijegyek` {cim, partoloCim, sportCim}, `engedelyek` {cim, bevezeto, megjegyzes}, `dijak` {cim}, `horgaszido` {cim, tablaCim, megjegyzes}, `tagsag` {cim, szoveg, dijCimke}, `nyitvatartas` {cim, bevezeto, megjegyzes}, `szallasUtalas` {cimke, cim, szoveg} |
+| `beallitasok` (meglévő, menücím: „Elérhetőség és nyitvatartás”) | a mai mezők − Facebook / Instagram; **új:** `tavolsag` („Harkánytól 4 km”: szám + hely), `megkozelitesSorok` (lista: címke + érték – Kapcsolat), `terkepKep` (Kapcsolat, főoldali CTA), `tagokSzama` (Egyesület, opcionális); a `kulsosSor` átköltözik az `arakOldal`-ba (döntés 7) |
+| `fooldal` – új | `seo`; `hero` {cimke, bevezeto, kiemelesek[3], video (file), poster, felirat}; `gyorsInfo` {cimke, gyikCim}; `tavak` {cimke, cim, bevezeto} (a tény-címkék kódban – döntés 3); `miertNalunk` {cimke, cim, okok[{cim, szoveg, linkSzoveg, href}], szolgaltatasokCim, szolgaltatasok[{cim, szoveg}]}; `szallas` {cimke, cim, bevezeto}; `cta` {cim, bevezeto, terkepFelirat}; `blog` {cimke, cim}; `tamogatas` {cimke, cim, szoveg} |
+| `arakOldal` – új | `seo`, `fejlec`, `feltetelekCim`, `feltetelek[]`, `kulsosSor` (a `beallitasok`-ból áthozva – döntés 7), `fotosavok[3]`, `napijegyek` {cim, partoloCim, sportCim}, `engedelyek` {cim, bevezeto, megjegyzes}, `dijak` {cim}, `horgaszido` {cim, tablaCim, megjegyzes}, `tagsag` {cim, szoveg, dijCimke}, `nyitvatartas` {cim, bevezeto, megjegyzes}, `szallasUtalas` {cimke, cim, szoveg} |
 | `szallas` (meglévő, bővül) | + `seo`, `fejlec`, `fotosavok[2]`, `fooldaliFotok[{kep, felirat}]`, `erkezesIdo`, `tavozasIdo`, `foglaltsag` {cimke, cim, hivasSzoveg}, `vendeghaz.cim`, `satrazas.cim`, `lakokocsi.cim`, `foglalas` {cim, szoveg, kiegeszites} |
 | `tavakOldal` – új (Tavak kör) | `seo`, `fejlec`, `legifoto` {kep, felirat}, `egyPillantasra` {cim, szempontok magyarázata: terület, mélység, keletkezés, éjszaka}, `indulasElott` {cimke, cim, linkek[{cim, szoveg, href}]} |
 | `telepitesekOldal` – új | `seo`, `fejlec`, `fotosav`, `archivum` {cimke, cim} |
@@ -275,7 +275,7 @@ ui: {
 | `gyikOldal` – új (GYIK kör) | `seo`, `fejlec`, `kerdesedMaradt` {cim, szoveg} |
 | `egyesuletOldal` – új (Egyesület kör; a terv `oldalak › egyesulet`-et írt – a singleton ezt váltja ki) | `seo`, `fejlec`, `tortenet` {cim, szoveg (Markdown), archivFoto, archivFelirat, merfoldkovek[{ev, szoveg}]}, `tagsag` {cim, bevezeto}, `vezetoseg` {cim}, `halor` {cim, szoveg}, `dokumentumok` {cim} – a számok S (`alapitasEve`, Σ ha, `tagokSzama`) |
 | `impresszum` – új | `seo`, `fejlec`, `modositva`, `egyesulet` {szekhely, nyilvantartasiSzam, kepviselo}, `szolgaltatok[{nev, szerep, cim, elerhetoseg}]` (MediaCenter, Cloudflare, GitHub), `szoveg` (Markdown: felelősség, fotók és szövegek) – a név, az adószám és az elérhetőség a `webhely` / `beallitasok`-ból |
-| `adatvedelem` – új | `seo`, `fejlec`, `modositva`, `szoveg` (Markdown) |
+| `adatvedelem` – új | `seo`, `fejlec`, `modositva`, `szoveg` (Markdown); Nyomtatás, mint a szabályzatoknál (döntés 5) |
 | `nemTalalhato` – új | `seo` (a `noindex` kódból fix), `cim`, `szoveg`, `linkek[{cim, szoveg, href}]` |
 
 **Gyűjtemények – változások:**
@@ -283,7 +283,7 @@ ui: {
 - `blog`: + opcionális `seo`; a `borito` a Keystatic-ben ma kötelező, a Zod-ban opcionális – egységesíteni kell (8. pont).
 - `gyik`: a kategória-címkék a terv szerint („Jegyek és fizetés”, „Éjszaka és szállás”, „Szabályok”, „Megközelítés”, „Egyéb”).
 - `szemelyek` – **új** (Egyesület kör): `pozicio`, `nev`, `telefon`, `email`, `portre`, `csoport` (vezetőség / halőr), `sorrend`, `hozzajarulas`.
-- `oldalak` (menücím: „Szabályzatok”): + `cimke` (opcionális), `lezaras` (opcionális), `seo`.
+- `oldalak` (menücím: „Szabályzatok”): + `lezaras` (opcionális), `seo` (a címke kódban – döntés 4).
 - `arlista`, `telepitesek`, `versenyek`: nincs változás (a megosztási kép automatikus, ahol van oldaluk).
 
 **Alternatíva (csak említve):** egy közös „Oldalak” singleton, oldalanként csoportosítva (`fields.object` oldalanként). Előnye: egy fájl, egy menüpont. Hátránya: egy nagyon hosszú űrlap, minden mentés az összes oldalt érinti, és a jogi szövegek Markdownja is oda kerülne. Norman javaslata a külön singleton – a vázlat így készült.
@@ -294,18 +294,30 @@ ui: {
 Σ terület (ma „30 ha” a `TavakFo`-ban beégetve) · legmélyebb pont · tavak száma · „Ma nyitva” / aktuális szezon · napijegy-ár a navban és az info-sorban · legutóbbi telepítés, „N napja”, idei összesítő · következő verseny, „Még N nap” · szezon-összesítők · blog-darabszámok · „© 1977–ÉÉÉÉ” · „50 év 2027-ben” · lapszám a címben · szakaszszámok (01–07) · `og:url`, kanonikus URL, sitemap, robots.
 
 ## 8. Ellentmondások és talált hibák
-1. **Cím-elválasztó:** a kódban ` | `, a véglegesítési doksiban ` · ` (9. pont).
+1. **Cím-elválasztó:** a kódban ` | `, a véglegesítési doksiban ` · ` → döntés: ` · ` (9. pont).
 2. **`og:locale` hiányzik; nincs JSON-LD**, és nincs `og:image` méret / `alt` – 3. kör.
 3. **Megosztási kép:** középre vágás (`getImage` + sharp), az 51. javítás hibája itt is – 3. kör.
 4. **„30 ha”** beégetve a `TavakFo`-ban (a Tavak körben számolt lesz) – már a doksiban.
 5. **GYIK-kategóriák:** a Keystatic-ben „Jegyek”, „Szállás”; a terv „Jegyek és fizetés”, „Éjszaka és szállás” – a GYIK körben.
-6. **Blog `borito`:** a Keystatic-ben kötelező, a Zod-ban opcionális. A kép nélküli bejegyzés (amit az 50. javítás kezel) a Keystatic-ben nem menthető. Javaslat: a Keystatic-ben is opcionális.
+6. ~~**Blog `borito`:** a Keystatic-ben kötelező, a Zod-ban opcionális.~~ **Szándékos** (Norman, 11. 18.): a régi, borító nélküli bejegyzés szerkesztésekor kép kell hozzá. Marad.
 7. **`_redirects` nincs;** a blog `regiUrl` mezőjét semmi nem olvassa.
 8. **`HeroMain` képaláírás:** a komponens alapértéke („Kertalja-tó, hajnal”) és az `index.astro`-é („A horgásztavak madártávlatból”) eltér – a CMS-mező után az alapérték megszűnik.
 9. **A `Szabalyzatok` és a `VersenynaptarFo`** a főoldalról kikerült (14. javítás), de a fájlok megvannak; a `VersenynaptarFo`-t a `/versenyek` használja, a `Szabalyzatok`-ot semmi. Javaslat: a `Szabalyzatok` törlése a Lumos-takarításnál (30–35.).
 10. **A szabályzat-oldal „Tiszteld a vizeket.” kivétele** (az Alapszabálynál nincs) ma kódban van – az `oldalak.lezaras` mezővel megszűnik.
 
-## 9. Döntendő kérdések (Norman)
+## 9. Döntések (Norman, 2026. 11. 18.)
+1. **Cím-elválasztó: „ · ”** (pl. „Jegyek és árak · BCM Kovácshida”). A jel a kódban, a név a `webhely`-ből.
+2. **Nav-szövegek: kódban** (szerkezet; az élő adatok számoltak). Nincs `navigacio` singleton.
+3. **Tény-címkék** (Tavaink): felület, kódban. A `fooldal.tavak.tenyCimkek` mező kimarad.
+4. **Szabályzat-címke** „Horgászat · Szabályzat”: felület, kódban. Az `oldalak.cimke` mező kimarad.
+5. **Adatvédelem és Impresszum: külön singleton** mindkettő, az „Oldalak” csoportban. Az Adatvédelem: Markdown + módosítás dátuma + Nyomtatás, mint a szabályzatok.
+6. **`_redirects`:** a blog `regiUrl`-jéből + kódbeli régi oldal-lista; külön kör a véglegesítés végén, **élesítés előtt kötelező**.
+7. **`kulsosSor` → `arakOldal`:** igen.
+8. **Megosztási kép:** a közös 40%-os fókusszal vágva (1200 × 630); fókuszpont-mező most nem kell.
+
+**A 8. rész 6. pontja (blog `borito`) – marad:** a Keystatic-ben kötelező, a Zod-ban opcionális, **szándékosan**. Régi, borító nélküli bejegyzés szerkesztésekor kép kell hozzá; az oldal kép nélkül is helyesen jelenik meg (50. javítás). Nem hiba.
+
+### Az eredeti kérdések (lezárva)
 1. **Cím-elválasztó:** ` | ` (ma) vagy ` · ` (doksi)?
 2. **Nav-szövegek:** a megamenü bevezetője, a menüpont-alcímek és az előnézeti feliratok maradjanak kódban (javaslat: igen, a nav szerkezet), vagy legyen egy `navigacio` singleton?
 3. **Tény-címkék** (Tavaink: „óta horgászunk itt”, „vízfelület”…): CMS vagy felület? Javaslat: felület, mert a tény szerkezete kötött (az érték mind számolt vagy `webhely` / `beallitasok`).

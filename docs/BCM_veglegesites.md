@@ -10,7 +10,7 @@
 
 ## 2. Metaadat és megosztási kép (SEO)
 - **Új singleton: „Webhely” (`webhely`)** – a webhely egészére:
-  - webhely neve (a `<title>` utótagja, pl. „ · BCM Kovácshida”),
+  - webhely neve (a `<title>` utótagja, pl. „ · BCM Kovácshida”; az elválasztó „ · ” – Norman, 11. 18.),
   - alapértelmezett leírás (description),
   - **alapértelmezett megosztási kép** (OpenGraph / Twitter, 1200 × 630; ma `public/og-image.jpg` – ez kerül át a CMS-be),
   - közösségi linkek (Facebook, a `beallitasok`-ból ide vagy ott maradva – egy helyen),
@@ -23,7 +23,7 @@
 - Keystatic-ben a súgó mondja meg: a megosztási kép 1200 × 630, a leírás kb. 150 karakter.
 
 ## 3. Oldal-singletonok (a beégetett fejlécek és szakaszszövegek helyett)
-Minden oldalnak legyen egy singletonja a saját fejlécével, szakaszszövegeivel és `seo`-jával – vagy egy közös „Oldalak” singleton oldalanként csoportosítva, amelyik a Keystatic-ben átláthatóbb. Érintett: Főoldal (hero, Gyors infó, Tavaink tények, Miért nálunk, CTA, Szállás-blokk, Szabályzatok-blokk, Blog-blokk, Támogatás), Árak, Telepítések, Versenyek, Szállás, Tavak, Blog (lista-fejléc), Kapcsolat, Egyesület, GYIK, Adatvédelem, Impresszum, 404.
+Minden oldalnak legyen egy singletonja a saját fejlécével, szakaszszövegeivel és `seo`-jával (**döntve, 11. 18.: oldalanként külön singleton, „Oldalak” csoport**; mezők: `docs/BCM_felmeres_beegetett.md` 6. pont). Érintett: Főoldal (hero, Gyors infó, Tavaink tények, Miért nálunk, CTA, Szállás-blokk, Szabályzatok-blokk, Blog-blokk, Támogatás), Árak, Telepítések, Versenyek, Szállás, Tavak, Blog (lista-fejléc), Kapcsolat, Egyesület, GYIK, Adatvédelem, Impresszum, 404.
 - Előbb **felmérés**: listázd az összes beégetett tartalmat komponensenként (szöveg, szám, kép, URL, meta), és tegyél javaslatot, melyik melyik singletonba / mezőbe kerül. A felület szövegei (1. pont) maradnak.
 - A Keystatic-ben a sorrend és a csoportosítás a titkár szemével: „Webhely”, „Beállítások” (elérhetőség, nyitvatartás), „Oldalak” (oldalanként), gyűjtemények.
 
@@ -52,7 +52,14 @@ Javítások 50–51 (sürgős: feltöltött fotók, helykitöltők), 44–49, 36
 ## Körök (Claude Code) – javasolt sorrend
 1. **50–51** (fotók, helykitöltők) – sürgős. `BlogFo`, `TelepitesekFo` (a `foto` → a kapcsolt bejegyzés `blogKep()`-e → kép nélkül), `SzallasVendeghaz` (üres `fotok`: a galéria a „Mind a N fotó” linkkel együtt elmarad), közös képfókusz (51). – kész (`7f9e6f4`).
    - **Nav megamenü előnézet (Norman, 2026. 11. 18., Figma `951:281`):** a v2-ben van előnézeti kép (jobb hasáb, 417 × 308, alatta élő képaláírás) – **marad, új képmező nélkül**, a meglévő forrásokból: Jegyek és árak → az Árak oldal fotósávjának képe (4. kör, Árak-singleton) · Telepítések → a legutóbbi telepítés fotója (számolt, mint a `TelepitesekFo`-ban: `foto` → a kapcsolt bejegyzés `blogKep()`-e) · Tavak → a `tavakOldal` légifotója (Tavak kör). Ha nincs kép: az előnézet üres, **szürke doboz nélkül**, és a panel mérete nem ugrik (a képhely megtartja a 417 × 308-as arányát). A Szabályzatok sorhoz (Horgászrend, Házirend, Alapszabály) a Figmában nincs saját kép – rámutatáskor az előnézet nem vált. Építés: a 4. körben (Árak és Telepítések), a Tavak a Tavak körében egészül ki.
-2. **Felmérés: beégetett tartalom és meta** (3. és 2. pont) – csak lista + javaslat, építés nélkül.
+2. **Felmérés: beégetett tartalom és meta** (3. és 2. pont) – csak lista + javaslat, építés nélkül. – kész: `docs/BCM_felmeres_beegetett.md` (`ac40915`). **Norman döntései (2026. 11. 18., a felmérés 9. pontja):**
+   - **Cím-elválasztó „ · ”** (pl. „Jegyek és árak · BCM Kovácshida”).
+   - **Oldalanként külön singleton**, a Keystatic menüjében „Oldalak” csoportban (`ui.navigation`); a közös singleton elvetve. Az **Adatvédelem** és az **Impresszum** is külön singleton (nem az `oldalak` gyűjtemény); az Adatvédelem Markdown + módosítás dátuma + Nyomtatás, mint a szabályzatok.
+   - **Kódban marad:** a nav szövegei (megamenü-bevezető, alcímek, előnézeti feliratok), a Tavaink tény-címkéi, a „Horgászat · Szabályzat” címke.
+   - **`kulsosSor`** a `beallitasok`-ból az `arakOldal`-ba költözik (4. kör).
+   - **Megosztási kép:** a közös 40%-os fókusszal vágva, 1200 × 630; fókuszpont-mező nincs.
+   - **Blog `borito`:** a Keystatic-ben kötelező, a Zod-ban opcionális – szándékos, marad.
+   - **`_redirects`:** külön kör a végén (8.), élesítés előtt kötelező.
 3. **Webhely + SEO** (2. pont): singleton, `seo` objektumok, Layout/BaseHead, JSON-LD.
 4. **Oldal-singletonok** a meglévő oldalakra (3. pont), oldalanként, szövegváltozás nélkül. Képmezők (Norman döntése, 2026. 11. 18., az 50. javításból):
    - **`FotoSav`** (Árak, Szállás, Telepítések, Versenyek – 7 helyen): kép + képaláírás mező az adott oldal singletonjában; üresen a sáv elmarad.
@@ -64,3 +71,4 @@ Javítások 50–51 (sürgős: feltöltött fotók, helykitöltők), 44–49, 36
    - **Kapcsolat körében:** a főoldali `CtaMain` térképe a `beallitasok.terkepKep`-ből (ugyanaz, mint a Kapcsolat oldalon); üresen elmarad.
 6. **44–49**, **36, 37, 40**, végül **30–35** (Lumos-takarítás).
 7. **Titkári útmutató** + végső ellenőrzés: minden oldal 375, 768, 1440 px; térköz-ellenőrző; `astro check`; build; sitemap; a „nincs beégetett tartalom” ellenőrzése (keresés a komponensekben magyar szöveg-literálokra a felület-szövegek kivételével).
+8. **`_redirects`** (Norman, 11. 18.; élesítés előtt kötelező): a blog `regiUrl` mezőjéből generálva + kódbeli lista a régi oldal-URL-ekről (webstratégia); ellenőrzés: minden régi URL 301-gyel a helyére visz, nincs lánc és hurok.
