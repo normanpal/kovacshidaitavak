@@ -274,8 +274,12 @@ Terv: `docs/BCM_tavak_oldal.md` (Figma `984:306`: desktop, mobil, megjegyzések)
   - **JS nélkül:** minden tartalom ott van (a „Ma nyitva” és a „Most” a build napja szerint).
   - **Sitemap, fej:** a `/kapcsolat` a sitemapben; cím, leírás, canonical, JSON-LD rendben.
   - **Linkek:** a `/kapcsolat` és a `/kapcsolat#nyitvatartas` minden oldalról jó. **A `/gyik` (a kérdések `#horgonyaival`) és az `/egyesulet` még 404** – ezek a következő körök oldalai; a GYIK-oldalon a kérdések `id`-je a gyik-bejegyzés azonosítója legyen (pl. `#lehet-ejszakazni`), mert erre mutat a főoldal és a Kapcsolat.
-  - **Nyitott:** a SEO-leírásokban kézzel írt adatok (lásd a K3 jelentését Normannak): a webhely- és főoldali leírásban az „1977 óta” és a „Három tó”, a Tavak leírásában a „Három” és a tónevek.
-  - **Következő:** GYIK oldal.
+- **SEO-jelölők – kész** (Norman, 2026. 11. 18.; `astro check` 0 hiba, `npm test` 33/33, térköz-ellenőrző 0 hiba):
+  - Minden SEO-mezőben (oldal-singletonok `seo` cím + leírás, blogbejegyzések és szabályzatok `seo`-ja, Webhely → Alapértelmezett leírás) működnek a közös jelölők: `{ár}` (legolcsóbb napijegy), `{alapítás éve}`, `{távolság}` és az új **`{tavak száma}`** (a Tavak száma számjeggyel, „3”). Egy helyen: `seoJelolok()` (`src/utils/meta.ts`), a főoldal szövegei is ezt használják (így ott is van `{tavak száma}`). Ismeretlen vagy üres jelölő: kimarad, a build figyelmeztet a mező nevével (kipróbálva).
+  - A `webhely()` már kitöltött leírást ad, így a BaseHead alapértelmezése és a JSON-LD `description`-je is. A szabályzatok saját „Leírás (meta)” mezője nem kap jelölőt (az oldalon is megjelenik, a Szabályzatok listában).
+  - A súgóban (`SEO_JELOLOK_SUGO`): a SEO-cím, a SEO-leírás és a Webhely leírása alatt a jelölők listája; a főoldal mezőinek súgója ugyanez.
+  - Szövegek: Webhely – „Napijegyes horgásztavak és szállás Kovácshidán: {tavak száma} tó, nagy halak, rendezett part, korrekt ár – a BCM Kovácshida Horgászegyesület tavai {alapítás éve} óta.”; Főoldal – ugyanígy, „… korrekt ár – {alapítás éve} óta.” (A pont helyett kettőspont, hogy a mondat ne számjeggyel kezdődjön: „3 tó”.) A Tavak leírásában a „Három” és a tónevek kézzel maradnak (Norman: stabil kulcsszó).
+- **Következő:** GYIK oldal (a kérdések `id`-je a bejegyzés azonosítója, pl. `#lehet-ejszakazni`).
 
 ## Javítások 44–51 (Norman, 2026. 11. 18., iPhone Safari + desktop) – fejlesztésre vár
 Egyszerre egy pont vagy összetartozó csoport; előtte terv. A 41-es térköz-szabály és a `scripts/` térköz-ellenőrző érvényes; ahol a hiba egy szabálypár (címke/cím/szöveg), a közös szabályt használd, ne helyi értéket. Ellenőrzés 375, 768 és 1440 px-en.

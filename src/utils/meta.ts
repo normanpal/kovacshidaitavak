@@ -2,6 +2,7 @@
  * Page metadata from the CMS (véglegesítés 3. kör): the site-wide „Webhely” singleton,
  * each page's `seo` group, and the share images. BaseHead fills in what a page leaves
  * empty (title → site name only, description → `webhely.leiras`, image → the default).
+ * The SEO texts take the shared markers (seoJelolok; Norman, 11. 18.).
  */
 import { getCollection, getEntry, type CollectionEntry } from "astro:content";
 import type { SeoProps } from "@/types.ts";
@@ -11,6 +12,7 @@ import {
   blogKep,
   jelolok,
   napijegyTol,
+  tavak,
   tavolsagSzoveg,
   type Bejegyzes,
 } from "@/utils/bcm.ts";
@@ -18,10 +20,36 @@ import { OLDALAK, type OldalKulcs } from "@/utils/oldalak.ts";
 
 export type Webhely = CollectionEntry<"webhely">["data"];
 
-export async function webhely(): Promise<Webhely> {
+async function webhelyNyers(): Promise<Webhely> {
   const entry = await getEntry("webhely", "index");
   if (!entry) throw new Error("Hiányzik: src/content/webhely/index.json");
   return entry.data;
+}
+
+/**
+ * The markers of the SEO texts and the front page (keystatic.config.tsx: JELOLOK_SUGO):
+ * {ár} = the cheapest day ticket, {alapítás éve}, {távolság}, {tavak száma} (counted from
+ * Tavak). Unknown or empty: left out, with a build warning (jelolok).
+ */
+export async function seoJelolok(): Promise<Record<string, string | undefined>> {
+  const [site, beall, ar, lista] = await Promise.all([webhelyNyers(), beallitasok(), napijegyTol(), tavak()]);
+  return {
+    ár: ar,
+    "alapítás éve": String(site.alapitasEve),
+    távolság: tavolsagSzoveg(beall.tavolsag),
+    "tavak száma": lista.length ? String(lista.length) : undefined,
+  };
+}
+
+/** A SEO text with its markers filled in; empty stays empty (the fallback takes over). */
+async function seoSzoveg<T extends string | undefined>(szoveg: T, hol: string): Promise<T> {
+  return (szoveg ? jelolok(szoveg, await seoJelolok(), hol) : szoveg) as T;
+}
+
+/** The „Webhely” singleton; its default description with the markers filled in. */
+export async function webhely(): Promise<Webhely> {
+  const site = await webhelyNyers();
+  return { ...site, leiras: await seoSzoveg(site.leiras, "Webhely → Alapértelmezett leírás") };
 }
 
 /** A page singleton's data (véglegesítés 4. kör): `const lap = await oldal("arakOldal")`. */
@@ -36,12 +64,7 @@ export async function oldal<K extends OldalKulcs>(kulcs: K): Promise<CollectionE
  * `const { lap, j } = await fooldal(); j(lap.tavak.cim, "Tavaink → Cím")`.
  */
 export async function fooldal() {
-  const [lap, site, beall, ar] = await Promise.all([oldal("fooldal"), webhely(), beallitasok(), napijegyTol()]);
-  const ertekek = {
-    ár: ar,
-    "alapítás éve": String(site.alapitasEve),
-    távolság: tavolsagSzoveg(beall.tavolsag),
-  };
+  const [lap, ertekek] = await Promise.all([oldal("fooldal"), seoJelolok()]);
   return { lap, j: (szoveg: string, hol: string) => jelolok(szoveg, ertekek, `Főoldal → ${hol}`) };
 }
 
@@ -90,8 +113,8 @@ export async function oldalMeta(kulcs: OldalKulcs): Promise<SeoProps> {
   const seo = await oldalSeo(kulcs);
   const mappa = OLDALAK.find((o) => o.kulcs === kulcs)!.mappa;
   return {
-    title: seo.cim,
-    description: seo.leiras,
+    title: await seoSzoveg(seo.cim, `${mappa} → SEO → Cím`),
+    description: await seoSzoveg(seo.leiras, `${mappa} → SEO → Leírás`),
     image: await kepUrl(mappa),
     noindex: seo.noindex || undefined,
   };
@@ -100,8 +123,8 @@ export async function oldalMeta(kulcs: OldalKulcs): Promise<SeoProps> {
 /** A blog post: its title, excerpt and image, unless the `seo` group overrides them. */
 export async function blogMeta(b: Bejegyzes): Promise<SeoProps> {
   return {
-    title: b.data.seo.cim ?? b.data.cim,
-    description: b.data.seo.leiras ?? b.data.kivonat,
+    title: (await seoSzoveg(b.data.seo.cim, `Blog „${b.id}” → SEO → Cím`)) ?? b.data.cim,
+    description: (await seoSzoveg(b.data.seo.leiras, `Blog „${b.id}” → SEO → Leírás`)) ?? b.data.kivonat,
     image: await kepUrl(`blog-${b.id}`),
     type: "article",
   };
@@ -110,8 +133,8 @@ export async function blogMeta(b: Bejegyzes): Promise<SeoProps> {
 /** A rule book (`oldalak`): its title and description, unless `seo` overrides them. */
 export async function szabalyzatMeta(o: CollectionEntry<"oldalak">): Promise<SeoProps> {
   return {
-    title: o.data.seo.cim ?? o.data.cim,
-    description: o.data.seo.leiras ?? o.data.leiras,
+    title: (await seoSzoveg(o.data.seo.cim, `Szabályzat „${o.id}” → SEO → Cím`)) ?? o.data.cim,
+    description: (await seoSzoveg(o.data.seo.leiras, `Szabályzat „${o.id}” → SEO → Leírás`)) ?? o.data.leiras,
     image: await kepUrl(`szabalyzat-${o.id}`),
   };
 }

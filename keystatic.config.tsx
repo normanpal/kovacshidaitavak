@@ -25,6 +25,13 @@ const oraMinta = { regex: /^\d{2}:\d{2}$/, message: "ÓÓ:PP" };
  * <title>-be, a leírásba és a megosztási képre. A `noindex` csak az oldal-singletonokban
  * van (a sitemap-szűrő a konfigurációban fut, a singletonok fájljait onnan olvassa).
  */
+/**
+ * A közös jelölők (src/utils/meta.ts: seoJelolok): a főoldal szövegeiben és minden
+ * SEO-mezőben (cím, leírás, a Webhely alapértelmezett leírása).
+ */
+const SEO_JELOLOK_SUGO =
+  "Jelölők: {ár} = a legolcsóbb napijegy („… Ft-tól”, az Árlistából), {alapítás éve} = Webhely → Alapítás éve, {távolság} = Elérhetőség → Távolság („Harkánytól 4 km”), {tavak száma} = a Tavak száma számjeggyel („3”). Más kapcsos zárójeles szöveg nem jelenik meg (a build figyelmeztet).";
+
 const seoMezok = ({
   noindex = true,
   kepMappa,
@@ -34,12 +41,12 @@ const seoMezok = ({
       cim: fields.text({
         label: "Cím (title)",
         description:
-          "A böngészőfülön és a Google-találatban: „Cím · BCM Kovácshida Horgásztavak”. Üresen az oldal neve.",
+          `A böngészőfülön és a Google-találatban: „Cím · BCM Kovácshida Horgásztavak”. Üresen az oldal neve. ${SEO_JELOLOK_SUGO}`,
       }),
       leiras: fields.text({
         label: "Leírás (description)",
         description:
-          "A Google-találat és a megosztás szövege, kb. 150 karakter. Üresen az oldal saját leírása, végül a webhely alapértelmezése.",
+          `A Google-találat és a megosztás szövege, kb. 150 karakter (a jelölők értékével együtt). Üresen az oldal saját leírása, végül a webhely alapértelmezése. ${SEO_JELOLOK_SUGO}`,
         multiline: true,
       }),
       kep: fields.image({
@@ -127,9 +134,8 @@ const szoveg = (label: string, opt: { kotelezo?: boolean; tobbsoros?: boolean; s
     ...(opt.kotelezo ? { validation: { isRequired: true } } : {}),
   });
 
-/** A főoldal szövegeiben használható jelölők (src/utils/bcm.ts: fooldalJelolok). */
-const FOOLDAL_JELOLOK_SUGO =
-  "Jelölők: {ár} = a legolcsóbb napijegy („… Ft-tól”, az Árlistából), {alapítás éve} = Webhely → Alapítás éve, {távolság} = Elérhetőség → Távolság („Harkánytól 4 km”). Más kapcsos zárójeles szöveg nem jelenik meg.";
+/** A főoldal szövegeiben is a közös jelölők (SEO_JELOLOK_SUGO). */
+const FOOLDAL_JELOLOK_SUGO = SEO_JELOLOK_SUGO;
 
 /** Főoldal (/): szakaszonként egy csoport, a megjelenés sorrendjében. */
 const fooldalMezok = {
@@ -566,7 +572,7 @@ export default config({
         }),
         leiras: fields.text({
           label: "Alapértelmezett leírás (description)",
-          description: "Ahol az oldalnak nincs saját leírása. Kb. 150 karakter.",
+          description: `Ahol az oldalnak nincs saját leírása. Kb. 150 karakter (a jelölők értékével együtt). ${SEO_JELOLOK_SUGO}`,
           multiline: true,
           validation: { isRequired: true },
         }),
