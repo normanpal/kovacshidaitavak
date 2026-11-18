@@ -42,6 +42,12 @@ Forrás: a mostani oldal, https://www.kovacshidaitavak.hu/horgaszrend (hatályos
     - Galéria: „Képek a partról: évszakok, tavak, horgásznapok.”
     - Egyéb: „Ami máshová nem fér: hírek a BCM-ről és a tavakról.”
 
+20. **Tavak – Kertalja-tó átlagmélysége:** a mostani oldalon nincs adat (a Szödönyi 1,8 m, az Új-tó 3–3,5 m, helyenként 5–6 m). A `/tavak` összevetése ezt mutatja.
+21. **Tavak – Kertalja-tó, 1984:** a mostani szöveg szerint ekkor „került az egyesület tulajdonába”; a főoldal és a `/tavak` keletkezésként mutatja. Melyik a helyes, és van-e külön keletkezési év?
+22. **Tavak – „Szuezi-csatorna”:** a név írásmódja (idézőjel, kötőjel) és a méret (kb. 1 km hosszú, 8 m széles árok) pontos-e.
+23. **Tavak – Új-tó:** hány parti horgászhely van ma (a szöveg: „a meglévő három parti horgászhely 2013. év tavaszán további helyekkel és 15 csónakkikötő hellyel bővült”), és maradhat-e a „rekordméretű halak” állítás (van-e mögötte rekord, pl. a legnagyobb fogás).
+24. **Tavak – jelleg:** mindhárom tó „tőzegbánya-tó” – helyes-e mindháromra?
+
 ## Titkári útmutatóba (Keystatic)
 - **Számozott pontok a szabályzatokban:** a pontok „szám + nem törő szóköz + szöveg” bekezdések, nem számozott listák. Új pontnál a számot kézzel kell beírni, és ne a „Számozott lista” gombot használd, mert az 1-től újraszámozza a pontokat. (Később érdemes kényelmesebb megoldást keresni.)
 - **Fejezetcím:** csak „Heading 2” formátummal kerül a tartalomjegyzékbe; a félkövér sor nem fejezet.

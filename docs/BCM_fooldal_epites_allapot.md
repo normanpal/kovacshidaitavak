@@ -169,6 +169,9 @@ Terv: `docs/BCM_blog_oldal.md` (Figma `972:306`: lista, bejegyzés galériával 
 - **Ellenőrizve:** 1440 px-en Blog, Kapcsolat nyitva → sötétítés; Blog → Kapcsolat váltás közben is marad; Esc zár, a fókusz a gombra kerül, a sötétítés eltűnik; a háttérre kattintás zár. 375 px-en a mobil menülap Blog sorai a Figma szerint, sötétítés nincs, nincs vízszintes görgetés. Az aktív almenüpont a `/blog`, `/blog/kategoria/fogas`, egy bejegyzés, `/horgaszrend`, `/arak`, `/kapcsolat` oldalon helyes. Nincs konzolhiba, `astro check` 0, a build hibátlan.
 - **Hátra a Blogból:** a végső ellenőrzés (billentyűzet, JS nélkül, sitemap) a körökben megvolt; a régi URL-ek átirányítása (`_redirects`) a webstratégia szerint, külön.
 
+## Tavak oldal (Norman, 2026. 11. 18.) – megtervezve, fejlesztésre vár
+Terv: `docs/BCM_tavak_oldal.md` (Figma `984:306`: desktop, mobil, megjegyzések). Körök a doksi végén. Tisztázandók: `BCM_tisztazando.md` 20–24.
+
 ## Javítások 44–51 (Norman, 2026. 11. 18., iPhone Safari + desktop) – fejlesztésre vár
 Egyszerre egy pont vagy összetartozó csoport; előtte terv. A 41-es térköz-szabály és a `scripts/` térköz-ellenőrző érvényes; ahol a hiba egy szabálypár (címke/cím/szöveg), a közös szabályt használd, ne helyi értéket. Ellenőrzés 375, 768 és 1440 px-en.
 
