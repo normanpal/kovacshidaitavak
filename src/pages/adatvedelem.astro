@@ -1,0 +1,31 @@
+---
+/**
+ * /adatvedelem (docs/BCM_adatvedelem_impresszum_404.md; Figma 995:309, mobile 996:308).
+ * Oldalak → Adatvédelem: the header, the dates, and the text (Markdown body, one section
+ * per „##”). „[…]” is a placeholder until the legal review (tisztázandó 32.).
+ */
+import { adatvedelem, oldalMeta } from "@/utils/meta.ts";
+import Layout from "@/layouts/BaseLayout.astro";
+import InfoOldal from "@/components/content/InfoOldal.astro";
+
+const { lap, szakaszok, j } = await adatvedelem();
+---
+
+<Layout {...await oldalMeta("adatvedelemOldal")}>
+  <InfoOldal
+    cimke={j(lap.fejlec.cimke, "Fejléc → Címke")}
+    cim={j(lap.fejlec.cim, "Fejléc → Cím")}
+    bevezeto={lap.fejlec.bevezeto && j(lap.fejlec.bevezeto, "Fejléc → Bevezető")}
+    datumok={[
+      { cimke: "Hatályos", datum: lap.hatalyos },
+      { cimke: "Módosítva", datum: lap.modositva },
+    ]}
+  >
+    {szakaszok.map((s) => (
+      <section class="info_szakasz" aria-labelledby={s.id}>
+        {s.cimHtml && <h2 class="info_szakasz_cim text-style-h4" id={s.id} set:html={s.cimHtml} />}
+        <div class="info_torzs" set:html={s.torzs} />
+      </section>
+    ))}
+  </InfoOldal>
+</Layout>

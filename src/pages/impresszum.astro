@@ -1,0 +1,51 @@
+---
+/**
+ * /impresszum (docs/BCM_adatvedelem_impresszum_404.md; Figma 995:426, mobile 996:390).
+ * Oldalak → Impresszum: blocks of data rows (label | value) or a short text. The values
+ * take the markers {adószám}, {telefon}, {e-mail}, {cím} (Beállítások); „[…]” is a
+ * placeholder in orange (tisztázandó 31.).
+ */
+import { impresszum, oldalMeta } from "@/utils/meta.ts";
+import Layout from "@/layouts/BaseLayout.astro";
+import InfoOldal from "@/components/content/InfoOldal.astro";
+
+const { lap, j } = await impresszum();
+// „[…]” parts of a value in orange.
+const reszek = (s: string) => s.split(/(\[[^\]]*\])/).filter(Boolean);
+---
+
+<Layout {...await oldalMeta("impresszumOldal")}>
+  <InfoOldal
+    cimke={j(lap.fejlec.cimke, "Fejléc → Címke")}
+    cim={j(lap.fejlec.cim, "Fejléc → Cím")}
+    bevezeto={lap.fejlec.bevezeto && j(lap.fejlec.bevezeto, "Fejléc → Bevezető")}
+    datumok={[{ cimke: "Módosítva", datum: lap.modositva }]}
+  >
+    {lap.blokkok.map((b, i) => (
+      <section class="info_szakasz" aria-labelledby={`impresszum-${i + 1}`}>
+        <h2 class="info_szakasz_cim text-style-h4" id={`impresszum-${i + 1}`}>{b.cim}</h2>
+        {b.sorok.length > 0 && (
+          <dl class="info_sorok">
+            {b.sorok.map((s) => (
+              <div class="info_sor">
+                <dt class="info_sor_cimke text-style-eyebrow">{s.cimke}</dt>
+                <dd class="info_sor_ertek">
+                  {reszek(j(s.ertek, `${b.cim} → ${s.cimke}`)).map((r) =>
+                    r.startsWith("[") ? <span class="helykitolto">{r}</span> : r,
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+        {b.szoveg && (
+          <p class="info_torzs">
+            {reszek(j(b.szoveg, `${b.cim} → Szöveg`)).map((r) =>
+              r.startsWith("[") ? <span class="helykitolto">{r}</span> : r,
+            )}
+          </p>
+        )}
+      </section>
+    ))}
+  </InfoOldal>
+</Layout>

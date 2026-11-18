@@ -1,0 +1,218 @@
+---
+import Section from "@/components/wrapper/Section.astro";
+import OldalFejlec from "@/components/content/OldalFejlec.astro";
+import { datumHosszu, parseYmd } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Label over the title, e.g. "Információk · Adatvédelem". */
+  cimke: string;
+  /** Page title (H1). */
+  cim: string;
+  /** Lead under the title. */
+  bevezeto?: string;
+  /** Dates in the line under the header ("Hatályos", "Módosítva"); empty: orange "[dátum]". */
+  datumok?: { cimke: string; datum?: string }[];
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, cimke, cim, bevezeto, datumok = [], class: className } = Astro.props;
+const sor = datumok.map((d) => ({ cimke: d.cimke, ertek: d.datum ? datumHosszu(parseYmd(d.datum)) : undefined }));
+---
+
+{/*
+  Information page (Adatvédelem, Impresszum; docs/BCM_adatvedelem_impresszum_404.md, Figma
+  995:309, 995:426): the page header, a line with the dates and Nyomtatás, and the text in
+  columns 5–10. The text is the slot: sections (.info_szakasz) with an H2 in H4 look.
+  Later the rule books take this header too (állapotdoksi 35a).
+*/}
+{render && (
+  <>
+    <Section paddingBottom="none" aria-label={cim} class:list={["info", className]}>
+      <div class="info_fejlec">
+        <OldalFejlec cimke={cimke} cim={cim} bevezeto={bevezeto} />
+        <div class="info_meta">
+          <p class="text-style-small">
+            {sor.map((d, i) => (
+              <>
+                {i > 0 && " · "}
+                {d.cimke}: {d.ertek ?? <span class="helykitolto">[dátum]</span>}
+              </>
+            ))}
+          </p>
+          <button type="button" class="info_nyomtatas link text-style-ui" data-info-nyomtatas hidden>
+            Nyomtatás
+          </button>
+        </div>
+      </div>
+    </Section>
+
+    <Section paddingTop="small" aria-label={`${cim} – szöveg`}>
+      <div class="info_test">
+        <div class="info_szoveg">
+          <slot />
+        </div>
+      </div>
+    </Section>
+  </>
+)}
+
+<script>
+  // Print link: only with JS (without it there is nothing to click).
+  const gomb = document.querySelector<HTMLButtonElement>("[data-info-nyomtatas]");
+  if (gomb) {
+    gomb.hidden = false;
+    gomb.addEventListener("click", () => window.print());
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .info_fejlec {
+      width: 100%;
+    }
+
+    .info_meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2) var(--space-4);
+      margin-top: var(--space-7);
+      padding-top: var(--space-4);
+      border-top: var(--border-width) solid var(--border);
+      @media (width >= 64rem) {
+        margin-top: var(--space-8);
+      }
+    }
+
+    /* WebKit clips a button's content to its box: room above and below the trimmed text,
+       given back with a negative margin (as Adószám másolása; 46.). */
+    .info_nyomtatas {
+      padding: 0.3em 0;
+      margin-block: -0.3em;
+      background: none;
+      border: 0;
+      color: inherit;
+      cursor: pointer;
+      &[hidden] {
+        display: none;
+      }
+    }
+
+    /* Text: columns 5–10 at 1440 (design); full width below 64rem. */
+    .info_test {
+      width: 100%;
+      @media (width >= 64rem) {
+        margin-top: var(--space-8);
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .info_szoveg {
+      min-width: 0;
+      @media (width >= 64rem) {
+        grid-column: 5 / span 6;
+      }
+    }
+
+    /* A section: a line above, its title, then text or data rows. */
+    .info_szakasz {
+      padding-top: var(--space-6);
+      border-top: var(--border-width) solid var(--border);
+      & + & {
+        margin-top: var(--space-7);
+      }
+    }
+
+    /* H4 look; on phones the smaller H6 size (design: 26 / 16 px). */
+    .info_szakasz_cim {
+      @media (width < 48rem) {
+        font-size: var(--h6);
+        line-height: var(--h6-line-height);
+        letter-spacing: var(--h6-letter-spacing);
+      }
+      & + * {
+        margin-top: var(--title-gap);
+      }
+    }
+
+    .info_torzs {
+      & > * + * {
+        margin-top: var(--space-4);
+      }
+      & :is(p, ul, ol) {
+        max-width: 65ch;
+      }
+      & ul {
+        padding-inline-start: 1.25em;
+        list-style-type: disc;
+      }
+      & a {
+        text-decoration-line: underline;
+        text-underline-offset: var(--link-underline-offset);
+      }
+    }
+
+    /* Data rows (Impresszum): label | value, from 48rem side by side (2 : 4 columns). */
+    .info_sorok {
+      display: grid;
+      row-gap: var(--space-3);
+      @media (width >= 48rem) {
+        grid-template-columns: 2fr 4fr;
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .info_sor {
+      display: grid;
+      row-gap: var(--space-1);
+      @media (width >= 48rem) {
+        grid-template-columns: subgrid;
+        grid-column: 1 / -1;
+        align-items: baseline;
+      }
+    }
+
+    .info_sor_cimke {
+      color: var(--text-2);
+    }
+
+    .info_sor_ertek {
+      overflow-wrap: anywhere;
+    }
+
+    .info_sorok + .info_torzs {
+      margin-top: var(--space-4);
+    }
+  }
+
+  @media print {
+    .nav_wrap,
+    .footer_wrap,
+    .skip-link,
+    .info_nyomtatas {
+      display: none !important;
+    }
+    html,
+    body {
+      color: black !important;
+      background: white !important;
+    }
+    main,
+    main * {
+      color: black !important;
+      background-color: transparent !important;
+    }
+    .info_test {
+      display: block !important;
+    }
+    .info_szakasz {
+      break-inside: avoid;
+    }
+  }
+</style>

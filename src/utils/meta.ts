@@ -117,6 +117,50 @@ export async function egyesulet() {
   };
 }
 
+/**
+ * Any „[…]” in a CMS HTML text in orange (.helykitolto): the legal texts of Adatvédelem
+ * and Impresszum are placeholders in square brackets until the legal review (tisztázandó 31–32).
+ */
+export const szogletesHtml = (html: string) =>
+  html.replace(/\[[^\]<>]*\]/g, '<span class="helykitolto">$&</span>');
+
+/**
+ * The markers of the Impresszum values (keystatic.config.tsx: IMPRESSZUM_JELOLOK_SUGO): the
+ * SEO ones, plus {adószám}, {telefon}, {e-mail}, {cím} from Beállítások → Elérhetőség.
+ */
+export async function impresszumJelolok(): Promise<Record<string, string | undefined>> {
+  const [alap, beall] = await Promise.all([seoJelolok(), beallitasok()]);
+  return { ...alap, adószám: beall.adoszam, telefon: beall.telefon, "e-mail": beall.email, cím: beall.cim };
+}
+
+/** Impresszum: its fields and a marker filler, `j(ertek, "Az egyesület → Adószám")`. */
+export async function impresszum() {
+  const [lap, ertekek] = await Promise.all([oldal("impresszumOldal"), impresszumJelolok()]);
+  return { lap, j: (szoveg: string, hol: string) => jelolok(szoveg, ertekek, `Impresszum → ${hol}`) };
+}
+
+/**
+ * Adatvédelem: its fields, the header markers (the SEO ones), and the Markdown body as
+ * sections – split at every „##” – with „[…]” in orange.
+ */
+export async function adatvedelem() {
+  const [entry, ertekek] = await Promise.all([getEntry("adatvedelemOldal", "index"), seoJelolok()]);
+  if (!entry) throw new Error("Hiányzik: src/content/adatvedelem-oldal/index.md");
+  const html = szogletesHtml(entry.rendered?.html ?? "");
+  const szakaszok = html
+    .split(/(?=<h2[\s>])/)
+    .filter((d) => d.trim())
+    .map((d) => {
+      const m = d.match(/^<h2(?: id="([^"]*)")?>([\s\S]*?)<\/h2>/);
+      return { id: m?.[1], cimHtml: m?.[2], torzs: m ? d.slice(m[0].length) : d };
+    });
+  return {
+    lap: entry.data,
+    szakaszok,
+    j: (szoveg: string, hol: string) => jelolok(szoveg, ertekek, `Adatvédelem → ${hol}`),
+  };
+}
+
 /** The „Webhely” singleton; its default description with the markers filled in. */
 export async function webhely(): Promise<Webhely> {
   const site = await webhelyNyers();

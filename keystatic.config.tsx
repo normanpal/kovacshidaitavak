@@ -461,10 +461,14 @@ const impresszumMezok = {
       ),
       szoveg: szoveg("Szöveg", {
         tobbsoros: true,
-        sugo: `Adatsorok helyett vagy alattuk, egy rövid bekezdés. ${HELYKITOLTO_SUGO}`,
+        sugo: `Adatsorok helyett vagy alattuk, egy rövid bekezdés. ${IMPRESSZUM_JELOLOK_SUGO} ${HELYKITOLTO_SUGO}`,
       }),
     }),
-    { label: "Blokkok", itemLabel: (p) => p.fields.cim.value || "Blokk" },
+    {
+      label: "Blokkok",
+      description: `Blokkonként cím, adatsorok (címke + érték) és/vagy egy rövid szöveg. ${IMPRESSZUM_JELOLOK_SUGO} Más kapcsos zárójeles szöveg nem jelenik meg (a build figyelmeztet). ${HELYKITOLTO_SUGO}`,
+      itemLabel: (p) => p.fields.cim.value || "Blokk",
+    },
   ),
 };
 
