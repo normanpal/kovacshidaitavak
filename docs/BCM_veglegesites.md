@@ -50,10 +50,15 @@ Javítások 50–51 (sürgős: feltöltött fotók, helykitöltők), 44–49, 36
 - Meghívó a Keystatic Cloudba (Norman).
 
 ## Körök (Claude Code) – javasolt sorrend
-1. **50–51** (fotók, helykitöltők) – sürgős.
+1. **50–51** (fotók, helykitöltők) – sürgős. `BlogFo`, `TelepitesekFo` (a `foto` → a kapcsolt bejegyzés `blogKep()`-e → kép nélkül), `SzallasVendeghaz` (üres `fotok`: a galéria a „Mind a N fotó” linkkel együtt elmarad), közös képfókusz (51). **Nav megamenü előnézet:** kikerül, ha a Figma `951:281`-ben nincs kép (ha van, előbb szólni Normannak).
 2. **Felmérés: beégetett tartalom és meta** (3. és 2. pont) – csak lista + javaslat, építés nélkül.
 3. **Webhely + SEO** (2. pont): singleton, `seo` objektumok, Layout/BaseHead, JSON-LD.
-4. **Oldal-singletonok** a meglévő oldalakra (3. pont), oldalanként, szövegváltozás nélkül.
+4. **Oldal-singletonok** a meglévő oldalakra (3. pont), oldalanként, szövegváltozás nélkül. Képmezők (Norman döntése, 2026. 11. 18., az 50. javításból):
+   - **`FotoSav`** (Árak, Szállás, Telepítések, Versenyek – 7 helyen): kép + képaláírás mező az adott oldal singletonjában; üresen a sáv elmarad.
+   - **`SzallasFo`** (főoldali görgető): új lista a szállás-singletonban (kép + felirat), **nem** a `vendeghaz.fotok`.
+   - **`HeroMain`**: a videó és a poster cserélhető a főoldal-singletonban; a helykitöltő (videó nélkül) marad.
 5. **Új oldalak:** Tavak → Kapcsolat → GYIK → Egyesület → Adatvédelem, Impresszum, 404 – mindegyik eleve CMS-ből, `seo`-val.
+   - **Tavak körében:** a főoldali `TavakFo` drónfotója a `tavakOldal` légifotójából jön (közös forrás a `/tavak`-kal); üresen elmarad.
+   - **Kapcsolat körében:** a főoldali `CtaMain` térképe a `beallitasok.terkepKep`-ből (ugyanaz, mint a Kapcsolat oldalon); üresen elmarad.
 6. **44–49**, **36, 37, 40**, végül **30–35** (Lumos-takarítás).
 7. **Titkári útmutató** + végső ellenőrzés: minden oldal 375, 768, 1440 px; térköz-ellenőrző; `astro check`; build; sitemap; a „nincs beégetett tartalom” ellenőrzése (keresés a komponensekben magyar szöveg-literálokra a felület-szövegek kivételével).

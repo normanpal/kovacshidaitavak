@@ -44,6 +44,10 @@
   --link-underline-thickness: 0.05em;
   --link-underline-offset: 0.15em;
 
+  /* Image focus: where a cropped photo is anchored. Slightly above the
+     middle, so a portrait photo in a landscape crop keeps the heads. */
+  --image-focus: 50% 40%;
+
   /* Hover motion */
   --hover-duration: 200ms;
   --hover-ease: ease;
@@ -445,6 +449,7 @@ video {
 }
 
 img {
+  object-position: var(--image-focus);
   height: auto;
   overflow: clip;
   user-select: none;

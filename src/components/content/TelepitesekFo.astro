@@ -1,5 +1,8 @@
 ---
+import { getEntry } from "astro:content";
+import Img from "@/components/media/Img.astro";
 import {
+  blogKep,
   telepitesek,
   telepitesCim,
   telepitesLeiras,
@@ -42,6 +45,7 @@ let adat:
       leiras: string;
       megjegyzes?: string;
       fotoLink: string;
+      foto?: ImageMetadata;
       fotoFelirat: string;
       kovetkezo?: string;
       kovetkezoMegjegyzes?: string;
@@ -66,6 +70,7 @@ if (utolso) {
           .map((t) => `${t.data.nev}ba`)
           .join(", ");
   const blog = utolso.data.blogbejegyzes;
+  const blogEntry = blog ? await getEntry(blog) : undefined;
   adat = {
     ev: d.y,
     datum: utolso.data.datum,
@@ -75,6 +80,8 @@ if (utolso) {
     leiras: await telepitesLeiras(utolso),
     megjegyzes: utolso.data.megjegyzes,
     fotoLink: blog ? `/blog/${blog.id}` : "/telepitesek",
+    // The photo, else the linked post's image; without either the figure is left out.
+    foto: utolso.data.foto ?? (blogEntry ? blogKep(blogEntry) : undefined),
     fotoFelirat: utolso.data.fotoFelirat ?? `Telepítés, ${utolsoTavak.map((to) => to.data.nev).join(", ")}`,
     kovetkezo: utolso.data.kovetkezo ? kovetkezoTelepites(utolso.data.kovetkezo) : undefined,
     kovetkezoMegjegyzes: utolso.data.kovetkezoMegjegyzes,
@@ -114,10 +121,20 @@ const szamSzoveg = (napok: number) =>
       )}
     </div>
 
-    <figure class="telepitesek-fo_figure">
-      <div class="telepitesek-fo_image placeholder text-style-eyebrow" aria-hidden="true">Fotó · telepítés</div>
-      <figcaption class="telepitesek-fo_caption text-style-small">{adat.fotoFelirat}</figcaption>
-    </figure>
+    {adat.foto && (
+      <figure class="telepitesek-fo_figure">
+        <div class="telepitesek-fo_image">
+          <Img
+            src={adat.foto}
+            alt=""
+            variant="constrained"
+            width={800}
+            sizes="(min-width: 48rem) 33vw, 100vw"
+          />
+        </div>
+        <figcaption class="telepitesek-fo_caption text-style-small">{adat.fotoFelirat}</figcaption>
+      </figure>
+    )}
 
     <dl class="telepitesek-fo_rows">
       {adat.kovetkezo && (
@@ -241,6 +258,20 @@ const szamSzoveg = (napok: number) =>
 
     .telepitesek-fo_image {
       aspect-ratio: 4 / 3;
+      overflow: hidden;
+      & img {
+        height: 100%;
+      }
+    }
+
+    /* Without a photo the text runs on to the last column. */
+    .telepitesek-fo_wrap:not(:has(.telepitesek-fo_figure)) .telepitesek-fo_what {
+      @media (width >= 48rem) {
+        grid-column: 5 / span 8;
+        & > p {
+          max-width: 40rem;
+        }
+      }
     }
 
     .telepitesek-fo_caption {

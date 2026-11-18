@@ -1,5 +1,6 @@
 ---
-import { blogBejegyzesek, KATEGORIAK, parseYmd, datumHosszu, most } from "@/utils/bcm.ts";
+import Img from "@/components/media/Img.astro";
+import { blogBejegyzesek, blogKep, KATEGORIAK, parseYmd, datumHosszu, most } from "@/utils/bcm.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -13,6 +14,8 @@ const { render = true, class: className } = Astro.props;
 const ev = most().datum.y;
 const [kiemelt, ...tobbi] = await blogBejegyzesek();
 const lista = tobbi.slice(0, 4);
+// Cover, else the first gallery photo; without either the photo slot is left out (as on /blog).
+const kiemeltKep = kiemelt && blogKep(kiemelt);
 const datum = (value: string, mindig = false) => {
   const d = parseYmd(value);
   return datumHosszu(d, mindig || d.y !== ev);
@@ -27,7 +30,17 @@ const datum = (value: string, mindig = false) => {
     </div>
 
     <article class="blog-fo_featured">
-      <div class="blog-fo_cover placeholder text-style-eyebrow" aria-hidden="true">Fotó</div>
+      {kiemeltKep && (
+        <div class="blog-fo_cover">
+          <Img
+            src={kiemeltKep}
+            alt=""
+            variant="constrained"
+            width={1200}
+            sizes="(min-width: 48rem) 58vw, 100vw"
+          />
+        </div>
+      )}
       <p class="blog-fo_meta text-style-eyebrow">
         {KATEGORIAK[kiemelt.data.kategoria]} · {datum(kiemelt.data.datum, true)}
       </p>
@@ -40,8 +53,18 @@ const datum = (value: string, mindig = false) => {
 
     <ul class="blog-fo_list" role="list">
       {lista.map((b) => (
-        <li class="blog-fo_item">
-          <div class="blog-fo_thumb placeholder text-style-eyebrow" aria-hidden="true">Fotó</div>
+        <li class:list={["blog-fo_item", !blogKep(b) && "is-kep-nelkul"]}>
+          {blogKep(b) && (
+            <div class="blog-fo_thumb">
+              <Img
+                src={blogKep(b)!}
+                alt=""
+                variant="constrained"
+                width={220}
+                sizes="(min-width: 48rem) 6.875rem, 5rem"
+              />
+            </div>
+          )}
           <div class="blog-fo_item_body">
             <p class="blog-fo_meta text-style-eyebrow">
               {KATEGORIAK[b.data.kategoria]} · {datum(b.data.datum)}
@@ -123,6 +146,14 @@ const datum = (value: string, mindig = false) => {
       width: 100%;
       aspect-ratio: 3 / 2;
       margin-bottom: var(--space-5);
+      overflow: hidden;
+    }
+
+    .blog-fo_cover,
+    .blog-fo_thumb {
+      & img {
+        height: 100%;
+      }
     }
 
     .blog-fo_meta {
@@ -191,9 +222,14 @@ const datum = (value: string, mindig = false) => {
       }
     }
 
+    /* Without a photo the text takes the whole row (as on /blog). */
+    .blog-fo_item.is-kep-nelkul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
     .blog-fo_thumb {
       aspect-ratio: 1;
-      padding: 0;
+      overflow: hidden;
     }
 
     .blog-fo_item_body {
