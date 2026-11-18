@@ -1,0 +1,164 @@
+---
+/**
+ * The halőrház's opening seasons (Elérhetőség és nyitvatartás → Nyitvatartási szezonok),
+ * one row each: name, period, hours. The current season gets the orange square and „Most”:
+ * marked for the build day, kept current in the browser by datumok.ts (data-szezon →
+ * data-aktiv). Two sizes (Kapcsolat K2, Norman 11. 18.):
+ * - `rovid`: the front page CTA – short period on mobile, „Most” from 48rem.
+ * - `teljes`: /kapcsolat – name H4, period, hours H3 on the right; mobile: name and hours
+ *   (H5) on one line, the period under them.
+ */
+import { beallitasok, szezonAktiv, szezonIdo, szezonIdoszak, szezonIdoszakRovid, most } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Size. Defaults to `rovid`. */
+  valtozat?: "rovid" | "teljes";
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, valtozat = "rovid", class: className } = Astro.props;
+const { nyitvatartas } = await beallitasok();
+const ma = most().datum;
+const teljes = valtozat === "teljes";
+---
+
+{render && nyitvatartas.length > 0 && (
+  <ul class:list={["szezon-tabla", `is-${valtozat}`, className]} role="list">
+    {nyitvatartas.map((szezon) => (
+      <li
+        class="szezon-tabla_sor"
+        data-szezon={`${szezon.kezdet}/${szezon.veg}`}
+        data-aktiv={szezonAktiv(szezon, ma) ? "" : undefined}
+      >
+        <span class="szezon-tabla_nev">
+          <span class="signal-square" aria-hidden="true" />
+          <span class:list={[teljes ? "text-style-h4" : "text-style-h6"]}>{szezon.nev}</span>
+          <span class="szezon-tabla_most text-style-eyebrow">Most</span>
+        </span>
+        <span class="szezon-tabla_idoszak">
+          {teljes ? (
+            szezonIdoszak(szezon)
+          ) : (
+            <Fragment>
+              <span class="szezon-tabla_hosszu">{szezonIdoszak(szezon)}</span>
+              <span class="szezon-tabla_rovid">{szezonIdoszakRovid(szezon)}</span>
+            </Fragment>
+          )}
+        </span>
+        <span class:list={["szezon-tabla_ido tabular-nums", teljes ? "text-style-h3" : "text-style-ui"]}>
+          {szezonIdo(szezon)}
+        </span>
+      </li>
+    ))}
+  </ul>
+)}
+
+<style is:global>
+  @layer components {
+    .szezon-tabla {
+      border-top: var(--border-width) solid var(--border);
+    }
+
+    .szezon-tabla_sor {
+      display: grid;
+      grid-template-columns: 5rem minmax(0, 1fr) auto;
+      align-items: baseline;
+      gap: var(--space-3);
+      padding-block: 0.875rem;
+      border-bottom: var(--border-width) solid var(--border);
+      .signal-square,
+      .szezon-tabla_most {
+        display: none;
+      }
+      &[data-aktiv] {
+        .signal-square {
+          display: inline-block;
+          width: 0.625rem;
+        }
+        .szezon-tabla_most {
+          @media (width >= 48rem) {
+            display: inline;
+          }
+        }
+      }
+      @media (width >= 48rem) {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
+      }
+    }
+
+    .szezon-tabla_nev {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .szezon-tabla_most {
+      margin-inline-start: 0.25rem;
+    }
+
+    .szezon-tabla_idoszak {
+      color: var(--text-2);
+    }
+
+    .szezon-tabla_hosszu {
+      display: none;
+      @media (width >= 48rem) {
+        display: inline;
+      }
+    }
+    .szezon-tabla_rovid {
+      @media (width >= 48rem) {
+        display: none;
+      }
+    }
+
+    /* Full size (/kapcsolat). */
+    .szezon-tabla.is-teljes {
+      .szezon-tabla_sor {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+          "nev ido"
+          "idoszak idoszak";
+        row-gap: var(--space-3);
+        padding-block: var(--space-5);
+        @media (width >= 48rem) {
+          grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto;
+          grid-template-areas: "nev idoszak ido";
+          column-gap: var(--site-gutter);
+          padding-block: var(--space-6);
+        }
+        /* Mobile: „Most” beside the name here too (Figma 990:475). */
+        &[data-aktiv] .szezon-tabla_most {
+          display: inline;
+        }
+      }
+      .szezon-tabla_nev {
+        grid-area: nev;
+        & > .text-style-h4 {
+          @media (width < 48rem) {
+            font-size: var(--h5);
+            line-height: var(--h5-line-height);
+          }
+        }
+      }
+      .szezon-tabla_idoszak {
+        grid-area: idoszak;
+        @media (width < 48rem) {
+          font-size: var(--text-small);
+          line-height: var(--text-small-line-height);
+        }
+      }
+      .szezon-tabla_ido {
+        grid-area: ido;
+        text-align: end;
+        @media (width < 48rem) {
+          font-size: var(--h5);
+          line-height: var(--h5-line-height);
+        }
+      }
+    }
+  }
+</style>

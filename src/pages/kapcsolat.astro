@@ -1,0 +1,453 @@
+---
+/**
+ * /kapcsolat (docs/BCM_kapcsolat_egyesulet_gyik.md, Figma 990:309, mobile 990:475). Texts:
+ * Oldalak → Kapcsolat; phone, e-mail, address, seasons, approach rows and the map:
+ * Elérhetőség és nyitvatartás; Facebook: Webhely; the questions: GYIK (kiemelt). Kapcsolat K2.
+ */
+import { oldal, oldalMeta, webhely } from "@/utils/meta.ts";
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/wrapper/Section.astro";
+import Button from "@/components/Button.astro";
+import OldalFejlec from "@/components/content/OldalFejlec.astro";
+import SzezonTabla from "@/components/content/SzezonTabla.astro";
+import Terkep from "@/components/content/Terkep.astro";
+import NyitvaJelzes from "@/components/global/NyitvaJelzes.astro";
+import JsonLd from "@/components/utility/JsonLd.astro";
+import { beallitasok, telHref, megkozelites, kiemeltKerdesek, nemTor, szam } from "@/utils/bcm.ts";
+
+const lap = await oldal("kapcsolatOldal");
+const beall = await beallitasok();
+const site = await webhely();
+const kerdesek = await kiemeltKerdesek(4);
+
+// The first row is the distance (its one source, Elérhetőség → Távolság), then the CMS rows.
+const sorok = [
+  { cimke: beall.tavolsag.honnan, ertek: `${szam(beall.tavolsag.km)} km` },
+  ...beall.megkozelitesSorok,
+];
+---
+
+<Layout {...await oldalMeta("kapcsolatOldal")}>
+  <JsonLd slot="head" />
+
+  <Section aria-label={lap.fejlec.cimke}>
+    <OldalFejlec cimke={lap.fejlec.cimke} cim={lap.fejlec.cim} bevezeto={lap.fejlec.bevezeto} />
+  </Section>
+
+  <Section theme="brand" aria-label="Elérhetőségek">
+    <div class="kapcsolat-elerheto">
+      <ul class="kapcsolat-elerheto_cellak" role="list">
+        <li class="kapcsolat-elerheto_cella">
+          <p class="kapcsolat-elerheto_cimke text-style-eyebrow">Halőrház</p>
+          <div class="kapcsolat-elerheto_tartalom">
+            <a class="kapcsolat-elerheto_telefon text-style-h2 tabular-nums cimke-utan" href={telHref(beall.telefon)}>
+              {beall.telefon}
+            </a>
+            <NyitvaJelzes class="kapcsolat-elerheto_nyitva text-style-eyebrow" />
+            <Button element="link" href={telHref(beall.telefon)} class="kapcsolat-elerheto_gomb">Hívás</Button>
+          </div>
+        </li>
+        <li class="kapcsolat-elerheto_cella">
+          <p class="kapcsolat-elerheto_cimke text-style-eyebrow">E-mail</p>
+          <div class="kapcsolat-elerheto_tartalom">
+            <a class="kapcsolat-elerheto_ertek text-style-h4 cimke-utan" href={`mailto:${beall.email}`}>{beall.email}</a>
+            {lap.elerhetosegek.emailSzoveg && (
+              <p class="kapcsolat-elerheto_szoveg">{lap.elerhetosegek.emailSzoveg}</p>
+            )}
+            <a class="kapcsolat-elerheto_link link text-style-ui" href={`mailto:${beall.email}`}>
+              Írj e-mailt <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </li>
+        <li class="kapcsolat-elerheto_cella">
+          <p class="kapcsolat-elerheto_cimke text-style-eyebrow">Cím</p>
+          <div class="kapcsolat-elerheto_tartalom">
+            <p class="kapcsolat-elerheto_ertek text-style-h4 cimke-utan">{beall.cim}</p>
+            <p class="kapcsolat-elerheto_szoveg">{await megkozelites()}</p>
+            <a class="kapcsolat-elerheto_link link text-style-ui" href={beall.terkepUrl} rel="noopener">
+              Útvonaltervezés <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </div>
+        </li>
+      </ul>
+      {site.facebook && lap.elerhetosegek.facebookSzoveg && (
+        <a class="kapcsolat-elerheto_facebook link text-style-ui" href={site.facebook} rel="noopener">
+          {lap.elerhetosegek.facebookSzoveg} <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      )}
+    </div>
+  </Section>
+
+  <Section aria-label={lap.nyitvatartas.cimke}>
+    <div class="kapcsolat-nyitva" id="nyitvatartas">
+      <div class="kapcsolat-nyitva_szoveg">
+        <p class="text-style-eyebrow">{lap.nyitvatartas.cimke}</p>
+        <h2 class="text-style-h2">{nemTor(lap.nyitvatartas.cim)}</h2>
+        {lap.nyitvatartas.szoveg && <p class="kapcsolat_bevezeto">{lap.nyitvatartas.szoveg}</p>}
+      </div>
+      <SzezonTabla valtozat="teljes" class="kapcsolat-nyitva_tabla" />
+      {lap.nyitvatartas.linkSzoveg && lap.nyitvatartas.link && (
+        <a class="kapcsolat-nyitva_link link text-style-ui" href={lap.nyitvatartas.link}>
+          {lap.nyitvatartas.linkSzoveg} <span class="arrow" aria-hidden="true">→</span>
+        </a>
+      )}
+    </div>
+  </Section>
+
+  <Section paddingTop="none" aria-label={lap.megkozelites.cimke}>
+    <div class="kapcsolat-szakasz kapcsolat-megk" id="megkozelites">
+      <div class="kapcsolat-megk_cim">
+        <p class="text-style-eyebrow">{lap.megkozelites.cimke}</p>
+        <h2 class="text-style-h2">{nemTor(lap.megkozelites.cim)}</h2>
+      </div>
+      <dl class="kapcsolat-megk_sorok">
+        {sorok.map((s) => (
+          <div class="kapcsolat-megk_sor">
+            <dt class="text-style-eyebrow">{s.cimke}</dt>
+            <dd class="kapcsolat-megk_ertek text-style-h4">{s.ertek}</dd>
+          </div>
+        ))}
+      </dl>
+      <Terkep class="kapcsolat-megk_terkep" felirat={lap.megkozelites.terkepFelirat} />
+    </div>
+  </Section>
+
+  <Section paddingTop="none" aria-label={lap.gyik.cimke}>
+    <div class="kapcsolat-szakasz kapcsolat-gyik">
+      <div class="kapcsolat-gyik_cim">
+        <p class="text-style-eyebrow">{lap.gyik.cimke}</p>
+        <h2 class="text-style-h2">{nemTor(lap.gyik.cim)}</h2>
+      </div>
+      <div class="kapcsolat-gyik_jobb">
+        {kerdesek.length > 0 && (
+          <ul class="kapcsolat-gyik_lista" role="list">
+            {kerdesek.map((k) => (
+              <li>
+                <a class="kapcsolat-gyik_kerdes text-style-h4" href={`/gyik#${k.id}`}>{k.data.kerdes}</a>
+              </li>
+            ))}
+          </ul>
+        )}
+        <ul class="kapcsolat-gyik_linkek" role="list">
+          <li>
+            <a class="link text-style-ui" href="/gyik">Minden kérdés <span class="arrow" aria-hidden="true">→</span></a>
+          </li>
+          <li>
+            <a class="link text-style-ui" href="/egyesulet">
+              Egyesület és vezetőség <span class="arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </Section>
+</Layout>
+
+<style is:global>
+  @layer components {
+    /* Title → text: the shared title gap (29.). */
+    .kapcsolat_bevezeto {
+      margin-top: var(--title-gap);
+    }
+
+    /* Elérhetőségek: three cells with vertical lines from 64rem, one under the other below. */
+    .kapcsolat-elerheto {
+      width: 100%;
+    }
+
+    .kapcsolat-elerheto_cellak {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      border-bottom: var(--border-width) solid var(--border);
+      @media (width >= 64rem) {
+        position: relative;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: auto auto;
+        column-gap: var(--site-gutter);
+        /* The line under the three labels runs through the gutters. */
+        &::before {
+          content: "";
+          grid-column: 1 / -1;
+          grid-row: 1;
+          border-bottom: var(--border-width) solid var(--border);
+        }
+      }
+    }
+
+    .kapcsolat-elerheto_cella {
+      display: flex;
+      flex-direction: column;
+      padding-block: var(--space-5) var(--space-6);
+      & + & {
+        border-top: var(--border-width) solid var(--border);
+      }
+      &:first-child {
+        padding-top: 0;
+      }
+      @media (width >= 64rem) {
+        display: grid;
+        grid-column: var(--_oszlop);
+        grid-row: 1 / span 2;
+        grid-template-rows: subgrid;
+        container-type: inline-size;
+        &:nth-child(1) {
+          --_oszlop: 1;
+        }
+        &:nth-child(2) {
+          --_oszlop: 2;
+        }
+        &:nth-child(3) {
+          --_oszlop: 3;
+        }
+        padding-block: 0 var(--space-8);
+        & + & {
+          border-top: 0;
+          border-inline-start: var(--border-width) solid var(--border);
+          margin-inline-start: calc(var(--site-gutter) / -2);
+          padding-inline-start: calc(var(--site-gutter) / 2);
+        }
+      }
+    }
+
+    .kapcsolat-elerheto_cimke {
+      @media (width >= 64rem) {
+        padding-bottom: var(--space-4);
+      }
+    }
+
+    .kapcsolat-elerheto_tartalom {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      @media (width >= 64rem) {
+        padding-top: var(--space-6);
+      }
+    }
+
+    /* Label → value: the shared 41. rule (.cimke-utan); from 64rem the line sits between them. */
+    .kapcsolat-elerheto_telefon,
+    .kapcsolat-elerheto_ertek {
+      display: block;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+    /* The number stays on one line: from 64rem it shrinks with its cell when needed. */
+    .kapcsolat-elerheto_telefon {
+      white-space: nowrap;
+      @media (width >= 64rem) {
+        font-size: min(var(--h2), 13cqi);
+      }
+    }
+    a.kapcsolat-elerheto_ertek {
+      @media (hover: hover) {
+        &:hover {
+          text-decoration: underline;
+          text-decoration-thickness: var(--border-width);
+          text-underline-offset: 0.15em;
+        }
+      }
+    }
+    /* Mobile: e-mail and address one size smaller (Figma 990:475). */
+    .kapcsolat-elerheto_ertek {
+      @media (width < 64rem) {
+        font-size: var(--h5);
+        line-height: var(--h5-line-height);
+      }
+    }
+
+    .kapcsolat-elerheto_nyitva {
+      margin-top: var(--space-5);
+    }
+
+    .kapcsolat-elerheto_gomb {
+      margin-top: var(--space-6);
+      width: 100%;
+      @media (width >= 64rem) {
+        width: auto;
+        min-width: min(100%, 19rem);
+      }
+    }
+
+    /* The sentence under the e-mail / address: desktop only (Figma 990:475). */
+    .kapcsolat-elerheto_szoveg {
+      display: none;
+      margin-top: var(--title-gap);
+      color: color-mix(in lab, currentcolor 75%, transparent);
+      @media (width >= 64rem) {
+        display: block;
+      }
+    }
+
+    /* From 64rem the links sit level with the „Hívás” button's text (Figma 990:347). */
+    .kapcsolat-elerheto_link {
+      margin-top: var(--space-4);
+      @media (width >= 64rem) {
+        margin-block: auto var(--space-4);
+        padding-top: var(--space-6);
+      }
+    }
+
+    .kapcsolat-elerheto_facebook {
+      display: inline-block;
+      margin-top: var(--space-5);
+      @media (width >= 64rem) {
+        margin-top: var(--space-6);
+      }
+    }
+
+    /* Nyitvatartás: text and link in columns 1–4, the season table in 6–12. */
+    .kapcsolat-nyitva {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      scroll-margin-top: var(--nav-height);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-template-rows: auto 1fr;
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .kapcsolat-nyitva_szoveg {
+      @media (width >= 64rem) {
+        grid-column: 1 / span 4;
+      }
+    }
+
+    .kapcsolat-nyitva_tabla {
+      margin-top: var(--space-6);
+      @media (width >= 64rem) {
+        grid-column: 6 / -1;
+        grid-row: 1 / span 2;
+        margin-top: 0;
+      }
+    }
+
+    .kapcsolat-nyitva_link {
+      justify-self: start;
+      margin-top: var(--space-5);
+      @media (width >= 64rem) {
+        grid-column: 1 / span 4;
+        grid-row: 2;
+        align-self: start;
+      }
+    }
+
+    /* Megközelítés and GYIK: under a line, title on the left. */
+    .kapcsolat-szakasz {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: var(--space-8);
+      border-top: var(--border-width) solid var(--border);
+      scroll-margin-top: var(--nav-height);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .kapcsolat-megk_cim {
+      @media (width >= 64rem) {
+        grid-column: 1 / span 6;
+      }
+    }
+
+    /* Mobile: label and value on one line; desktop: three cells side by side, 2 columns each. */
+    .kapcsolat-megk_sorok {
+      display: grid;
+      gap: var(--space-4);
+      margin-top: var(--space-5);
+      @media (width >= 64rem) {
+        grid-column: 7 / -1;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        align-self: end;
+        margin-top: 0;
+      }
+    }
+
+    .kapcsolat-megk_sor {
+      display: grid;
+      grid-template-columns: 7rem minmax(0, 1fr);
+      align-items: baseline;
+      column-gap: var(--space-3);
+      & dt {
+        color: var(--text-2);
+      }
+      @media (width >= 64rem) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .kapcsolat-megk_ertek {
+      @media (width < 64rem) {
+        font-size: var(--h6);
+        line-height: var(--h6-line-height);
+      }
+      @media (width >= 64rem) {
+        margin-top: max(0px, calc(1lh - 1cap));
+      }
+    }
+
+    .kapcsolat-megk_terkep {
+      margin-top: var(--space-6);
+      @media (width >= 64rem) {
+        grid-column: 1 / -1;
+        margin-top: var(--space-8);
+      }
+    }
+
+    /* GYIK: the questions on the right, columns 6–12. */
+    .kapcsolat-gyik_cim {
+      @media (width >= 64rem) {
+        grid-column: 1 / span 4;
+      }
+    }
+
+    .kapcsolat-gyik_jobb {
+      margin-top: var(--space-5);
+      @media (width >= 64rem) {
+        grid-column: 6 / -1;
+        margin-top: 0;
+      }
+    }
+
+    .kapcsolat-gyik_lista > li {
+      padding-block: var(--space-4);
+      border-bottom: var(--border-width) solid var(--border);
+      &:first-child {
+        padding-top: 0;
+      }
+      @media (width >= 64rem) {
+        padding-block: var(--space-5);
+      }
+    }
+
+    .kapcsolat-gyik_kerdes {
+      text-decoration: none;
+      @media (width < 64rem) {
+        font-size: var(--h6);
+        line-height: var(--h6-line-height);
+      }
+      @media (hover: hover) {
+        &:hover {
+          text-decoration: underline;
+          text-decoration-thickness: var(--border-width);
+          text-underline-offset: 0.15em;
+        }
+      }
+    }
+
+    .kapcsolat-gyik_linkek {
+      display: grid;
+      gap: var(--space-4);
+      margin-top: var(--space-5);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        margin-top: var(--space-6);
+      }
+    }
+  }
+</style>

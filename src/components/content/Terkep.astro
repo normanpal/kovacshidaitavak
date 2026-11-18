@@ -1,0 +1,117 @@
+---
+/**
+ * The static map that opens Google Maps (front page CTA, /kapcsolat Megközelítés; Kapcsolat
+ * K2). Image, marker and source: Elérhetőség és nyitvatartás → Térkép (`terkepKep`,
+ * `terkepJelolo` – the marker's top left corner in %, `terkepForras`). The marker is drawn
+ * by the code, not baked into the image. Under it: the caption with the source, and
+ * „Útvonaltervezés →”. Without an image only the link row is left (no empty placeholder).
+ * Mobile: the image bleeds to the screen edges.
+ */
+import Img from "@/components/media/Img.astro";
+import { beallitasok } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Caption under the map, e.g. „Kattintásra a Google Térkép nyílik meg.” */
+  felirat?: string;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, felirat, class: className } = Astro.props;
+const { terkepUrl, terkepKep, terkepForras, terkepJelolo } = await beallitasok();
+const vanJelolo = terkepJelolo.x != null && terkepJelolo.y != null && !!terkepJelolo.felirat;
+// The source is required wherever the image is shown (OpenStreetMap licence, Tisztázandók 35.).
+const alairas = terkepKep ? [felirat, terkepForras].filter(Boolean).join(" · ") : "";
+---
+
+{render && (
+  <div class:list={["terkep", terkepKep && "has-kep", className]}>
+    {terkepKep && (
+      <a class="terkep_kep" href={terkepUrl} rel="noopener" aria-label="Térkép: útvonaltervezés a Google Térképen">
+        <Img src={terkepKep} alt="" variant="constrained" width={2000} sizes="(min-width: 64rem) 90vw, 100vw" />
+        {vanJelolo && (
+          <span
+            class="terkep_jelolo text-style-eyebrow"
+            style={`--_x: ${terkepJelolo.x}%; --_y: ${terkepJelolo.y}%`}
+            aria-hidden="true"
+          >
+            {terkepJelolo.felirat}
+          </span>
+        )}
+      </a>
+    )}
+    <div class="terkep_sor">
+      {alairas && <p class="terkep_felirat text-style-small">{alairas}</p>}
+      <a class="terkep_link link text-style-ui" href={terkepUrl} rel="noopener">
+        Útvonaltervezés <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    </div>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    .terkep {
+      width: 100%;
+    }
+
+    .terkep_kep {
+      position: relative;
+      display: block;
+      width: 100vw;
+      margin-inline-start: calc(50% - 50vw);
+      aspect-ratio: var(--terkep-arany, 375 / 280);
+      overflow: hidden;
+      & img {
+        height: 100%;
+      }
+      @media (width >= 48rem) {
+        width: auto;
+        margin-inline-start: 0;
+        aspect-ratio: var(--terkep-arany-nagy, 1304 / 560);
+      }
+      &:focus-visible {
+        outline-offset: var(--focus-offset);
+      }
+    }
+
+    .terkep_jelolo {
+      position: absolute;
+      left: var(--_x);
+      top: var(--_y);
+      padding: 0.625rem 0.875rem;
+      background-color: var(--brand-500);
+      color: var(--brand-text);
+      white-space: nowrap;
+    }
+
+    .terkep_sor {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: var(--space-4);
+      .has-kep > & {
+        margin-top: var(--space-4);
+      }
+      @media (width >= 48rem) {
+        flex-direction: row;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: var(--site-gutter);
+      }
+    }
+
+    .terkep_felirat {
+      color: var(--text-2);
+    }
+
+    .terkep_link {
+      flex: none;
+      @media (width >= 48rem) {
+        margin-inline-start: auto;
+      }
+    }
+  }
+</style>

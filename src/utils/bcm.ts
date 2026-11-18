@@ -124,7 +124,7 @@ export const telHref = (telefon: string) => `tel:${telefon.replace(/[^\d+]/g, ""
 /** "Harkánytól 4 km": the one source of the distance (Elérhetőség → Távolság), the {távolság} marker. */
 export const tavolsagSzoveg = (t: { km: number; honnan: string }) => `${t.honnan} ${szam(t.km)} km`;
 
-/** The approach text with its {távolság} marker filled in (front page CTA, later /kapcsolat). */
+/** The approach text with its {távolság} marker filled in (front page CTA, /kapcsolat). */
 export async function megkozelites() {
   const b = await beallitasok();
   return jelolok(b.megkozelites, { távolság: tavolsagSzoveg(b.tavolsag) }, "Elérhetőség → Megközelítés");

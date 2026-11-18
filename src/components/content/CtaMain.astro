@@ -4,16 +4,15 @@ import {
   telHref,
   napijegyTol,
   aktualisSzezon,
-  szezonAktiv,
   szezonIdo,
-  szezonIdoszak,
-  szezonIdoszakRovid,
   most,
   megkozelites,
   nemTor,
   tavolsagSzoveg,
 } from "@/utils/bcm.ts";
 import { oldal } from "@/utils/meta.ts";
+import SzezonTabla from "@/components/content/SzezonTabla.astro";
+import Terkep from "@/components/content/Terkep.astro";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -72,26 +71,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
 
     <div class="cta-main_seasons" id="nyitvatartas">
       <p class="text-style-eyebrow">Szezonok · halőrház nyitvatartás</p>
-      <ul class="cta-main_season_list" role="list">
-        {beall.nyitvatartas.map((szezon) => (
-          <li
-            class="cta-main_season"
-            data-szezon={`${szezon.kezdet}/${szezon.veg}`}
-            data-aktiv={szezonAktiv(szezon, ma) ? "" : undefined}
-          >
-            <span class="cta-main_season_name">
-              <span class="signal-square" aria-hidden="true" />
-              <span class="text-style-h6">{szezon.nev}</span>
-              <span class="cta-main_now text-style-eyebrow">Most</span>
-            </span>
-            <span class="cta-main_season_period">
-              <span class="cta-main_long">{szezonIdoszak(szezon)}</span>
-              <span class="cta-main_short">{szezonIdoszakRovid(szezon)}</span>
-            </span>
-            <span class="cta-main_season_time text-style-ui tabular-nums">{szezonIdo(szezon)}</span>
-          </li>
-        ))}
-      </ul>
+      <SzezonTabla />
     </div>
 
     <ul class="cta-main_actions" role="list">
@@ -120,11 +100,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
     <div class="cta-main_route">
       <p class="cta-main_route_label text-style-eyebrow">Megközelítés</p>
       <p class="cta-main_route_text text-style-large">{await megkozelites()} {beall.cim}</p>
-      <a class="cta-main_map" href={beall.terkepUrl} rel="noopener" aria-label="Térkép: útvonaltervezés a Google Térképen">
-        <span class="cta-main_map_image placeholder text-style-eyebrow">Térkép · statikus kép</span>
-      </a>
-      {szoveg.terkepFelirat && <p class="cta-main_map_caption text-style-small">{szoveg.terkepFelirat}</p>}
-      <a class="cta-main_map_link text-style-ui link" href={beall.terkepUrl} rel="noopener">Útvonaltervezés <span class="arrow" aria-hidden="true">→</span></a>
+      <Terkep class="cta-main_map" felirat={szoveg.terkepFelirat} />
     </div>
 
     <nav class="cta-main_pages" aria-label="Fontos oldalak">
@@ -152,18 +128,6 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       }
     }
 
-    .cta-main_long {
-      display: none;
-      @media (width >= 48rem) {
-        display: inline;
-      }
-    }
-    .cta-main_short {
-      @media (width >= 48rem) {
-        display: none;
-      }
-    }
-
     .cta-main_intro {
       display: flex;
       flex-direction: column;
@@ -182,51 +146,6 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
         grid-column: 7 / span 6;
         padding-top: 1.125rem;
       }
-    }
-
-    .cta-main_season_list {
-      border-top: var(--border-width) solid var(--border);
-    }
-
-    .cta-main_season {
-      display: grid;
-      grid-template-columns: 5rem minmax(0, 1fr) auto;
-      align-items: baseline;
-      gap: var(--space-3);
-      padding-block: 0.875rem;
-      border-bottom: var(--border-width) solid var(--border);
-      .signal-square,
-      .cta-main_now {
-        display: none;
-      }
-      &[data-aktiv] {
-        .signal-square {
-          display: inline-block;
-          width: 0.625rem;
-        }
-        .cta-main_now {
-          @media (width >= 48rem) {
-            display: inline;
-          }
-        }
-      }
-      @media (width >= 48rem) {
-        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) auto;
-      }
-    }
-
-    .cta-main_season_name {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
-    .cta-main_now {
-      margin-inline-start: 0.25rem;
-    }
-
-    .cta-main_season_period {
-      color: var(--text-2);
     }
 
     .cta-main_actions {
@@ -331,40 +250,12 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       }
     }
 
+    /* The map's shape here (Terkep): lower than on /kapcsolat. */
     .cta-main_map {
-      display: block;
-      width: 100vw;
-      margin-inline-start: calc(50% - 50vw);
+      --terkep-arany: 375 / 225;
+      --terkep-arany-nagy: 1304 / 420;
       @media (width >= 48rem) {
         grid-column: 1 / -1;
-        width: auto;
-        margin-inline-start: 0;
-      }
-    }
-
-    .cta-main_map_image {
-      aspect-ratio: 375 / 225;
-      @media (width >= 48rem) {
-        aspect-ratio: 1304 / 420;
-      }
-    }
-
-    .cta-main_map_caption {
-      display: none;
-      color: var(--text-2);
-      @media (width >= 48rem) {
-        display: block;
-        grid-column: 1 / span 9;
-        margin-top: calc(var(--space-4) * -1);
-      }
-    }
-
-    .cta-main_map_link {
-      justify-self: start;
-      @media (width >= 48rem) {
-        grid-column: 10 / span 3;
-        justify-self: end;
-        margin-top: calc(var(--space-4) * -1);
       }
     }
 
