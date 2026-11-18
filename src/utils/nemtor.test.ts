@@ -15,8 +15,14 @@ test("long pair: left alone", () => {
 });
 
 test("exactly 16 characters: joined; 17: not", () => {
-  assert.equal(nemTor("x abcdefg hijklmno"), `x abcdefg${NB}hijklmno`); // 7 + 1 + 8 = 16
-  assert.equal(nemTor("x abcdefgh hijklmno"), "x abcdefgh hijklmno"); // 17
+  assert.equal(nemTor("x abcdefgh hijklmn"), `x abcdefgh${NB}hijklmn`); // 8 + 1 + 7 = 16
+  assert.equal(nemTor("x abcdefghi hijklmn"), "x abcdefghi hijklmn"); // 17
+});
+
+test("long last word (over 7 with punctuation): left alone, even if the pair is short", () => {
+  assert.equal(nemTor("Akik a vizet gondozzák."), "Akik a vizet gondozzák."); // „gondozzák.” = 10
+  assert.equal(nemTor("x ab abcdefg"), `x ab${NB}abcdefg`); // 7: joined
+  assert.equal(nemTor("x ab abcdefgh"), "x ab abcdefgh"); // 8: not
 });
 
 test("one or two words: left alone, spaces trimmed", () => {

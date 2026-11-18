@@ -303,7 +303,7 @@ Terv: `docs/BCM_tavak_oldal.md` (Figma `984:306`: desktop, mobil, megjegyzések)
   - **Javítás:** a válasz első sorának ékezetei („Á”) levágódtak (cap-magasságra vágott szöveg + az accordion `overflow: hidden`-je) – az első bekezdés most a szöveg felső széléig vágódik (`text-box-edge: text alphabetic`).
   - Ellenőrizve 375, 768 és 1440 px-en.
 
-## Egyesület oldal (Norman, 2026. 11. 18.) – a véglegesítés 5. köre, folyamatban (E1–E3 kész)
+## Egyesület oldal (Norman, 2026. 11. 18.) – a véglegesítés 5. köre, kész (E1–E4)
 - **Terv:** `docs/BCM_kapcsolat_egyesulet_gyik.md` + `docs/BCM_veglegesites.md` 4. pont (Figma `991:308` / `991:507`, Halőr `1000:316` / `1000:337`). E1 adat · E2 felső fél (fejléc, számok, történet, mérföldkövek, Tagság) · E3 alsó fél (vezetőség, halőr, dokumentumok) · E4 ellenőrzés; mindegyik után megállás.
 - **Norman döntései (11. 18.):** a történet a singletonban, formázott (Markdown) szövegként; helykitöltő személyek valódi pozíciókkal (név, telefon, e-mail, portré narancs helykitöltő), új személynél a hozzájárulás alapértéke „nem”; „Halőr hívása”: a halőr saját száma, üresen a halőrházé; az Impresszum-sor átmenetileg 404-re mutat; az „50 év” cella számolt az alapítás évéből – 2027 előtt „50 · év 2027-ben”, 2027-től „[mai év − alapítás éve] · éve”, a böngészőben frissül (`datumok.ts`), mint a többi dátumfüggő elem (E2).
 - **E1 – kész** (2026. 11. 18.; `astro check` 0 hiba, `npm test` 33/33):
@@ -321,7 +321,13 @@ Terv: `docs/BCM_tavak_oldal.md` (Figma `984:306`: desktop, mobil, megjegyzések)
   - **Dokumentumok és adatok:** vonal alatt, címke az 1–3., sorok a 4–12. hasábban (név | leírás | művelet): Alapszabály, Horgászrend, Házirend (cím és leírás a szabályzatokból), Adód 1%-a (adószám, „Adószám másolása”), Impresszum (`/impresszum` – átmenetileg 404). Mobilon név + művelet (az adószám a név mellett).
   - **Adószám másolása:** a főoldali Támogatás szkriptje közös lett (`src/scripts/masolas.ts`), mindkét oldal ezt használja. A szöveges gomb kis függőleges paddinggel (negatív margóval visszavéve), hogy WebKitben ne vágódjon (46./53. hibafajta) – a 49 (b) nem jelzi. A vágólapot az app böngészője tiltja, ott „A másolás nem sikerült.” – valódi böngészőben ellenőrizendő.
   - Ellenőrizve 375, 768 és 1440 px-en, billentyűzettel (másolás gomb). A Tagság már nem a lábléc mellett van.
-  - **Következő (E4):** végső ellenőrzés (billentyűzet, JS nélkül, sitemap, a lábléc, a menü és a Kapcsolat linkjei).
+- **nemTor-pontosítás (Norman, 11. 18.):** csak akkor köti az utolsó két szót, ha az utolsó szó rövid (`NEMTOR_UTOLSO` = 7 karakter írásjellel) **és** együtt legfeljebb 16 karakter; a kétszavas kivétel marad. „Valódi vizek.” egyben, „Akik a vizet gondozzák.” nem köt (a Figma-törés jön). Tesztek igazítva (`npm test` 40/40). Kilógás-mérés 320 és 375 px-en mind a 23 oldal minden címére: valódi kilógás nincs; a Szállás foglaltsági naptárának hónapcímei a vízszintesen görgethető sávban (`foglaltsag_honapok`, overflow auto) szándékosan esnek a nézeten kívül.
+- **E4 – kész** (2026. 11. 18.; térköz-ellenőrző 0 hiba 23 oldalon, `astro check` 0 hiba, `npm test` 40/40):
+  - **Billentyűzet:** a Tagság két linkje, a „Halőr hívása”, a dokumentumok linkjei és az „Adószám másolása” sorban kapják a fókuszt, a fókuszgyűrű mindenütt látszik (az erdőzöld szakaszon is).
+  - **JS nélkül:** minden tartalom a HTML-ben (történet, mérföldkövek, személyek, adószám); a jubileum-cella a build napjának értékével („50 · év 2027-ben”).
+  - **Sitemap:** az `/egyesulet` benne van (23 URL; az Impresszum nincs, amíg nem épül meg).
+  - **Linkek:** a menü lenyílója (Egyesület, `aria-current`), a lábléc („Egyesület és vezetőség →”) és a Kapcsolat oldal az `/egyesulet`-re visz; a menüben a Kapcsolat aktív. Az oldal linkjei 200-at adnak, kivéve az `/impresszum`-ot (404, döntés szerint átmenetileg).
+  - **Nyitott pont:** az „Adószám másolása” működését valódi böngészőben (asztali és telefon) **Norman ellenőrzi az előnézeten** – az app böngészője tiltja a vágólapot, ott csak a hibaüzenet ág futott (a főoldali Támogatáson és az Egyesületen is).
 
 ## Javítások 44–51, 53 (Norman, 2026. 11. 18., iPhone Safari + desktop) – fejlesztésre vár
 Egyszerre egy pont vagy összetartozó csoport; előtte terv. A 41-es térköz-szabály és a `scripts/` térköz-ellenőrző érvényes; ahol a hiba egy szabálypár (címke/cím/szöveg), a közös szabályt használd, ne helyi értéket. Ellenőrzés 375, 768 és 1440 px-en.
