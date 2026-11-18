@@ -7,6 +7,8 @@
 //      sorköze (lh − cap).
 //   3. A címke mellett álló (vagy rejtett címke utáni) cím nem kaphat 41-es margót.
 //   A „címke → érték” párokat (címke után nem címelem, pl. egy nagy szám) külön listázza.
+//   4. Vágott szöveg (49. b): a szöveg sordoboza részben kilóg-e egy overflow által vágott
+//      ős dobozából (46.: text-box: trim + overflow) – 320, 375, 768 és 1440 px-en.
 //
 // Használat (a dev szerver fusson: astro dev --background):
 //   node scripts/terkoz-ellenorzo.mjs                       – minden oldal, bejárva a főoldalról
@@ -16,6 +18,7 @@
 //   --elozo meres.json             hiba, ha egy pár rése kisebb lett, mint a mentésben
 //   --ertek-hiba                   a „címke → érték” párok is hibának számítanak
 //   --osszes                       a rendben lévő párokat is kiírja
+//   --vagas-hiba                   a vágott szöveg is hibának számít (alapból tájékoztató)
 // Böngésző: Microsoft Edge (EDGE_PATH környezeti változóval felülírható), CDP-n, csomag nélkül.
 // Kilépési kód: 1, ha van hibás pár.
 
@@ -25,6 +28,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const SZELESSEGEK = [375, 768, 1440];
+const VAGAS_SZELESSEGEK = [320, 375, 768, 1440];
 const PORT = 9333;
 
 // Ismert ál-pozitívok: a két elem nem összetartozó címke és cím (a címke osztálya).
@@ -54,6 +58,7 @@ const MENTES = opcio("--mentes");
 const ELOZO = opcio("--elozo");
 const ERTEK_HIBA = kapcsolo("--ertek-hiba");
 const OSSZES = kapcsolo("--osszes");
+const VAGAS_HIBA = kapcsolo("--vagas-hiba");
 const OLDALAK = args.filter((a) => a.startsWith("/"));
 
 const EDGE =
@@ -61,6 +66,87 @@ const EDGE =
   (process.platform === "win32"
     ? "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"
     : "microsoft-edge");
+
+// --- 49. (b): vágott szöveg ---------------------------------------------------------------
+// A szöveg sordoboza (Range rect: a betűtípus ascent–descent sávja, ebbe esnek az ékezetek és
+// a szárak) részben kilóg-e egy ős overflow: hidden/clip által vágott területéből (vagy egy
+// nyitott <details> ::details-content-jéből). Csak a RÉSZBEN vágott sor számít: a teljesen
+// kívül eső (line-clamp, csúszka, zárt tartalom) szándékos. A görgethető (auto/scroll)
+// dobozok és a képernyőolvasós (≤ 2 px) dobozok kimaradnak. Függőleges irány. A zárt
+// <details>-eket előbb kinyitja (a GYIK válasza is ide tartozik; a térköz-mérés már lefutott).
+async function vagas() {
+  const TUR = 0.5;
+  const zart = [...document.querySelectorAll("details:not([open])")];
+  zart.forEach((d) => (d.open = true));
+  if (zart.length) await new Promise((r) => setTimeout(r, 500));
+  const talalat = [];
+  const komponens = (el) => {
+    for (let x = el; x && x !== document.body; x = x.parentElement) {
+      const c = [...x.classList].find((k) => /^[a-z][a-z0-9-]*_/.test(k));
+      if (c) return c.split("_")[0];
+    }
+    return "?";
+  };
+  const osztaly = (el) => `${el.tagName.toLowerCase()}${[...el.classList].map((c) => "." + c).join("")}`;
+  // The clip rectangles above an element: [top, bottom, the clipping element].
+  const vagok = (el) => {
+    const lista = [];
+    for (let x = el; x && x !== document.documentElement; x = x.parentElement) {
+      const cs = getComputedStyle(x);
+      if (x.tagName === "DETAILS" && x.open) {
+        const s = x.querySelector(":scope > summary");
+        if (s && !s.contains(el)) {
+          const r = x.getBoundingClientRect();
+          lista.push([s.getBoundingClientRect().bottom, r.bottom, x, "::details-content"]);
+        }
+      }
+      // WebKit (iPhone Safari) clips a form control's content to its own box even with
+      // overflow: visible (46.: the „Nyomtatás” button), so those count as clipping too.
+      const webkit = x.matches("button, input, select, textarea");
+      if (!webkit && !/hidden|clip/.test(cs.overflowY)) continue;
+      const r = x.getBoundingClientRect();
+      if (r.height <= 2 || r.width <= 2) continue;
+      const fent = r.top + parseFloat(cs.borderTopWidth);
+      const lent = r.bottom - parseFloat(cs.borderBottomWidth);
+      lista.push([fent, lent, x, webkit ? "WebKit: vezérlő" : `overflow-y: ${cs.overflowY}`]);
+    }
+    return lista;
+  };
+  const jart = new Set();
+  const bejaro = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+    acceptNode: (n) => (n.textContent.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT),
+  });
+  for (let n = bejaro.nextNode(); n; n = bejaro.nextNode()) {
+    const el = n.parentElement;
+    if (!el || el.closest("script,style,noscript,template,astro-dev-toolbar,[aria-hidden='true']")) continue;
+    if (!el.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
+    const range = document.createRange();
+    range.selectNodeContents(n);
+    const sorok = [...range.getClientRects()].filter((r) => r.width > 0 && r.height > 0);
+    if (!sorok.length) continue;
+    for (const [fent, lent, x, mi] of vagok(el)) {
+      for (const r of sorok) {
+        const kint = r.bottom <= fent + TUR || r.top >= lent - TUR; // wholly outside: intended
+        const fel = fent - r.top;
+        const le = r.bottom - lent;
+        if (kint || (fel <= TUR && le <= TUR)) continue;
+        const kulcs = `${osztaly(el)}|${osztaly(x)}|${n.textContent.trim().slice(0, 20)}`;
+        if (jart.has(kulcs)) break;
+        jart.add(kulcs);
+        talalat.push({
+          komponens: komponens(el),
+          elem: osztaly(el),
+          vago: `${osztaly(x)} (${mi})`,
+          szoveg: n.textContent.trim().replace(/\s+/g, " ").slice(0, 40),
+          fent: Math.round(Math.max(0, fel) * 10) / 10,
+          lent: Math.round(Math.max(0, le) * 10) / 10,
+        });
+        break;
+      }
+    }
+  }
+  return talalat;
+}
 
 // --- A böngészőben futó mérés -------------------------------------------------------------
 // Önálló függvény: szövegként kerül a lapra (Runtime.evaluate).
@@ -293,11 +379,15 @@ try {
   }
 
   const mind = [];
-  for (const w of SZELESSEGEK) {
+  const vagott = [];
+  for (const w of VAGAS_SZELESSEGEK) {
     for (const ut of oldalak) {
       await b.megnyit(ALAP + ut, w);
-      const parok = await b.kiertekel(`(${meres.toString()})(${JSON.stringify(KIZART)})`);
-      for (const p of parok) mind.push({ oldal: ut, szelesseg: w, ...p });
+      if (SZELESSEGEK.includes(w)) {
+        const parok = await b.kiertekel(`(${meres.toString()})(${JSON.stringify(KIZART)})`);
+        for (const p of parok) mind.push({ oldal: ut, szelesseg: w, ...p });
+      }
+      for (const v of await b.kiertekel(`(${vagas.toString()})()`)) vagott.push({ oldal: ut, szelesseg: w, ...v });
     }
   }
 
@@ -335,6 +425,12 @@ try {
   csoport("HIBÁS cím → szöveg (29.)", szoveg.filter((p) => !p.ok));
   csoport("HIBÁS: 41-es margó a címke melletti (vagy rejtett címke utáni) címen", melle);
   if (elozo) csoport("HIBÁS: kisebb rés, mint előtte", csokkent);
+  console.log(`
+${VAGAS_HIBA ? "HIBÁS" : "Tájékoztató:"} vágott szöveg (49. b; ${VAGAS_SZELESSEGEK.join(", ")} px): ${vagott.length}`);
+  for (const v of vagott)
+    console.log(
+      `  ${String(v.szelesseg).padStart(4)}  ${v.oldal.padEnd(34)} ${v.komponens.padEnd(20)} ${v.elem} „${v.szoveg}”  vágja: ${v.vago}  fent ${v.fent} / lent ${v.lent} px`,
+    );
   if (OSSZES) csoport("Rendben", mind.filter((p) => p.ok));
 
   const hibak =
@@ -342,6 +438,7 @@ try {
     szoveg.filter((p) => !p.ok).length +
     melle.length +
     csokkent.length +
+    (VAGAS_HIBA ? vagott.length : 0) +
     (ERTEK_HIBA ? ertek.filter((p) => !p.ok).length : 0);
   console.log(hibak ? `\n${hibak} hiba.` : "\nNincs hiba.");
   process.exitCode = hibak ? 1 : 0;
