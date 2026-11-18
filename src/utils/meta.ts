@@ -95,7 +95,26 @@ export async function gyikValasz(k: CollectionEntry<"gyik">) {
     Object.entries(await gyikJelolok()).map(([nev, v]) => [nev, v && htmlEscape(v)]),
   );
   const html = jelolok(k.rendered?.html ?? "", ertekek, `GYIK „${k.id}” → Válasz`);
-  return html.replace(/\[Helykitöltő[^\]]*\]/g, '<span class="helykitolto">$&</span>');
+  return helykitoltoHtml(html);
+}
+
+/** „[Helykitöltő …]” in a CMS HTML text in orange (.helykitolto) until the real text arrives. */
+export const helykitoltoHtml = (html: string) =>
+  html.replace(/\[Helykitöltő[^\]]*\]/g, '<span class="helykitolto">$&</span>');
+
+/**
+ * The Egyesület singleton (src/content/egyesulet-oldal/index.md): its fields, the story
+ * (the Markdown body) as HTML with placeholders in orange, and the header markers
+ * (the SEO ones): `const { lap, tortenet, j } = await egyesulet()`.
+ */
+export async function egyesulet() {
+  const [entry, ertekek] = await Promise.all([getEntry("egyesuletOldal", "index"), seoJelolok()]);
+  if (!entry) throw new Error("Hiányzik: src/content/egyesulet-oldal/index.md");
+  return {
+    lap: entry.data,
+    tortenet: helykitoltoHtml(entry.rendered?.html ?? ""),
+    j: (szoveg: string, hol: string) => jelolok(szoveg, ertekek, `Egyesület → ${hol}`),
+  };
 }
 
 /** The „Webhely” singleton; its default description with the markers filled in. */

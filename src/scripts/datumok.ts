@@ -4,6 +4,7 @@
  * build-time text stays.
  */
 import { idovonalHely, idovonalVege } from "@/utils/idovonal.ts";
+import { jubileum } from "@/utils/jubileum.ts";
 
 const TIME_ZONE = "Europe/Budapest";
 
@@ -116,6 +117,15 @@ export function frissitDatumok() {
 
   document.querySelectorAll<HTMLElement>("[data-ev]").forEach((el) => {
     el.textContent = String(today[0]);
+  });
+
+  // Egyesület: „50 · év 2027-ben”, from the anniversary year „[years] · éve”.
+  document.querySelectorAll<HTMLElement>("[data-jubileum]").forEach((el) => {
+    const { ertek, cim } = jubileum(Number(el.dataset.jubileum), today[0]);
+    const e = el.querySelector<HTMLElement>("[data-jubileum-ertek]");
+    const c = el.querySelector<HTMLElement>("[data-jubileum-cim]");
+    if (e) e.textContent = ertek;
+    if (c) c.textContent = cim;
   });
 
   // /tavak timeline: the axis ends at the decade after this year, so the year moves every

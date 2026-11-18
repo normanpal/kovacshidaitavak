@@ -1,0 +1,231 @@
+---
+/**
+ * /egyesulet (docs/BCM_kapcsolat_egyesulet_gyik.md, docs/BCM_veglegesites.md 4.; Figma
+ * 991:308, mobile 991:507). Texts: Oldalak → Egyesület (the story is its Markdown body);
+ * the numbers: Webhely (founding year), Tavak (count, area), Beállítások (members, fee).
+ * E2: header, numbers, story, milestones, Tagság. E3: vezetőség, halőr, documents.
+ */
+import { egyesulet, oldalMeta, webhely } from "@/utils/meta.ts";
+import Layout from "@/layouts/BaseLayout.astro";
+import Section from "@/components/wrapper/Section.astro";
+import OldalFejlec from "@/components/content/OldalFejlec.astro";
+import TenySor from "@/components/content/TenySor.astro";
+import FotoSav from "@/components/content/FotoSav.astro";
+import { beallitasok, ft, nemTor, szam, tavak, tavakOsszterulet } from "@/utils/bcm.ts";
+import { jubileum } from "@/utils/jubileum.ts";
+
+const { lap, tortenet, j } = await egyesulet();
+const [{ alapitasEve }, beall, lista, terulet] = await Promise.all([
+  webhely(),
+  beallitasok(),
+  tavak(),
+  tavakOsszterulet(),
+]);
+
+// The fourth cell is computed and kept current in the browser (datumok.ts: data-jubileum).
+const tenyek = [
+  { ertek: String(alapitasEve), cim: lap.szamok.alapitas },
+  { ertek: String(lista.length), cim: `${lap.szamok.tavak}, ${szam(terulet)} ha` },
+  ...(beall.tagokSzama ? [{ ertek: szam(beall.tagokSzama, 0), cim: lap.szamok.tagok }] : []),
+  { ...jubileum(alapitasEve, new Date().getFullYear()), jubileum: alapitasEve },
+];
+
+const kovek = lap.merfoldkovek.lista;
+---
+
+<Layout {...await oldalMeta("egyesuletOldal")}>
+  <Section paddingBottom="small" aria-label={lap.fejlec.cimke}>
+    <OldalFejlec
+      cimke={lap.fejlec.cimke}
+      cim={j(lap.fejlec.cim, "Fejléc → Cím")}
+      bevezeto={lap.fejlec.bevezeto && j(lap.fejlec.bevezeto, "Fejléc → Bevezető")}
+    />
+  </Section>
+
+  <Section paddingTop="none" paddingBottom="none" aria-label="Számokban">
+    <TenySor tenyek={tenyek} />
+  </Section>
+
+  <Section aria-label={lap.tortenet.cimke}>
+    <div class="egyesulet-tortenet">
+      <div class="egyesulet-tortenet_cim">
+        <p class="text-style-eyebrow">{lap.tortenet.cimke}</p>
+        <h2 class="text-style-h2">{nemTor(lap.tortenet.cim)}</h2>
+      </div>
+      <div class="egyesulet-tortenet_szoveg text-style-large" set:html={tortenet} />
+    </div>
+  </Section>
+
+  <FotoSav kep={lap.tortenet.archivKep} felirat={lap.tortenet.archivFelirat} />
+
+  {kovek.length > 0 && (
+    <Section paddingTop={lap.tortenet.archivKep ? "medium" : "none"} aria-label={lap.merfoldkovek.cimke}>
+      <div class="egyesulet-kovek">
+        <h2 class="egyesulet-kovek_cim text-style-eyebrow">{lap.merfoldkovek.cimke}</h2>
+        <ol class="egyesulet-kovek_lista" role="list" style={`--_db: ${Math.min(kovek.length, 6)}`}>
+          {kovek.map((k) => (
+            <li class="egyesulet-kovek_elem">
+              <h3 class="egyesulet-kovek_ev text-style-h3 tabular-nums">{k.ev}</h3>
+              <p class="egyesulet-kovek_szoveg text-style-main">{k.szoveg}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </Section>
+  )}
+
+  <Section theme="brand" aria-label={lap.tagsag.cimke}>
+    <div class="egyesulet-tagsag">
+      <div class="egyesulet-tagsag_intro">
+        <p class="text-style-eyebrow">{lap.tagsag.cimke}</p>
+        <h2 class="text-style-h2">{nemTor(lap.tagsag.cim)}</h2>
+        {lap.tagsag.bevezeto && <p class="egyesulet-tagsag_lead text-style-large">{lap.tagsag.bevezeto}</p>}
+      </div>
+      <div class="egyesulet-tagsag_dij">
+        <p class="text-style-eyebrow">{lap.tagsag.dijCimke}</p>
+        <p class="egyesulet-tagsag_ar text-style-h1 tabular-nums cimke-utan">{ft(beall.tagfelveteliDij)}</p>
+        <div class="egyesulet-tagsag_linkek">
+          <a class="link text-style-ui" href="/arak#tagsag">Tagság és árak <span class="arrow" aria-hidden="true">→</span></a>
+          <a class="link text-style-ui" href="/alapszabaly">Alapszabály <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </Section>
+</Layout>
+
+<style is:global>
+  @layer components {
+    /* Történet: the title in columns 1–4, the Markdown text in 6–11. */
+    .egyesulet-tortenet {
+      width: 100%;
+      display: grid;
+      row-gap: var(--title-gap);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        align-items: start;
+      }
+    }
+
+    .egyesulet-tortenet_cim {
+      @media (width >= 64rem) {
+        grid-column: 1 / span 4;
+      }
+    }
+
+    .egyesulet-tortenet_szoveg {
+      max-width: 40rem;
+      & > * + * {
+        margin-top: 1lh;
+      }
+      @media (width >= 64rem) {
+        grid-column: 6 / span 6;
+      }
+    }
+
+    /* Mérföldkövek: from 64rem `--_db` (≤ 6) equal columns, each with its own top line and
+       a square; a 7th item starts a new row with its own line. Below: year | sentence rows. */
+    .egyesulet-kovek {
+      width: 100%;
+    }
+
+    .egyesulet-kovek_cim {
+      margin-bottom: var(--space-5);
+      color: var(--text-2);
+    }
+
+    .egyesulet-kovek_lista {
+      display: grid;
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(var(--_db, 6), minmax(0, 1fr));
+        row-gap: var(--space-7);
+      }
+    }
+
+    .egyesulet-kovek_elem {
+      display: grid;
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      column-gap: var(--space-4);
+      align-items: baseline;
+      padding-block: var(--space-4);
+      border-top: var(--border-width) solid var(--border);
+      &:last-child {
+        border-bottom: var(--border-width) solid var(--border);
+      }
+      @media (width >= 64rem) {
+        position: relative;
+        display: block;
+        padding-block: 0;
+        border-top-color: currentcolor;
+        &:last-child {
+          border-bottom: 0;
+        }
+        &::before {
+          content: "";
+          position: absolute;
+          top: calc(var(--border-width) * -1);
+          left: 0;
+          width: 0.5rem;
+          aspect-ratio: 1;
+          background-color: currentcolor;
+          translate: 0 -50%;
+        }
+      }
+    }
+
+    .egyesulet-kovek_szoveg {
+      @media (width >= 64rem) {
+        margin-top: var(--title-gap);
+      }
+    }
+
+    /* The vertical line between the columns (from the 2nd column of each row). */
+    @media (width >= 64rem) {
+      .egyesulet-kovek_elem {
+        padding: var(--space-5) var(--space-4) 0;
+        border-inline-start: var(--border-width) solid var(--border);
+        &:nth-child(6n + 1) {
+          padding-inline-start: 0;
+          border-inline-start: 0;
+        }
+      }
+    }
+
+    /* Tagság (brand): the invitation in 1–6, the fee and the links in 8–12. */
+    .egyesulet-tagsag {
+      width: 100%;
+      display: grid;
+      row-gap: var(--space-8);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .egyesulet-tagsag_intro {
+      @media (width >= 64rem) {
+        grid-column: 1 / span 6;
+      }
+    }
+
+    .egyesulet-tagsag_lead {
+      max-width: 40ch;
+      margin-top: var(--title-gap);
+    }
+
+    .egyesulet-tagsag_dij {
+      @media (width >= 64rem) {
+        grid-column: 8 / -1;
+      }
+    }
+
+    .egyesulet-tagsag_linkek {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4) var(--space-8);
+      margin-top: var(--space-6);
+      padding-top: var(--space-5);
+      border-top: var(--border-width) solid var(--border);
+    }
+  }
+</style>

@@ -22,3 +22,6 @@ export function sRag(szam: number): string {
 
 /** "2027-es": a year with its suffix (the {következő szezon} marker). */
 export const evRaggal = (ev: number) => `${ev}-${sRag(ev)}`;
+
+/** The suffix of "2027-ben", "2028-ban", "2000-ben", "2100-ban" (same vowel rule as -s). */
+export const banRag = (szam: number) => (/^[ao]/.test(sRag(szam)) ? "ban" : "ben");

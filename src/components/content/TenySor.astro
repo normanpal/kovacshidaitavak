@@ -9,6 +9,8 @@ interface Teny {
   ertek: string;
   /** The label under it (interface text), e.g. "vízfelület". */
   cim: string;
+  /** Founding year: the cell is the anniversary one, kept current by datumok.ts (Egyesület). */
+  jubileum?: number;
 }
 
 interface Props {
@@ -26,9 +28,9 @@ const { render = true, tenyek, class: className } = Astro.props;
 {render && tenyek.length > 0 && (
   <ul class:list={["teny-sor", className]} role="list">
     {tenyek.map((teny) => (
-      <li class="teny-sor_item">
-        <p class="text-style-h2">{teny.ertek}</p>
-        <p class="teny-sor_label text-style-eyebrow">{teny.cim}</p>
+      <li class="teny-sor_item" data-jubileum={teny.jubileum}>
+        <p class="text-style-h2" data-jubileum-ertek={teny.jubileum !== undefined || undefined}>{teny.ertek}</p>
+        <p class="teny-sor_label text-style-eyebrow" data-jubileum-cim={teny.jubileum !== undefined || undefined}>{teny.cim}</p>
       </li>
     ))}
   </ul>
