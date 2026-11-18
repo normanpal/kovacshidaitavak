@@ -151,6 +151,12 @@ const kapcsolatOldalMezok = () => {
   };
 };
 
+/** GYIK (/gyik) – keystatic.config.tsx: gyikOldalMezok. A kérdések: a `gyik` gyűjtemény. */
+const gyikOldalMezok = () => ({
+  fejlec,
+  kerdesedMaradt: z.object({ cimke: z.string(), cim: z.string() }),
+});
+
 /** A főoldal szolgáltatás-ikonjai (src/components/content/MiertNalunk.astro: IKONOK). */
 export const FOOLDAL_IKONOK = [
   "sator",
@@ -486,6 +492,8 @@ const gyik = defineCollection({
     kategoria: z.enum(["jegyek", "szallas", "szabalyok", "megkozelites", "egyeb"]),
     sorrend: z.number().int(),
     kiemelt: z.boolean().default(false),
+    linkSzoveg: szovegOpt,
+    link: szovegOpt,
   }),
 });
 
@@ -509,6 +517,7 @@ export const collections = {
   arakOldal: oldalSingleton("arak-oldal", arakOldalMezok),
   tavakOldal: oldalSingleton("tavak-oldal", tavakOldalMezok),
   kapcsolatOldal: oldalSingleton("kapcsolat-oldal", kapcsolatOldalMezok),
+  gyikOldal: oldalSingleton("gyik-oldal", gyikOldalMezok),
   telepitesekOldal: oldalSingleton("telepitesek-oldal", telepitesekOldalMezok),
   versenyekOldal: oldalSingleton("versenyek-oldal", versenyekOldalMezok),
   blogOldal: oldalSingleton("blog-oldal", blogOldalMezok),

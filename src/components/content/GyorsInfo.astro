@@ -1,7 +1,6 @@
 ---
-import { render as renderEntry } from "astro:content";
 import FizetesiLogok from "@/components/content/FizetesiLogok.astro";
-import { oldal } from "@/utils/meta.ts";
+import { oldal, gyikValasz } from "@/utils/meta.ts";
 import {
   beallitasok,
   aktualisSzezon,
@@ -56,7 +55,7 @@ const utolsoTavak = utolso ? (await telepitesTavak(utolso)).map((to) => to.data.
 
 const kerdesek = await kiemeltKerdesek(4);
 const valaszok = gyikModal
-  ? await Promise.all(kerdesek.map(async (k) => ({ id: k.id, Content: (await renderEntry(k)).Content })))
+  ? await Promise.all(kerdesek.map(async (k) => ({ id: k.id, html: await gyikValasz(k) })))
   : [];
 
 /*
@@ -242,7 +241,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
     )}
 
     {gyikModal && kerdesek.map((k) => {
-      const Valasz = valaszok.find((v) => v.id === k.id)?.Content;
+      const valasz = valaszok.find((v) => v.id === k.id)?.html;
       return (
         <dialog class="gyors-info_dialog" id={`gyik-${k.id}`} aria-labelledby={`gyik-${k.id}-q`}>
           <div class="gyors-info_dialog_inner">
@@ -253,7 +252,12 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
               </button>
             </div>
             <h2 class="gyors-info_dialog_q text-style-h4" id={`gyik-${k.id}-q`}>{k.data.kerdes}</h2>
-            <div class="gyors-info_dialog_a rich-text text">{Valasz && <Valasz />}</div>
+            <div class="gyors-info_dialog_a rich-text text">{valasz && <Fragment set:html={valasz} />}</div>
+            {k.data.linkSzoveg && k.data.link && (
+              <a class="gyors-info_dialog_link text-style-ui link" href={k.data.link}>
+                {k.data.linkSzoveg} <span class="arrow" aria-hidden="true">→</span>
+              </a>
+            )}
             <a class="gyors-info_dialog_all text-style-eyebrow link" href="/gyik">Összes kérdés <span class="arrow" aria-hidden="true">→</span></a>
           </div>
         </dialog>
@@ -555,6 +559,10 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
 
     .gyors-info_dialog_a {
       max-width: 65ch;
+    }
+
+    .gyors-info_dialog_link {
+      align-self: start;
     }
 
     .gyors-info_dialog_all {

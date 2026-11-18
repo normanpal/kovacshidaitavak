@@ -279,7 +279,17 @@ Terv: `docs/BCM_tavak_oldal.md` (Figma `984:306`: desktop, mobil, megjegyzések)
   - A `webhely()` már kitöltött leírást ad, így a BaseHead alapértelmezése és a JSON-LD `description`-je is. A szabályzatok saját „Leírás (meta)” mezője nem kap jelölőt (az oldalon is megjelenik, a Szabályzatok listában).
   - A súgóban (`SEO_JELOLOK_SUGO`): a SEO-cím, a SEO-leírás és a Webhely leírása alatt a jelölők listája; a főoldal mezőinek súgója ugyanez.
   - Szövegek: Webhely – „Napijegyes horgásztavak és szállás Kovácshidán: {tavak száma} tó, nagy halak, rendezett part, korrekt ár – a BCM Kovácshida Horgászegyesület tavai {alapítás éve} óta.”; Főoldal – ugyanígy, „… korrekt ár – {alapítás éve} óta.” (A pont helyett kettőspont, hogy a mondat ne számjeggyel kezdődjön: „3 tó”.) A Tavak leírásában a „Három” és a tónevek kézzel maradnak (Norman: stabil kulcsszó).
-- **Következő:** GYIK oldal (a kérdések `id`-je a bejegyzés azonosítója, pl. `#lehet-ejszakazni`).
+
+## GYIK oldal (Norman, 2026. 11. 18.) – a véglegesítés 5. köre, folyamatban (G1 kész)
+- **Terv:** `docs/BCM_kapcsolat_egyesulet_gyik.md` (Figma `992:308` / `992:476`). G1 adat · G2 oldal · G3 ellenőrzés; mindegyik után megállás.
+- **Norman döntései (11. 18.):** a Figma 13 kérdése bekerül, a válasz a CMS-adatból (jelölő vagy link), ahol nincs adat, narancs „[Helykitöltő válasz.]” (tisztázandók 29.); egyszerre több kérdés lehet nyitva, horgonyra érkezve (`/gyik#azonosító`) az a kérdés nyíljon ki; „Ma nyitva” a „Kérdésed maradt?”-ban mobilon is; FAQPage JSON-LD nem kell.
+- **G1 – kész** (2026. 11. 18.; `astro check` 0 hiba, `npm test` 33/33, térköz-ellenőrző 0 hiba):
+  - **Új `gyikOldal` singleton** (Oldalak → GYIK, a Kapcsolat után; `oldalak.ts`: `/gyik`): `seo` (számok nélkül), fejléc („Kapcsolat · GYIK” / „Kérdésed van?” / bevezető), „Kérdésed maradt?” {címke, cím}. Az oldal maga a G2.
+  - **`gyik` gyűjtemény:** a kategóriák címkéje a Keystatic-ben a Figma szerint (Jegyek és fizetés · Éjszaka és szállás · Szabályok · Megközelítés · Egyéb; a kulcsok nem változtak); új opcionális `linkSzoveg` + `link` (a válasz alatti link); súgó a sorrendhez, a kiemelthez és a válasz jelölőihez.
+  - **Válasz-jelölők** (`gyikJelolok()` / `gyikValasz()`, `src/utils/meta.ts`): a SEO-jelölők + `{fizetés}`, `{telefon}`, `{megközelítés}`, a megközelítés-sorok a címkéjükkel kisbetűvel (`{parkolás}`, `{pécs felől}`), `{éjszaka}` (tavanként, a Tavak éjszakai mezőiből), `{sátrazás}`, `{áram}`, `{foglalás}` (Szállás). A válasz HTML-je kitöltve, a „[Helykitöltő …]” narancs (`.helykitolto`, `patterns.css`). Ismeretlen jelölő: kimarad + figyelmeztetés.
+  - **13 kérdés** (azonosító = a kérdés slugja): Jegyek – hol-veszek-napijegyet, hogyan-fizethetek, kell-allami-jegy, mennyibe-kerul-a-napijegy; Éjszaka és szállás – lehet-ejszakazni (a Jegyekből átkerült), van-aramvetelezes, lehet-satrazni, hogyan-foglalhatok-vendeghazat; Szabályok – hozhatok-kutyat, hany-halat-vihetek-haza, hasznalhatok-etetohajot; Megközelítés – hogyan-jutok-el-hozzatok, van-parkolo. A sorrend 1–13 (a Figma sorrendje). 4 narancs helykitöltő: tisztázandók 29.
+  - **A főoldali Gyors infó** GYIK-ablaka ugyanezt a választ mutatja (jelölők, narancs helykitöltő) és alatta a linket. A kiemeltek sorrendje a globális sorrend miatt változott: Kell állami jegy?, Lehet éjszakázni?, Van áramvételezés?, Hozhatok kutyát?
+  - **Következő (G2):** a `/gyik` oldal.
 
 ## Javítások 44–51 (Norman, 2026. 11. 18., iPhone Safari + desktop) – fejlesztésre vár
 Egyszerre egy pont vagy összetartozó csoport; előtte terv. A 41-es térköz-szabály és a `scripts/` térköz-ellenőrző érvényes; ahol a hiba egy szabálypár (címke/cím/szöveg), a közös szabályt használd, ne helyi értéket. Ellenőrzés 375, 768 és 1440 px-en.

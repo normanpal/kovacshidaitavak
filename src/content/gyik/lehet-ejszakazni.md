@@ -1,8 +1,10 @@
 ---
 kerdes: Lehet éjszakázni?
-kategoria: jegyek
-sorrend: 1
+kategoria: szallas
+sorrend: 5
 kiemelt: true
+linkSzoveg: Horgászidő
+link: /arak#horgaszido
 ---
 
-[Helykitöltő válasz.] Igen, 24 órás jegyvel. Sátrat a horgászhelyed mellett verhetsz, a részleteket a halőrháznál kérdezd.
+Igen. Éjszakai horgászat tavanként – {éjszaka}.

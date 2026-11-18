@@ -305,6 +305,24 @@ const kapcsolatOldalMezok = {
   ),
 };
 
+const gyikOldalMezok = {
+  fejlec: fejlecMezok(),
+  kerdesedMaradt: fields.object(
+    {
+      cimke: szoveg("Címke", { kotelezo: true }),
+      cim: szoveg("Cím", { kotelezo: true }),
+    },
+    {
+      label: "Kérdésed maradt?",
+      description: "Az oldal alján. A telefon, a „Ma nyitva” és az e-mail-cím: Elérhetőség és nyitvatartás.",
+    },
+  ),
+};
+
+/** A GYIK-válaszok jelölői (src/utils/meta.ts: gyikJelolok). */
+const GYIK_JELOLOK_SUGO =
+  "Jelölők a válaszban: {ár} = a legolcsóbb napijegy, {fizetés} = Elérhetőség → Fizetés, {telefon}, {távolság}, {megközelítés} = Elérhetőség → Megközelítés mondata, a megközelítés-sorok a címkéjükkel kisbetűvel (pl. {parkolás}, {pécs felől}), {éjszaka} = tavanként az éjszakai horgászat (Tavak), {sátrazás}, {áram}, {foglalás} = a Szállás oldal Sátrazás / Lakókocsi és áram bevezetője és a Foglalás címe, továbbá {alapítás éve}, {tavak száma}. Más kapcsos zárójeles szöveg nem jelenik meg (a build figyelmeztet). A „[Helykitöltő …]” narancsszínnel látszik.";
+
 const tavakOldalMezok = {
   fejlec: fejlecMezok(),
   legifoto: fields.object(
@@ -537,6 +555,7 @@ export default config({
         "versenyekOldal",
         "blogOldal",
         "kapcsolatOldal",
+        "gyikOldal",
         "nemTalalhato",
       ],
       Tartalom: ["blog", "telepitesek", "versenyek", "tavak", "gyik", "oldalak"],
@@ -877,6 +896,7 @@ export default config({
     arakOldal: oldalSingleton("Jegyek és árak", "arak-oldal", arakOldalMezok),
     tavakOldal: oldalSingleton("Tavak", "tavak-oldal", tavakOldalMezok),
     kapcsolatOldal: oldalSingleton("Kapcsolat", "kapcsolat-oldal", kapcsolatOldalMezok),
+    gyikOldal: oldalSingleton("GYIK", "gyik-oldal", gyikOldalMezok),
     telepitesekOldal: oldalSingleton("Telepítések", "telepitesek-oldal", telepitesekOldalMezok),
     versenyekOldal: oldalSingleton("Versenyek", "versenyek-oldal", versenyekOldalMezok),
     blogOldal: oldalSingleton("Blog (lista)", "blog-oldal", blogOldalMezok),
@@ -1186,17 +1206,27 @@ export default config({
         kategoria: fields.select({
           label: "Kategória",
           options: [
-            { label: "Jegyek", value: "jegyek" },
-            { label: "Szállás", value: "szallas" },
+            { label: "Jegyek és fizetés", value: "jegyek" },
+            { label: "Éjszaka és szállás", value: "szallas" },
             { label: "Szabályok", value: "szabalyok" },
             { label: "Megközelítés", value: "megkozelites" },
             { label: "Egyéb", value: "egyeb" },
           ],
           defaultValue: "egyeb",
         }),
-        sorrend: fields.integer({ label: "Sorrend", validation: { isRequired: true } }),
-        kiemelt: fields.checkbox({ label: "Kiemelt a főoldalon", defaultValue: false }),
-        valasz: fields.markdoc({ label: "Válasz", extension: "md" }),
+        sorrend: fields.integer({
+          label: "Sorrend",
+          description: "Kisebb előbb – a /gyik kategóriáin belül és a kiemeltek között.",
+          validation: { isRequired: true },
+        }),
+        kiemelt: fields.checkbox({
+          label: "Kiemelt",
+          description: "A főoldali Gyors infóban és a Kapcsolat oldalon (az első 4, sorrend szerint).",
+          defaultValue: false,
+        }),
+        linkSzoveg: szoveg("Link szövege a válasz alatt", { sugo: "Pl. „Jegyek és árak”. Üresen nincs link." }),
+        link: szoveg("Link címe", { sugo: "Pl. /arak vagy /szallas#satrazas." }),
+        valasz: fields.markdoc({ label: "Válasz", description: GYIK_JELOLOK_SUGO, extension: "md" }),
       },
     }),
 

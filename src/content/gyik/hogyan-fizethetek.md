@@ -1,7 +1,9 @@
 ---
 kerdes: Hogyan fizethetek?
 kategoria: jegyek
-sorrend: 5
+sorrend: 2
+linkSzoveg: Jegyek és árak
+link: /arak
 ---
 
-[Helykitöltő válasz.] Bankkártyával vagy OTP SZÉP-kártyával a halőrháznál.
+A halőrháznál, a jegyváltáskor. Elfogadott módok: {fizetés}.

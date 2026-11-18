@@ -1,8 +1,10 @@
 ---
 kerdes: Van áramvételezés?
 kategoria: szallas
-sorrend: 2
+sorrend: 6
 kiemelt: true
+linkSzoveg: Lakókocsi és áram
+link: /szallas#lakokocsi
 ---
 
-[Helykitöltő válasz.] Igen, a kijelölt helyeken. Az áram díja az árlistán szerepel.
+{áram}

@@ -326,6 +326,11 @@ a:not([class]) {
   text-align: center;
 }
 
+/* A CMS text still waiting for its content („[Helykitöltő …]”, e.g. a FAQ answer). */
+.helykitolto {
+  color: var(--signal-500);
+}
+
 /* 41.: label (eyebrow) → title. The gap is at least the title's own line gap (trimmed
    text: 1lh − 1cap), so the label reads as part of the title. Never negative, and a
    parent flex/grid gap between the two counts towards it (--_cimke-gap). A title that

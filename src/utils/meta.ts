@@ -12,8 +12,10 @@ import {
   blogKep,
   jelolok,
   napijegyTol,
+  megkozelites,
   tavak,
   tavolsagSzoveg,
+  toEjszaka,
   type Bejegyzes,
 } from "@/utils/bcm.ts";
 import { OLDALAK, type OldalKulcs } from "@/utils/oldalak.ts";
@@ -44,6 +46,56 @@ export async function seoJelolok(): Promise<Record<string, string | undefined>> 
 /** A SEO text with its markers filled in; empty stays empty (the fallback takes over). */
 async function seoSzoveg<T extends string | undefined>(szoveg: T, hol: string): Promise<T> {
   return (szoveg ? jelolok(szoveg, await seoJelolok(), hol) : szoveg) as T;
+}
+
+/**
+ * The markers of the FAQ answers (keystatic.config.tsx: GYIK_JELOLOK_SUGO): the SEO ones,
+ * plus values that already live in the CMS, so an answer never repeats them by hand
+ * (Norman, 11. 18.): payment, phone, the approach sentence and rows (by their label in
+ * lower case, e.g. {parkolás}), the night rules per lake, and the Szállás texts.
+ */
+export async function gyikJelolok(): Promise<Record<string, string | undefined>> {
+  const [alap, beall, lista, szallas, megk] = await Promise.all([
+    seoJelolok(),
+    beallitasok(),
+    tavak(),
+    oldal("szallas"),
+    megkozelites(),
+  ]);
+  const kis = (t: string) => t.charAt(0).toLocaleLowerCase("hu") + t.slice(1);
+  const ejszaka = lista
+    .map((to) => {
+      const e = toEjszaka(to.data);
+      return e && `${to.data.nev}: ${e}`;
+    })
+    .filter(Boolean)
+    .join("; ");
+  return {
+    ...alap,
+    fizetés: beall.fizetes ? kis(beall.fizetes.replaceAll(" · ", ", ")) : undefined,
+    telefon: beall.telefon,
+    megközelítés: megk,
+    ...Object.fromEntries(beall.megkozelitesSorok.map((s) => [s.cimke.toLocaleLowerCase("hu"), s.ertek])),
+    éjszaka: ejszaka || undefined,
+    sátrazás: szallas.satrazas?.bevezeto,
+    áram: szallas.lakokocsi?.bevezeto,
+    foglalás: szallas.foglalas?.cim,
+  };
+}
+
+const htmlEscape = (t: string) =>
+  t.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+
+/**
+ * A FAQ answer as HTML (/gyik, the front page Gyors infó dialog): its markers filled in,
+ * and „[Helykitöltő …]” in orange (.helykitolto) until the real answer arrives.
+ */
+export async function gyikValasz(k: CollectionEntry<"gyik">) {
+  const ertekek = Object.fromEntries(
+    Object.entries(await gyikJelolok()).map(([nev, v]) => [nev, v && htmlEscape(v)]),
+  );
+  const html = jelolok(k.rendered?.html ?? "", ertekek, `GYIK „${k.id}” → Válasz`);
+  return html.replace(/\[Helykitöltő[^\]]*\]/g, '<span class="helykitolto">$&</span>');
 }
 
 /** The „Webhely” singleton; its default description with the markers filled in. */

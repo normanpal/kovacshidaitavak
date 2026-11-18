@@ -1,0 +1,17 @@
+{
+  "seo": {
+    "cim": "Gyakori kérdések",
+    "leiras": "Napijegy, fizetés, éjszakai horgászat, sátrazás, szállás, szabályok és megközelítés – válaszok a BCM kovácshidai tavairól egy helyen.",
+    "kep": null,
+    "noindex": false
+  },
+  "fejlec": {
+    "cimke": "Kapcsolat · GYIK",
+    "cim": "Kérdésed van?",
+    "bevezeto": "A leggyakoribb kérdések egy helyen. Ha nem találod a választ, hívd a halőrházat."
+  },
+  "kerdesedMaradt": {
+    "cimke": "Kérdésed maradt?",
+    "cim": "Hívd a halőrházat."
+  }
+}
