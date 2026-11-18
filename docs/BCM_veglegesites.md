@@ -66,6 +66,11 @@ Javítások 50–51 (sürgős: feltöltött fotók, helykitöltők), 44–49, 36
    - **`SzallasFo`** (főoldali görgető): új lista a szállás-singletonban (kép + felirat), **nem** a `vendeghaz.fotok`.
    - **`HeroMain`**: a videó és a poster cserélhető a főoldal-singletonban; a helykitöltő (videó nélkül) marad.
    - **Nav megamenü előnézet:** Jegyek és árak → az Árak fotósávjának képe, Telepítések → a legutóbbi telepítés fotója; üresen nincs szürke doboz, a panel nem ugrik (lásd az 1. kört).
+   - **Bontás és döntések (Norman, 2026. 11. 18.):** négy rész, mindegyik után megállás – **4a** közös `fejlec` / `fotosav` + Árak + nav-előnézet · **4b** Szállás · **4c** Telepítések, Versenyek, Blog, szabályzatok (`lezaras`) · **4d** Főoldal + lábléc. A 404 az 5. körbe kerül (új terv).
+     - **Árak nav-előnézet:** az Árak **első** fotósávja (halőrház, napijegyváltás) – a Figma is ezt mutatja.
+     - **4d – a főoldal H1-e nem a szlogen** (webstratégia): a H1 a kulcsszavas mondat marad („Napijegyes horgásztavak és szállás Kovácshidán.”), kisebb címként → `fooldal.hero.h1` saját mező a mai szöveggel. A nagy display-sor a szlogen („Komoly horgászat. Valódi vizek.”), **nem H1** → `webhely.szlogen`; a lábléc szlogenje is onnan.
+     - **4b – érkezés / távozás:** `szallas.erkezesIdo` / `tavozasIdo`. Ha a Keystatic foglalásnaptár súgója nem tud ezekből olvasni, általános szöveg legyen (ne maradjon benne kézzel „14.00 / 11.00”).
+     - **4d – hero videó:** a képkicsinyítő Action az MP4-et hagyja ki.
 5. **Új oldalak:** Tavak → Kapcsolat → GYIK → Egyesület → Adatvédelem, Impresszum, 404 – mindegyik eleve CMS-ből, `seo`-val.
    - **Tavak körében:** a főoldali `TavakFo` drónfotója a `tavakOldal` légifotójából jön (közös forrás a `/tavak`-kal); üresen elmarad. Ugyanez a kép a Nav megamenü „Tavak” előnézete.
    - **Tavak körében – megosztási kép** (Norman, 11. 18.): a `/tavak` és a tavak képeire is a 3. kör közös megosztásikép-vágása vonatkozik (1200 × 630, 40%-os fókusz, ugyanaz a függvény és végpont); a `/tavak` alapból a légifotót, egy tó az első fotóját adja, a `seo.kep` felülírja.

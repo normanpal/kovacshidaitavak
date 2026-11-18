@@ -64,14 +64,122 @@ const seoMezok = ({
     },
   );
 
+/*
+ * Közös mezőcsoportok az oldal-singletonokhoz (véglegesítés 4. kör): fejléc (címke,
+ * H1, bevezető) és fotósáv (kép + képaláírás; üres képnél a sáv elmarad).
+ */
+const fejlecMezok = ({ cimSugo }: { cimSugo?: string } = {}) =>
+  fields.object(
+    {
+      cimke: fields.text({ label: "Címke (a cím fölött)", validation: { isRequired: true } }),
+      cim: fields.text({ label: "Cím (H1)", description: cimSugo, validation: { isRequired: true } }),
+      bevezeto: fields.text({ label: "Bevezető", multiline: true }),
+    },
+    { label: "Fejléc" },
+  );
+
+const fotosavMezo = (label: string, javaslat: string) =>
+  fields.object(
+    {
+      kep: fields.image({
+        label: "Kép",
+        description: `Javasolt: ${javaslat}. Fekvő kép, a teljes szélességen; a vágás közép felett. Üresen a sáv elmarad.`,
+      }),
+      felirat: fields.text({ label: "Képaláírás", description: "Opcionális, a kép alatt." }),
+    },
+    { label },
+  );
+
 /** Egy oldal saját singletonja: src/content/<mappa>/index.json (a képek is ide kerülnek). */
-const oldalSingleton = (label: string, mappa: string) =>
+const oldalSingleton = (
+  label: string,
+  mappa: string,
+  mezok: Record<string, ReturnType<typeof fields.object>> = {},
+) =>
   singleton({
     label,
     path: `src/content/${mappa}/`,
     format: "json",
-    schema: { seo: seoMezok() },
+    schema: { seo: seoMezok(), ...mezok },
   });
+
+const szoveg = (label: string, opt: { kotelezo?: boolean; tobbsoros?: boolean; sugo?: string } = {}) =>
+  fields.text({
+    label,
+    description: opt.sugo,
+    multiline: opt.tobbsoros,
+    ...(opt.kotelezo ? { validation: { isRequired: true } } : {}),
+  });
+
+/** Jegyek és árak (/arak). */
+const arakOldalMezok = {
+  fejlec: fejlecMezok({
+    cimSugo: "Az {ár} helyére a legolcsóbb napijegy ára kerül („2 500 Ft-tól”), az árlistából számolva.",
+  }),
+  feltetelek: fields.object(
+    {
+      cim: szoveg("Cím", { kotelezo: true }),
+      lista: fields.array(fields.text({ label: "Feltétel", validation: { isRequired: true } }), {
+        label: "Feltételek",
+        itemLabel: (p) => p.value || "Feltétel",
+      }),
+      kulsosSor: szoveg("Külsős feltétel (a lista alatt)", { tobbsoros: true }),
+    },
+    { label: "Mi kell a napijegyhez?" },
+  ),
+  fotosavFejlec: fotosavMezo("Fotósáv 1 – a fejléc alatt (a menü előnézete is)", "a halőrház vagy a part, napijegyváltás közben"),
+  napijegyek: fields.object(
+    {
+      cim: szoveg("Cím (01)", { kotelezo: true }),
+      partoloCim: szoveg("Pártoló jegyek – alcím", { kotelezo: true }),
+      sportCim: szoveg("Sportjegyek – alcím", { kotelezo: true }),
+    },
+    { label: "01 Napijegyek" },
+  ),
+  fotosavNapijegyek: fotosavMezo("Fotósáv 2 – a napijegyek alatt", "a part és a víz, horgászok"),
+  engedelyek: fields.object(
+    {
+      cim: szoveg("Cím (02)", { kotelezo: true }),
+      bevezeto: szoveg("Bevezető", { tobbsoros: true }),
+      megjegyzes: szoveg("Megjegyzés (a táblázat alatt)", { tobbsoros: true }),
+    },
+    { label: "02 Éves területi engedélyek" },
+  ),
+  dijak: fields.object({ cim: szoveg("Cím (03)", { kotelezo: true }) }, { label: "03 Kiegészítő díjak" }),
+  fotosavHorgaszido: fotosavMezo("Fotósáv 3 – a horgászidő fölött", "éjszakai horgászat a parton, szürkületben – sátor, fejlámpa"),
+  horgaszido: fields.object(
+    {
+      cim: szoveg("Cím (04)", { kotelezo: true }),
+      tablaCim: szoveg("A táblázat címe", { kotelezo: true }),
+      megjegyzes: szoveg("Megjegyzés (a táblázat alatt)", { tobbsoros: true }),
+    },
+    { label: "04 Horgászidő", description: "A nappali és az éjszakai szöveg: Elérhetőség és nyitvatartás." },
+  ),
+  tagsag: fields.object(
+    {
+      cim: szoveg("Cím (05)", { kotelezo: true }),
+      szoveg: szoveg("Szöveg", { tobbsoros: true }),
+      dijCimke: szoveg("A díj címkéje", { kotelezo: true }),
+    },
+    { label: "05 Tagság", description: "A díj összege: Elérhetőség és nyitvatartás." },
+  ),
+  nyitvatartas: fields.object(
+    {
+      cim: szoveg("Cím (06)", { kotelezo: true }),
+      bevezeto: szoveg("Bevezető", { tobbsoros: true }),
+      megjegyzes: szoveg("Megjegyzés (a táblázat alatt)", { tobbsoros: true }),
+    },
+    { label: "06 Halőrház nyitvatartás", description: "A szezonok: Elérhetőség és nyitvatartás." },
+  ),
+  szallasUtalas: fields.object(
+    {
+      cimke: szoveg("Címke", { kotelezo: true }),
+      cim: szoveg("Cím", { kotelezo: true }),
+      szoveg: szoveg("Szöveg", { tobbsoros: true }),
+    },
+    { label: "07 Utalás a szállásra" },
+  ),
+};
 
 const FOGLALAS_LEIRAS =
   "Érkezés napján 14.00-tól, távozás napján 11.00-ig foglalt; a két dátum közti éjszakák foglaltak.";
@@ -200,10 +308,6 @@ export default config({
         tagfelveteliDij: fields.integer({
           label: "Új tagfelvételi díj, halasítás (Ft)",
           validation: { isRequired: true, min: 0 },
-        }),
-        kulsosSor: fields.text({
-          label: "Külsős feltétel (Árak oldal, „Mi kell a napijegyhez?”)",
-          multiline: true,
         }),
         arakFrissitve: fields.date({
           label: "Árak frissítve (Árak oldal: „Minden ár bruttó. Frissítve: …”)",
@@ -351,7 +455,7 @@ export default config({
     // Oldalanként külön singleton (Norman, 2026. 11. 18.). Egyelőre csak a SEO-mezők;
     // a fejlécek és a szakaszszövegek a véglegesítés 4. körében kerülnek ide.
     fooldal: oldalSingleton("Főoldal", "fooldal"),
-    arakOldal: oldalSingleton("Jegyek és árak", "arak-oldal"),
+    arakOldal: oldalSingleton("Jegyek és árak", "arak-oldal", arakOldalMezok),
     telepitesekOldal: oldalSingleton("Telepítések", "telepitesek-oldal"),
     versenyekOldal: oldalSingleton("Versenyek", "versenyek-oldal"),
     blogOldal: oldalSingleton("Blog (lista)", "blog-oldal"),

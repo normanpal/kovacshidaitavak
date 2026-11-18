@@ -1,5 +1,6 @@
 ---
 import { beallitasok, napijegyTol } from "@/utils/bcm.ts";
+import { oldal } from "@/utils/meta.ts";
 import FizetesiLogok from "@/components/content/FizetesiLogok.astro";
 import UgroLinkek from "@/components/content/UgroLinkek.astro";
 
@@ -13,6 +14,7 @@ interface Props {
 const { render = true, class: className } = Astro.props;
 
 const beall = await beallitasok();
+const { fejlec, feltetelek } = await oldal("arakOldal");
 // "2 500 Ft-tól" → no break inside the number, before "Ft" or at the hyphen.
 const tol = (await napijegyTol()).replace(/ /g, " ").replace("-", "‑");
 const fizetes = beall.fizetes
@@ -21,7 +23,6 @@ const fizetes = beall.fizetes
   .map((s, i) => (i === 0 ? s.charAt(0).toLocaleLowerCase("hu") + s.slice(1) : s))
   .join(", ");
 
-const feltetelek = ["Érvényes állami horgászjegy", "Horgászegyesületi tagság", "Személyazonosító okmány"];
 const ugrok = [
   { href: "#napijegyek", hosszu: "Napijegyek" },
   { href: "#engedelyek", hosszu: "Területi engedélyek", rovid: "Engedélyek" },
@@ -34,22 +35,19 @@ const ugrok = [
 
 {render && (
   <div class:list={["arak-fejlec_wrap", className]}>
-    <p class="arak-fejlec_eyebrow text-style-eyebrow">Horgászat · Jegyek és árak</p>
+    <p class="arak-fejlec_eyebrow text-style-eyebrow">{fejlec.cimke}</p>
     <div class="arak-fejlec_main">
-      <h1 class="text-style-h1 cimke-utan">Napijegy {tol}.</h1>
-      <p class="arak-fejlec_lead text-style-large">
-        Pártoló jegyet váltasz, ha halat vinnél haza, sportjegyet, ha visszaengeded. Jegyet a
-        halőrháznál veszel, bankkártyával vagy OTP SZÉP-kártyával is.
-      </p>
+      <h1 class="text-style-h1 cimke-utan">{fejlec.cim.replace("{ár}", tol)}</h1>
+      {fejlec.bevezeto && <p class="arak-fejlec_lead text-style-large">{fejlec.bevezeto}</p>}
       <FizetesiLogok class="arak-fejlec_logos" />
       <p class="arak-fejlec_pay text-style-small">Fizetés a halőrháznál: {fizetes}</p>
     </div>
     <div class="arak-fejlec_need">
-      <p class="arak-fejlec_need_title text-style-eyebrow">Mi kell a napijegyhez?</p>
+      <p class="arak-fejlec_need_title text-style-eyebrow">{feltetelek.cim}</p>
       <ul class="arak-fejlec_need_list" role="list">
-        {feltetelek.map((f) => <li class="arak-fejlec_need_item">{f}</li>)}
+        {feltetelek.lista.map((f) => <li class="arak-fejlec_need_item">{f}</li>)}
       </ul>
-      {beall.kulsosSor && <p class="arak-fejlec_kulsos text-style-small">{beall.kulsosSor}</p>}
+      {feltetelek.kulsosSor && <p class="arak-fejlec_kulsos text-style-small">{feltetelek.kulsosSor}</p>}
     </div>
     <UgroLinkek ugrok={ugrok} class="arak-fejlec_jump" />
   </div>

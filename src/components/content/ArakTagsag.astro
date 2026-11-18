@@ -1,5 +1,6 @@
 ---
 import { beallitasok, ft } from "@/utils/bcm.ts";
+import { oldal } from "@/utils/meta.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -11,19 +12,18 @@ interface Props {
 const { render = true, class: className } = Astro.props;
 
 const { tagfelveteliDij } = await beallitasok();
+const { tagsag } = await oldal("arakOldal");
 ---
 
 {render && (
   <div class:list={["arak-tagsag_wrap", className]} id="tagsag">
     <div class="arak-tagsag_intro">
       <p class="arak-tagsag_eyebrow text-style-eyebrow">05 · Tagság</p>
-      <h2 class="text-style-h2">Legyél BCM-tag.</h2>
-      <p class="arak-tagsag_lead text-style-large">
-        Tagként éves területi engedéllyel horgászol, és részt veszel az egyesület életében.
-      </p>
+      <h2 class="text-style-h2">{tagsag.cim}</h2>
+      {tagsag.szoveg && <p class="arak-tagsag_lead text-style-large">{tagsag.szoveg}</p>}
     </div>
     <div class="arak-tagsag_fee">
-      <p class="arak-tagsag_eyebrow text-style-eyebrow">Új tagfelvételi díj (halasítás)</p>
+      <p class="arak-tagsag_eyebrow text-style-eyebrow">{tagsag.dijCimke}</p>
       <p class="arak-tagsag_price text-style-h1 tabular-nums cimke-utan">{ft(tagfelveteliDij)}</p>
       <a class="arak-tagsag_link link text-style-ui" href="/alapszabaly">
         Alapszabály és tagság <span class="arrow" aria-hidden="true">→</span>

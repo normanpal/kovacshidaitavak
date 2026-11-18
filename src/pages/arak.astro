@@ -1,5 +1,5 @@
 ---
-import { oldalMeta } from "@/utils/meta.ts";
+import { oldal, oldalMeta } from "@/utils/meta.ts";
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
 import ArakFejlec from "@/components/content/ArakFejlec.astro";
@@ -21,6 +21,7 @@ import {
 } from "@/utils/bcm.ts";
 
 const beall = await beallitasok();
+const lap = await oldal("arakOldal");
 const ma = most().datum;
 const kisbetu = (s: string) => s.charAt(0).toLocaleLowerCase("hu") + s.slice(1);
 const IDOSZAK = { eves: "Éves", egyszeri: "Egyszeri", naponta: "Naponta" } as const;
@@ -55,35 +56,35 @@ const szezonok = beall.nyitvatartas.map((sz) => ({
   <Section paddingBottom="small" aria-label="Jegyek és árak">
     <ArakFejlec />
   </Section>
-  <FotoSav felirat="a halőrház vagy a part, napijegyváltás közben" />
+  <FotoSav {...lap.fotosavFejlec} />
 
   {/* 01 Napijegyek */}
   <Section aria-label="Napijegyek">
     <ArakNapijegyek />
   </Section>
-  <FotoSav felirat="a part és a víz, horgászok" />
+  <FotoSav {...lap.fotosavNapijegyek} />
 
   {/* 02 Éves területi engedélyek */}
-  <Section aria-label="Éves területi engedélyek">
+  <Section aria-label={lap.engedelyek.cim}>
     <ArakTabla
       id="engedelyek"
       nr="02"
-      cim="Éves területi engedélyek"
-      bevezeto="Ha sokat jössz, egész évre szóló engedéllyel horgászol."
+      cim={lap.engedelyek.cim}
+      bevezeto={lap.engedelyek.bevezeto}
       oszlopok={["Engedély", "Összetevők", "Ár, bruttó"]}
       hasabok={[2, 5, 2]}
       sorok={engedelyek}
-      megjegyzes="[Az I. és a II. területi engedély közti különbség – pontosítandó.]"
+      megjegyzes={lap.engedelyek.megjegyzes}
       nyitott
     />
   </Section>
 
   {/* 03 Kiegészítő díjak */}
-  <Section aria-label="Csónak, kézikocsi, lakókocsi">
+  <Section aria-label={lap.dijak.cim}>
     <ArakTabla
       id="dijak"
       nr="03"
-      cim="Csónak, kézikocsi, lakókocsi"
+      cim={lap.dijak.cim}
       oszlopok={["Díj", "Időszak", "Ár, bruttó"]}
       hasabok={[4, 3, 2]}
       sorok={dijak}
@@ -91,22 +92,22 @@ const szezonok = beall.nyitvatartas.map((sz) => ({
   </Section>
 
   {/* 04 Horgászidő */}
-  <FotoSav felirat="éjszakai horgászat a parton, szürkületben – sátor, fejlámpa" />
-  <Section aria-label="Horgászidő">
+  <FotoSav {...lap.fotosavHorgaszido} />
+  <Section aria-label={lap.horgaszido.cim}>
     <ArakTabla
       id="horgaszido"
       nr="04"
-      cim="Horgászidő"
+      cim={lap.horgaszido.cim}
       szovegek={[
         { cim: "Nappal", szoveg: beall.horgaszidoNappal },
         { cim: "Éjszaka", szoveg: beall.horgaszidoEjszaka },
       ]}
-      tablaCim="Éjszaka, tavanként"
+      tablaCim={lap.horgaszido.tablaCim}
       oszlopok={["Tó", "Partról", "Csónakból"]}
       hasabok={[3, 3, 3]}
       sorok={ejszakaTavankent}
       variant="cimkes"
-      megjegyzes="Nyitvatartás szezononként: lent, a 06. pontban."
+      megjegyzes={lap.horgaszido.megjegyzes}
     />
   </Section>
 
@@ -116,25 +117,25 @@ const szezonok = beall.nyitvatartas.map((sz) => ({
   </Section>
 
   {/* 06 Halőrház nyitvatartás */}
-  <Section aria-label="Halőrház nyitvatartás">
+  <Section aria-label={lap.nyitvatartas.cim}>
     <ArakTabla
       id="nyitvatartas"
       nr="06"
-      cim="Halőrház nyitvatartás"
-      bevezeto="Napijegyet nyitvatartási időben váltasz."
+      cim={lap.nyitvatartas.cim}
+      bevezeto={lap.nyitvatartas.bevezeto}
       oszlopok={["Szezon", "Időszak", "Nyitva"]}
       hasabok={[3, 4, 2]}
       sorok={szezonok}
-      megjegyzes="Rendkívüli zárásról a hírsávban és a blogon szólunk."
+      megjegyzes={lap.nyitvatartas.megjegyzes}
     />
   </Section>
 
   {/* 07 Szállás (utalás) */}
-  <Section paddingTop="none" aria-label="Szállás">
+  <Section paddingTop="none" aria-label={lap.szallasUtalas.cimke}>
     <UtalasSor
-      eyebrow="Szállás"
-      cim="Több napra jönnél?"
-      szoveg="Vendégház 6 ággyal, saját horgászhellyel a Szödönyi-tó partján."
+      eyebrow={lap.szallasUtalas.cimke}
+      cim={lap.szallasUtalas.cim}
+      szoveg={lap.szallasUtalas.szoveg}
       href="/szallas"
       linkSzoveg="Szállás"
     />

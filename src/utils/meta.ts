@@ -16,10 +16,15 @@ export async function webhely(): Promise<Webhely> {
   return entry.data;
 }
 
-async function oldalSeo(kulcs: OldalKulcs) {
+/** A page singleton's data (véglegesítés 4. kör): `const lap = await oldal("arakOldal")`. */
+export async function oldal<K extends OldalKulcs>(kulcs: K): Promise<CollectionEntry<K>["data"]> {
   const entry = await getEntry(kulcs as "fooldal", "index");
   if (!entry) throw new Error(`Hiányzik: a(z) „${kulcs}” oldal singletonja (src/content/…/index).`);
-  return entry.data.seo;
+  return entry.data as CollectionEntry<K>["data"];
+}
+
+async function oldalSeo(kulcs: OldalKulcs) {
+  return (await oldal(kulcs as "fooldal")).seo;
 }
 
 /* Share images: one key per image, served by src/pages/megosztas/[kulcs].jpg.ts as a

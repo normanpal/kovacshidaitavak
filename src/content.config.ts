@@ -55,12 +55,35 @@ const webhely = defineCollection({
     }),
 });
 
-/** Egy oldal saját singletonja (src/content/<mappa>/index.json). A 4. körben bővül. */
-const oldalSingleton = (mappa: string) =>
+/** Fejléc (keystatic.config.tsx: fejlecMezok). */
+const fejlec = z.object({ cimke: z.string(), cim: z.string(), bevezeto: szovegOpt });
+
+/** Fotósáv (keystatic.config.tsx: fotosavMezo): kép nélkül a sáv elmarad. */
+const fotosav = (image: ImageFunction) =>
+  z.object({ kep: z.preprocess(nincs, image().optional()), felirat: szovegOpt }).default({});
+
+/** Egy oldal saját singletonja (src/content/<mappa>/index.json), a `seo` mellett a saját mezőivel. */
+const oldalSingleton = <T extends z.ZodRawShape = {}>(mappa: string, mezok?: (image: ImageFunction) => T) =>
   defineCollection({
     loader: glob({ pattern: "index.json", base: `./src/content/${mappa}` }),
-    schema: ({ image }) => z.object({ seo: seo(image) }),
+    schema: ({ image }) => z.object({ seo: seo(image), ...(mezok ? mezok(image) : ({} as T)) }),
   });
+
+/** Jegyek és árak (/arak) – keystatic.config.tsx: arakOldalMezok. */
+const arakOldalMezok = (image: ImageFunction) => ({
+  fejlec,
+  feltetelek: z.object({ cim: z.string(), lista: z.array(z.string()), kulsosSor: szovegOpt }),
+  fotosavFejlec: fotosav(image),
+  napijegyek: z.object({ cim: z.string(), partoloCim: z.string(), sportCim: z.string() }),
+  fotosavNapijegyek: fotosav(image),
+  engedelyek: z.object({ cim: z.string(), bevezeto: szovegOpt, megjegyzes: szovegOpt }),
+  dijak: z.object({ cim: z.string() }),
+  fotosavHorgaszido: fotosav(image),
+  horgaszido: z.object({ cim: z.string(), tablaCim: z.string(), megjegyzes: szovegOpt }),
+  tagsag: z.object({ cim: z.string(), szoveg: szovegOpt, dijCimke: z.string() }),
+  nyitvatartas: z.object({ cim: z.string(), bevezeto: szovegOpt, megjegyzes: szovegOpt }),
+  szallasUtalas: z.object({ cimke: z.string(), cim: z.string(), szoveg: szovegOpt }),
+});
 
 const beallitasok = defineCollection({
   loader: glob({ pattern: "*.json", base: "./src/content/beallitasok" }),
@@ -82,7 +105,6 @@ const beallitasok = defineCollection({
       })
       .optional(),
     tagfelveteliDij: z.number().int().nonnegative(),
-    kulsosSor: z.string().optional(),
     // Az Árak oldalon: „Minden ár bruttó. Frissítve: [dátum].”
     arakFrissitve: datum,
     horgaszidoNappal: z.string(),
@@ -331,7 +353,7 @@ const oldalak = defineCollection({
 export const collections = {
   webhely,
   fooldal: oldalSingleton("fooldal"),
-  arakOldal: oldalSingleton("arak-oldal"),
+  arakOldal: oldalSingleton("arak-oldal", arakOldalMezok),
   telepitesekOldal: oldalSingleton("telepitesek-oldal"),
   versenyekOldal: oldalSingleton("versenyek-oldal"),
   blogOldal: oldalSingleton("blog-oldal"),

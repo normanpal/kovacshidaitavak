@@ -1,21 +1,36 @@
 ---
+/**
+ * A full-width photo strip between sections. The photo and its caption come from the
+ * page's singleton (`fotosav*` groups in keystatic.config.tsx); with no photo the strip
+ * is left out – no grey placeholder (javítás 50, véglegesítés 4. kör). The crop is CSS:
+ * `object-fit: cover` with the shared focus (`--image-focus`, javítás 51).
+ */
+import Img from "@/components/media/Img.astro";
+
 interface Props {
   /** Set to `false` to omit the component. */
   render?: boolean;
-  /** Placeholder caption: what the photo will show. */
-  felirat: string;
+  /** The photo; without it nothing is rendered. */
+  kep?: ImageMetadata;
+  /** Caption under the photo. */
+  felirat?: string;
   /** Utility classes. */
   class?: string;
 }
 
-const { render = true, felirat, class: className } = Astro.props;
+const { render = true, kep, felirat, class: className } = Astro.props;
 ---
 
-{render && felirat && (
+{render && kep && (
   <figure class:list={["foto-sav_wrap", className]}>
-    <div class="foto-sav_image placeholder" aria-hidden="true">
-      <p class="foto-sav_caption text-style-eyebrow">Fotó · {felirat}</p>
+    <div class="foto-sav_image">
+      <Img src={kep} alt="" />
     </div>
+    {felirat && (
+      <figcaption class="foto-sav_caption">
+        <p class="foto-sav_caption_text text-style-small">{felirat}</p>
+      </figcaption>
+    )}
   </figure>
 )}
 
@@ -27,12 +42,28 @@ const { render = true, felirat, class: className } = Astro.props;
 
     .foto-sav_image {
       aspect-ratio: 375 / 280;
-      place-items: end start;
-      padding: var(--space-4) max(var(--site-margin), (100% - var(--max-width-main)) / 2);
-      text-align: start;
+      overflow: hidden;
       @media (width >= 48rem) {
         aspect-ratio: 9 / 4;
       }
+
+      & img {
+        height: 100%;
+      }
+    }
+
+    /* The same caption row as under the home page video (HeroMain). */
+    .foto-sav_caption {
+      width: min(100% - 2 * var(--site-margin), var(--max-width-main));
+      margin-inline: auto;
+      min-height: 2.625rem;
+      display: flex;
+      align-items: center;
+      border-bottom: var(--border-width) solid var(--border);
+    }
+
+    .foto-sav_caption_text {
+      color: var(--text-2);
     }
   }
 </style>

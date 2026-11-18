@@ -1,7 +1,9 @@
 ---
+import { getEntry } from "astro:content";
 import Icon from "@/components/media/Icon.astro";
+import Img from "@/components/media/Img.astro";
 import logo from "@/assets/logo/bcm-felirat.svg";
-import { webhely } from "@/utils/meta.ts";
+import { oldal, webhely } from "@/utils/meta.ts";
 import {
   beallitasok,
   telHref,
@@ -12,6 +14,7 @@ import {
   parseYmd,
   datumPontos,
   blogKategoriak,
+  blogKep,
 } from "@/utils/bcm.ts";
 import NyitvaJelzes from "@/components/global/NyitvaJelzes.astro";
 
@@ -29,6 +32,12 @@ const napijegy = await napijegyTol();
 // The 24-hour price in the mega menu preview: src/content/arlista/24-oras-sportjegy.yaml.
 const ejszakai = (await arlista("napijegy-sport")).find((t) => t.id === "24-oras-sportjegy")?.data;
 const utolso = (await telepitesek())[0];
+// Mega menu preview photos, from existing sources only (véglegesítés 1. és 4. kör):
+// Jegyek és árak → the Árak page's first photo strip; Telepítések → the latest stocking's
+// photo, else its blog post's (as in TelepitesekFo); Tavak → the Tavak page (later).
+const arakKep = (await oldal("arakOldal")).fotosavFejlec.kep;
+const utolsoBlog = utolso?.data.blogbejegyzes ? await getEntry(utolso.data.blogbejegyzes) : undefined;
+const telepitesKep = utolso?.data.foto ?? (utolsoBlog ? blogKep(utolsoBlog) : undefined);
 // The Blog menu: the same non-empty categories and counts as the blog's chips.
 const kategoriak = await blogKategoriak();
 const osszes = kategoriak.reduce((n, k) => n + k.db, 0);
@@ -39,7 +48,17 @@ const osszes = kategoriak.reduce((n, k) => n + k.db, 0);
  * Grouped items come last, so the one array gives the same order on desktop and mobile.
  * `db`: a count shown on the right of the row instead of the note (Blog menu).
  */
-type Sub = { href: string; label: string; note?: string; db?: number; preview?: string; csoport?: string };
+type Sub = {
+  href: string;
+  label: string;
+  note?: string;
+  db?: number;
+  preview?: string;
+  csoport?: string;
+  /** Mega menu: the row has its own preview photo slot (empty when `kep` is missing). Rows without it leave the photo as it is. */
+  kepHely?: boolean;
+  kep?: ImageMetadata;
+};
 type Item = {
   label: string;
   href?: string;
@@ -61,14 +80,18 @@ const menu: Item[] = [
         label: "Jegyek és árak",
         note: `Napijegy ${napijegy}`,
         preview: `Jegyek és árak · napijegy ${napijegy} · 24 órás ${ft(ejszakai?.ar)}`,
+        kepHely: true,
+        kep: arakKep,
       },
       {
         href: "/telepitesek",
         label: "Telepítések",
         note: utolso ? `Utolsó: ${datumPontos(parseYmd(utolso.data.datum))}` : "Telepítések",
         preview: "Telepítések · a legutóbbi telepítés fotói",
+        kepHely: true,
+        kep: telepitesKep,
       },
-      { href: "/tavak", label: "Tavak", note: "Szödönyi · Kertalja · Új-tó", preview: "Tavak · Szödönyi-, Kertalja- és Új-tó" },
+      { href: "/tavak", label: "Tavak", note: "Szödönyi · Kertalja · Új-tó", preview: "Tavak · Szödönyi-, Kertalja- és Új-tó", kepHely: true },
       { href: "/horgaszrend", label: "Horgászrend", note: "Mit, mikor, mivel", preview: "Horgászrend · módszerek, darabszám, méretkorlát", csoport: "Szabályzatok" },
       { href: "/hazirend", label: "Házirend", note: "Part, sátor, hulladék", preview: "Házirend · part, sátor, hulladék, csend", csoport: "Szabályzatok" },
       { href: "/alapszabaly", label: "Alapszabály", note: "Egyesület, tagság", preview: "Alapszabály · az egyesület működése, tagság", csoport: "Szabályzatok" },
@@ -204,6 +227,7 @@ const csoportok = (items: Sub[]) =>
                                         href={sub.href}
                                         aria-current={aktivAlpont(item.items!)(sub)}
                                         data-preview={sub.preview}
+                                        data-preview-kep={sub.kepHely ? sub.href : undefined}
                                       >
                                         <span class="nav_sub_nr text-style-eyebrow">{nr(j)}</span>
                                         <span class="nav_sub_label">
@@ -233,8 +257,20 @@ const csoportok = (items: Sub[]) =>
                             <a class="link" href="/arak">Minden ár egy oldalon <span class="arrow" aria-hidden="true">→</span></a>
                           </div>
                           <figure class="nav_mega_preview">
-                            <div class="nav_mega_image placeholder text-style-eyebrow" aria-hidden="true">
-                              Fotó · a rámutatott ponthoz
+                            <div class="nav_mega_image">
+                              {item.items
+                                .filter((s) => s.kep)
+                                .map((s) => (
+                                  <Img
+                                    src={s.kep!}
+                                    alt=""
+                                    variant="constrained"
+                                    width={420}
+                                    sizes="(min-width: 90rem) 26rem, 30vw"
+                                    data-nav-kep={s.href}
+                                    data-aktiv={s === item.items![0] ? "" : undefined}
+                                  />
+                                ))}
                             </div>
                             <figcaption class="nav_mega_caption text-style-small" data-nav-preview>
                               {item.items[0]?.preview}
@@ -336,8 +372,12 @@ const csoportok = (items: Sub[]) =>
       const caption = link
         .closest("[data-nav-panel]")
         ?.querySelector<HTMLElement>("[data-nav-preview]");
+      const kepek = link.closest("[data-nav-panel]")?.querySelectorAll<HTMLElement>("[data-nav-kep]");
       const show = () => {
         if (caption && link.dataset.preview) caption.textContent = link.dataset.preview;
+        // Rows with a photo slot switch the photo (none uploaded: the box stays empty).
+        const kep = link.dataset.previewKep;
+        if (kep !== undefined) kepek?.forEach((img) => img.toggleAttribute("data-aktiv", img.dataset.navKep === kep));
       };
       link.addEventListener("mouseenter", show);
       link.addEventListener("focus", show);
@@ -894,8 +934,16 @@ const csoportok = (items: Sub[]) =>
         grid-column: 9 / span 4;
         /* As tall as the three big rows and the rule-book row (3 × 84 + 56 px). */
         grid-row: 1;
+        /* The box keeps its size with or without a photo: no jump, no grey box. */
         .nav_mega_image {
           aspect-ratio: 417 / 308;
+          overflow: hidden;
+          & img {
+            height: 100%;
+          }
+          & img:not([data-aktiv]) {
+            display: none;
+          }
         }
         .nav_mega_caption {
           margin-top: var(--space-3);

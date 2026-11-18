@@ -4,5 +4,64 @@
     "leiras": "Napijegyek, éves területi engedélyek, kiegészítő díjak, horgászidő és a halőrház nyitvatartása – a BCM Kovácshida horgásztavainak árai egy oldalon.",
     "kep": null,
     "noindex": false
+  },
+  "fejlec": {
+    "cimke": "Horgászat · Jegyek és árak",
+    "cim": "Napijegy {ár}.",
+    "bevezeto": "Pártoló jegyet váltasz, ha halat vinnél haza, sportjegyet, ha visszaengeded. Jegyet a halőrháznál veszel, bankkártyával vagy OTP SZÉP-kártyával is."
+  },
+  "feltetelek": {
+    "cim": "Mi kell a napijegyhez?",
+    "lista": [
+      "Érvényes állami horgászjegy",
+      "Horgászegyesületi tagság",
+      "Személyazonosító okmány"
+    ],
+    "kulsosSor": "Tagság nélkül: „külsős” egységes állami horgászokmány 12 600 Ft + pártoló éves tagdíj 5 000 Ft = 17 600 Ft."
+  },
+  "fotosavFejlec": {
+    "kep": null,
+    "felirat": ""
+  },
+  "napijegyek": {
+    "cim": "Napijegyek",
+    "partoloCim": "Halat vihetsz haza",
+    "sportCim": "Fogd meg, engedd vissza"
+  },
+  "fotosavNapijegyek": {
+    "kep": null,
+    "felirat": ""
+  },
+  "engedelyek": {
+    "cim": "Éves területi engedélyek",
+    "bevezeto": "Ha sokat jössz, egész évre szóló engedéllyel horgászol.",
+    "megjegyzes": "[Az I. és a II. területi engedély közti különbség – pontosítandó.]"
+  },
+  "dijak": {
+    "cim": "Csónak, kézikocsi, lakókocsi"
+  },
+  "fotosavHorgaszido": {
+    "kep": null,
+    "felirat": ""
+  },
+  "horgaszido": {
+    "cim": "Horgászidő",
+    "tablaCim": "Éjszaka, tavanként",
+    "megjegyzes": "Nyitvatartás szezononként: lent, a 06. pontban."
+  },
+  "tagsag": {
+    "cim": "Legyél BCM-tag.",
+    "szoveg": "Tagként éves területi engedéllyel horgászol, és részt veszel az egyesület életében.",
+    "dijCimke": "Új tagfelvételi díj (halasítás)"
+  },
+  "nyitvatartas": {
+    "cim": "Halőrház nyitvatartás",
+    "bevezeto": "Napijegyet nyitvatartási időben váltasz.",
+    "megjegyzes": "Rendkívüli zárásról a hírsávban és a blogon szólunk."
+  },
+  "szallasUtalas": {
+    "cimke": "Szállás",
+    "cim": "Több napra jönnél?",
+    "szoveg": "Vendégház 6 ággyal, saját horgászhellyel a Szödönyi-tó partján."
   }
 }
