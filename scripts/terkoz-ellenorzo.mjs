@@ -26,6 +26,7 @@ import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { tartalmiDoboz, tartalmiRes } from "./terkoz-doboz.mjs";
 
 const SZELESSEGEK = [375, 768, 1440];
 const VAGAS_SZELESSEGEK = [320, 375, 768, 1440];
@@ -150,7 +151,7 @@ async function vagas() {
 
 // --- A böngészőben futó mérés -------------------------------------------------------------
 // Önálló függvény: szövegként kerül a lapra (Runtime.evaluate).
-function meres(kizart) {
+function meres(kizart, tartalmiDoboz, tartalmiRes) {
   const CIM = 'h1,h2,h3,h4,h5,h6,[class*="text-style-h"],[class*="text-style-display"]';
   const VALODI_CIM = "h1,h2,h3,h4,h5,h6,.cimke-utan";
   const SZOVEG = 'p,li,dd,.text-style-main,.text-style-small,.text-style-large';
@@ -210,7 +211,10 @@ function meres(kizart) {
     else continue;
     const ra = a.getBoundingClientRect();
     const rb = b.getBoundingClientRect();
-    const res = rb.top - ra.bottom;
+    // Between the content boxes: a gap given as padding is a gap too (terkoz-doboz.mjs).
+    const csb = getComputedStyle(b);
+    const res = tartalmiRes(ra, getComputedStyle(a), rb, csb);
+    const bTartalom = tartalmiDoboz(rb, csb).height;
     const atfedes = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);
     if (res < -1 || res > (tipus === "szoveg" ? 80 : 140) || atfedes <= 0) continue;
     const komp = komponens(a);
@@ -218,7 +222,7 @@ function meres(kizart) {
     const celLh = lh(b);
     const celCap = cap(b);
     const kell = celLh - celCap;
-    const sorok = Math.max(1, Math.round((rb.height - celCap) / celLh) + 1);
+    const sorok = Math.max(1, Math.round((bTartalom - celCap) / celLh) + 1);
     // The key leaves out the type, so a pair that changes type still matches its baseline.
     const alap = `${komp}|${szoveg(a)}|${szoveg(b)}`;
     const n = (szamlalo.get(alap) ?? 0) + 1;
@@ -384,7 +388,9 @@ try {
     for (const ut of oldalak) {
       await b.megnyit(ALAP + ut, w);
       if (SZELESSEGEK.includes(w)) {
-        const parok = await b.kiertekel(`(${meres.toString()})(${JSON.stringify(KIZART)})`);
+        const parok = await b.kiertekel(
+          `(() => { ${tartalmiDoboz}; ${tartalmiRes}; return (${meres})(${JSON.stringify(KIZART)}, tartalmiDoboz, tartalmiRes); })()`,
+        );
         for (const p of parok) mind.push({ oldal: ut, szelesseg: w, ...p });
       }
       for (const v of await b.kiertekel(`(${vagas.toString()})()`)) vagott.push({ oldal: ut, szelesseg: w, ...v });
