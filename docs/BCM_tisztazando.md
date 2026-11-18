@@ -48,6 +48,13 @@ Forrás: a mostani oldal, https://www.kovacshidaitavak.hu/horgaszrend (hatályos
 23. **Tavak – Új-tó:** hány parti horgászhely van ma (a szöveg: „a meglévő három parti horgászhely 2013. év tavaszán további helyekkel és 15 csónakkikötő hellyel bővült”), és maradhat-e a „rekordméretű halak” állítás (van-e mögötte rekord, pl. a legnagyobb fogás).
 24. **Tavak – jelleg:** mindhárom tó „tőzegbánya-tó” – helyes-e mindháromra?
 
+25. **Egyesület – alapítás:** a BCM-et 1977-ben a Beremendi Cementművek dolgozói alapították, a név innen ered; az egyesület és a gyár ma különálló (a brandprojekt összefoglalója szerint, tényellenőrzés kell). Mi kerüljön az `/egyesulet` történet-szövegébe, és van-e archív fotó (alapítók, korai versenyek)?
+26. **Egyesület – tagok száma:** közölhető-e, és mi a mai szám? (Ha nem, a számcella elmarad.)
+27. **Egyesület – vezetőség:** kik és milyen szerepben (elnök, titkár, halőr, pénztáros …), van-e portré, és ki járul hozzá a név / fotó / elérhetőség megjelenéséhez? Egyesületi e-mail-címek a személyes telefon helyett.
+28. **Egyesület – mérföldkövek:** a terv: 1976 Szödönyi-tó · 1977 a BCM megalakul · 1984 a Kertalja-tó az egyesülethez kerül · 1995 az Új-tó telepítése elkezdődik · 2013 15 csónakkikötő az Új-tónál · 2027 50 éves a BCM. Helyesek-e, és mi hiányzik (első verseny, Carpteam, fejlesztések)?
+29. **GYIK – válaszok:** a mostani GYIK-et Norman átadja; a terv kérdései: napijegy helye és ára, fizetés, állami jegy, éjszakázás, áram, sátrazás, vendégház-foglalás, kutya, hazavihető hal, etetőhajó, megközelítés, parkoló. Melyik maradjon, mi hiányzik, és melyik 4 legyen kiemelt?
+30. **Kapcsolat – menetidő és e-mail:** „Pécs felől kb. 40 perc” pontos-e; az e-mailre adható-e válaszidő-ígéret (a terv most nem ígér).
+
 ## Titkári útmutatóba (Keystatic)
 - **Számozott pontok a szabályzatokban:** a pontok „szám + nem törő szóköz + szöveg” bekezdések, nem számozott listák. Új pontnál a számot kézzel kell beírni, és ne a „Számozott lista” gombot használd, mert az 1-től újraszámozza a pontokat. (Később érdemes kényelmesebb megoldást keresni.)
 - **Fejezetcím:** csak „Heading 2” formátummal kerül a tartalomjegyzékbe; a félkövér sor nem fejezet.
