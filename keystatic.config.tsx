@@ -19,6 +19,60 @@ const storage = import.meta.env.PROD
 const honapNapMinta = { regex: /^\d{2}-\d{2}$/, message: "HH-NN" };
 const oraMinta = { regex: /^\d{2}:\d{2}$/, message: "ÓÓ:PP" };
 
+/*
+ * Közös „Keresők és megosztás” mezőcsoport (véglegesítés 3. kör). Minden mező
+ * opcionális: üresen az oldal saját adata, végül a „Webhely” alapértelmezése kerül a
+ * <title>-be, a leírásba és a megosztási képre. A `noindex` csak az oldal-singletonokban
+ * van (a sitemap-szűrő a konfigurációban fut, a singletonok fájljait onnan olvassa).
+ */
+const seoMezok = ({
+  noindex = true,
+  kepMappa,
+}: { noindex?: boolean; kepMappa?: { directory: string; publicPath: string } } = {}) =>
+  fields.object(
+    {
+      cim: fields.text({
+        label: "Cím (title)",
+        description:
+          "A böngészőfülön és a Google-találatban: „Cím · BCM Kovácshida Horgásztavak”. Üresen az oldal neve.",
+      }),
+      leiras: fields.text({
+        label: "Leírás (description)",
+        description:
+          "A Google-találat és a megosztás szövege, kb. 150 karakter. Üresen az oldal saját leírása, végül a webhely alapértelmezése.",
+        multiline: true,
+      }),
+      kep: fields.image({
+        label: "Megosztási kép",
+        description:
+          "Facebookon, Messengerben ez látszik. Fekvő, legalább 1200 × 630 px; a vágás 1200 × 630-ra, közép felett. Üresen a webhely alapértelmezett képe.",
+        ...(kepMappa ?? {}),
+      }),
+      ...(noindex
+        ? {
+            noindex: fields.checkbox({
+              label: "Rejtés a keresők elől (noindex)",
+              description: "Ritkán kell: az oldal nem kerül a Google-be és a sitemapbe.",
+              defaultValue: false,
+            }),
+          }
+        : {}),
+    },
+    {
+      label: "Keresők és megosztás (SEO)",
+      description: "Minden mező opcionális.",
+    },
+  );
+
+/** Egy oldal saját singletonja: src/content/<mappa>/index.json (a képek is ide kerülnek). */
+const oldalSingleton = (label: string, mappa: string) =>
+  singleton({
+    label,
+    path: `src/content/${mappa}/`,
+    format: "json",
+    schema: { seo: seoMezok() },
+  });
+
 const FOGLALAS_LEIRAS =
   "Érkezés napján 14.00-tól, távozás napján 11.00-ig foglalt; a két dátum közti éjszakák foglaltak.";
 
@@ -51,11 +105,72 @@ export default config({
   cloud: { project: "bcm-kovacshida/kovacshidaitavak" },
   ui: {
     brand: { name: "BCM Kovácshida", mark: BcmJel },
+    // A titkár szemével: Webhely → Oldalak → Tartalom → Árak és szállás.
+    navigation: {
+      Webhely: ["webhely", "beallitasok"],
+      Oldalak: [
+        "fooldal",
+        "arakOldal",
+        "szallas",
+        "telepitesekOldal",
+        "versenyekOldal",
+        "blogOldal",
+        "nemTalalhato",
+      ],
+      Tartalom: ["blog", "telepitesek", "versenyek", "tavak", "gyik", "oldalak"],
+      "Árak és szállás": ["arlista", "foglaltsagVendeghaz"],
+    },
   },
 
   singletons: {
+    webhely: singleton({
+      label: "Webhely",
+      path: "src/content/webhely/",
+      format: "json",
+      schema: {
+        nev: fields.text({
+          label: "Webhely neve",
+          description: "Minden oldal címének utótagja („Jegyek és árak · …”), és a megosztásnál a webhely neve.",
+          validation: { isRequired: true },
+        }),
+        egyesuletNeve: fields.text({
+          label: "Az egyesület neve",
+          description: "Lábléc (©), szabályzatok nyomtatása, Impresszum.",
+          validation: { isRequired: true },
+        }),
+        alapitasEve: fields.integer({
+          label: "Alapítás éve",
+          description: "Lábléc (© 1977–), Tavaink, Egyesület („50 év” számolva).",
+          validation: { isRequired: true },
+        }),
+        szlogen: fields.text({
+          label: "Szlogen",
+          description: "A főoldal nagy címe és a lábléc.",
+          validation: { isRequired: true },
+        }),
+        leiras: fields.text({
+          label: "Alapértelmezett leírás (description)",
+          description: "Ahol az oldalnak nincs saját leírása. Kb. 150 karakter.",
+          multiline: true,
+          validation: { isRequired: true },
+        }),
+        megosztasiKep: fields.image({
+          label: "Alapértelmezett megosztási kép",
+          description:
+            "Ahol az oldalnak nincs saját képe. Fekvő, legalább 1200 × 630 px; a vágás 1200 × 630-ra, közép felett.",
+          validation: { isRequired: true },
+        }),
+        facebook: fields.url({ label: "Facebook-oldal" }),
+        instagram: fields.url({ label: "Instagram" }),
+        labjegyzet: fields.text({
+          label: "Lábjegyzet (lábléc alja)",
+          multiline: true,
+        }),
+      },
+    }),
+
     beallitasok: singleton({
-      label: "Általános beállítások",
+      label: "Elérhetőség és nyitvatartás",
       path: "src/content/beallitasok/altalanos",
       format: "json",
       schema: {
@@ -72,8 +187,16 @@ export default config({
         terkepUrl: fields.url({ label: "Térkép URL", validation: { isRequired: true } }),
         adoszam: fields.text({ label: "Adószám", validation: { isRequired: true } }),
         fizetes: fields.text({ label: "Fizetési módok", validation: { isRequired: true } }),
-        facebook: fields.url({ label: "Facebook" }),
-        instagram: fields.url({ label: "Instagram" }),
+        koordinata: fields.object(
+          {
+            szelesseg: fields.number({ label: "Szélesség (pl. 45.8312)" }),
+            hosszusag: fields.number({ label: "Hosszúság (pl. 18.1856)" }),
+          },
+          {
+            label: "Koordináta (halőrház)",
+            description: "A Google-nak (térképes találat). Üresen kimarad. Google Térképen: jobb klikk a helyre → az első sor.",
+          },
+        ),
         tagfelveteliDij: fields.integer({
           label: "Új tagfelvételi díj, halasítás (Ft)",
           validation: { isRequired: true, min: 0 },
@@ -146,7 +269,7 @@ export default config({
     // kiegészítő díjak); a szakaszcímek az oldal kódjában.
     // Záró "/": mappás singleton (index.yaml), a fotók a mellé kerülnek.
     szallas: singleton({
-      label: "Szállás oldal",
+      label: "Szállás",
       path: "src/content/szallas/",
       format: "yaml",
       schema: {
@@ -221,8 +344,18 @@ export default config({
           },
           { label: "Lakókocsi és áram" },
         ),
+        seo: seoMezok(),
       },
     }),
+
+    // Oldalanként külön singleton (Norman, 2026. 11. 18.). Egyelőre csak a SEO-mezők;
+    // a fejlécek és a szakaszszövegek a véglegesítés 4. körében kerülnek ide.
+    fooldal: oldalSingleton("Főoldal", "fooldal"),
+    arakOldal: oldalSingleton("Jegyek és árak", "arak-oldal"),
+    telepitesekOldal: oldalSingleton("Telepítések", "telepitesek-oldal"),
+    versenyekOldal: oldalSingleton("Versenyek", "versenyek-oldal"),
+    blogOldal: oldalSingleton("Blog (lista)", "blog-oldal"),
+    nemTalalhato: oldalSingleton("404 – nem található", "nem-talalhato"),
   },
 
   collections: {
@@ -327,6 +460,8 @@ export default config({
         fotok: fields.array(fields.image({ label: "Fotó" }), {
           label: "Fotók",
         }),
+        // Üresen: a tó neve, a rövid leírás és az első fotó (a /tavak megépültekor).
+        seo: seoMezok({ noindex: false }),
         tartalom: fields.markdoc({ label: "Hosszú leírás", extension: "md" }),
       },
     }),
@@ -466,6 +601,8 @@ export default config({
           { label: "Galéria" },
         ),
         regiUrl: fields.text({ label: "Régi URL (átirányításhoz)" }),
+        // Üresen: a cím, a kivonat és a borító (ha nincs, a galéria első képe).
+        seo: seoMezok({ noindex: false }),
         // Inline images go in the post's own folder; their "Képaláírás" becomes the
         // caption on the site (src/utils/markdown-kepalairas.mjs).
         tartalom: fields.markdoc({
@@ -510,7 +647,7 @@ export default config({
     }),
 
     oldalak: collection({
-      label: "Oldalak",
+      label: "Szabályzatok",
       path: "src/content/oldalak/*",
       slugField: "cim",
       format: { contentField: "tartalom" },
@@ -524,6 +661,11 @@ export default config({
         modositva: fields.date({
           label: "Hatályos",
           description: "A szabályzat hatálybalépése. Üresen az oldalon „[dátum pontosítandó]” áll.",
+        }),
+        // Üresen: a cím és a leírás. A lapos (*.md) gyűjteményben a kép egy közös mappába kerül.
+        seo: seoMezok({
+          noindex: false,
+          kepMappa: { directory: "src/content/oldalak/kepek", publicPath: "./kepek/" },
         }),
         tartalom: fields.markdoc({
           label: "Szöveg",

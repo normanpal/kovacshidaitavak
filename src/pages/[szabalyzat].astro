@@ -2,6 +2,7 @@
 import { getCollection, type CollectionEntry } from "astro:content";
 import Layout from "@/layouts/BaseLayout.astro";
 import SzabalyzatOldal from "@/components/content/SzabalyzatOldal.astro";
+import { szabalyzatMeta } from "@/utils/meta.ts";
 
 export async function getStaticPaths() {
   // Only these three entries use the rule-book template: a later entry of the
@@ -14,6 +15,6 @@ export async function getStaticPaths() {
 const { oldal } = Astro.props as { oldal: CollectionEntry<"oldalak"> };
 ---
 
-<Layout title={oldal.data.cim} description={oldal.data.leiras}>
+<Layout {...await szabalyzatMeta(oldal)}>
   <SzabalyzatOldal oldal={oldal} />
 </Layout>

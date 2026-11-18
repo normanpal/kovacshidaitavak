@@ -1,0 +1,88 @@
+---
+/**
+ * Structured data for search (schema.org SportsActivityLocation, a LocalBusiness),
+ * computed from the CMS: „Webhely” (name, founding year, social links, share image)
+ * and „Elérhetőség és nyitvatartás” (address, phone, e-mail, seasons, coordinate).
+ * Nothing here is typed by hand. Used on the home page (later also /kapcsolat).
+ */
+import { beallitasok, most, szezonAktiv, type Szezon } from "@/utils/bcm.ts";
+import { webhely, megosztasUrl } from "@/utils/meta.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+}
+
+const { render = true } = Astro.props;
+
+const site = await webhely();
+const beall = await beallitasok();
+const ma = most().datum;
+const abs = (path: string) => new URL(path, Astro.site).href;
+const ket = (n: number) => String(n).padStart(2, "0");
+
+// The season's current occurrence, or the next one, as real dates (a season may run
+// over New Year; a „02-29” end falls back to 02-28 in a common year).
+function idoszak(sz: Szezon) {
+  const [km, kd] = sz.kezdet.split("-").map(Number);
+  const [vm, vd] = sz.veg.split("-").map(Number);
+  const ma_ = ma.m * 100 + ma.d;
+  const atnyulik = km * 100 + kd > vm * 100 + vd;
+  let kezdoEv = ma.y;
+  if (szezonAktiv(sz, ma)) {
+    if (atnyulik && ma_ <= vm * 100 + vd) kezdoEv = ma.y - 1;
+  } else if (ma_ > km * 100 + kd) {
+    kezdoEv = ma.y + 1;
+  }
+  const vegEv = atnyulik ? kezdoEv + 1 : kezdoEv;
+  const szokoev = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  const vegNap = vm === 2 && vd === 29 && !szokoev(vegEv) ? 28 : vd;
+  return {
+    validFrom: `${kezdoEv}-${ket(km)}-${ket(kd)}`,
+    validThrough: `${vegEv}-${ket(vm)}-${ket(vegNap)}`,
+  };
+}
+
+const NAPOK = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"].map(
+  (n) => `https://schema.org/${n}`,
+);
+
+// „7847 Kovácshida, külterület 0112 hrsz” → postal code, town, rest.
+const cim = beall.cim.match(/^(\d{4})\s+([^,]+),\s*(.+)$/);
+const { szelesseg, hosszusag } = beall.koordinata ?? {};
+
+const adat = {
+  "@context": "https://schema.org",
+  "@type": "SportsActivityLocation",
+  name: site.nev,
+  description: site.leiras,
+  url: abs("/"),
+  image: abs(megosztasUrl("alap")),
+  telephone: beall.telefon,
+  email: beall.email,
+  foundingDate: String(site.alapitasEve),
+  address: {
+    "@type": "PostalAddress",
+    ...(cim
+      ? { postalCode: cim[1], addressLocality: cim[2], streetAddress: cim[3] }
+      : { addressLocality: beall.telepules, streetAddress: beall.cim }),
+    addressCountry: "HU",
+  },
+  ...(szelesseg != null && hosszusag != null
+    ? { geo: { "@type": "GeoCoordinates", latitude: szelesseg, longitude: hosszusag } }
+    : {}),
+  openingHoursSpecification: beall.nyitvatartas.map((sz) => ({
+    "@type": "OpeningHoursSpecification",
+    name: sz.nev,
+    dayOfWeek: NAPOK,
+    opens: sz.nyit,
+    closes: sz.zar,
+    ...idoszak(sz),
+  })),
+  ...([site.facebook, site.instagram].some(Boolean)
+    ? { sameAs: [site.facebook, site.instagram].filter(Boolean) }
+    : {}),
+};
+---
+
+{render && <script type="application/ld+json" set:html={JSON.stringify(adat)} />}

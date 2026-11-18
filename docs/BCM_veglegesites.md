@@ -68,6 +68,7 @@ Javítások 50–51 (sürgős: feltöltött fotók, helykitöltők), 44–49, 36
    - **Nav megamenü előnézet:** Jegyek és árak → az Árak fotósávjának képe, Telepítések → a legutóbbi telepítés fotója; üresen nincs szürke doboz, a panel nem ugrik (lásd az 1. kört).
 5. **Új oldalak:** Tavak → Kapcsolat → GYIK → Egyesület → Adatvédelem, Impresszum, 404 – mindegyik eleve CMS-ből, `seo`-val.
    - **Tavak körében:** a főoldali `TavakFo` drónfotója a `tavakOldal` légifotójából jön (közös forrás a `/tavak`-kal); üresen elmarad. Ugyanez a kép a Nav megamenü „Tavak” előnézete.
+   - **Tavak körében – megosztási kép** (Norman, 11. 18.): a `/tavak` és a tavak képeire is a 3. kör közös megosztásikép-vágása vonatkozik (1200 × 630, 40%-os fókusz, ugyanaz a függvény és végpont); a `/tavak` alapból a légifotót, egy tó az első fotóját adja, a `seo.kep` felülírja.
    - **Kapcsolat körében:** a főoldali `CtaMain` térképe a `beallitasok.terkepKep`-ből (ugyanaz, mint a Kapcsolat oldalon); üresen elmarad.
 6. **44–49**, **36, 37, 40**, végül **30–35** (Lumos-takarítás).
 7. **Titkári útmutató** + végső ellenőrzés: minden oldal 375, 768, 1440 px; térköz-ellenőrző; `astro check`; build; sitemap; a „nincs beégetett tartalom” ellenőrzése (keresés a komponensekben magyar szöveg-literálokra a felület-szövegek kivételével).

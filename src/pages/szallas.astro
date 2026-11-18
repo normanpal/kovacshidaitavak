@@ -1,4 +1,5 @@
 ---
+import { oldalMeta } from "@/utils/meta.ts";
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
 import Button from "@/components/Button.astro";
@@ -15,10 +16,7 @@ import { beallitasok, telHref } from "@/utils/bcm.ts";
 const { telefon } = await beallitasok();
 ---
 
-<Layout
-  title="Szállás"
-  description="Vendégház saját horgászhellyel, sátrazás és lakókocsi árammal a kovácshidai horgásztavak partján – foglaltsági naptár, árak, foglalás telefonon."
->
+<Layout {...await oldalMeta("szallas")}>
   <Section paddingBottom="small" aria-label="Szállás">
     <OldalFejlec
       cimke="Szállás"

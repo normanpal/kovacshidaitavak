@@ -1,4 +1,5 @@
 ---
+import { oldalMeta } from "@/utils/meta.ts";
 import type { GetStaticPaths, Page } from "astro";
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
@@ -26,9 +27,11 @@ const { page, mind, nev, leiras } = Astro.props as {
 };
 const kategoria = Astro.params.kategoria as BlogKategoria;
 const lap = page.currentPage > 1 ? ` – ${page.currentPage}. oldal` : "";
+// The blog list's share image; the title and description are the category's own.
+const { image } = await oldalMeta("blogOldal");
 ---
 
-<Layout title={`${nev} · Blog${lap}`} description={leiras}>
+<Layout title={`${nev} · Blog${lap}`} description={leiras} image={image}>
   <Section aria-label={`Blog – ${nev}`}>
     <BlogLista cimke="Blog · Kategória" cim={nev} bevezeto={leiras} oldal={page} mind={mind} kategoria={kategoria} />
   </Section>

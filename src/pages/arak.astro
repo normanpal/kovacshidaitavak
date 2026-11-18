@@ -1,4 +1,5 @@
 ---
+import { oldalMeta } from "@/utils/meta.ts";
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
 import ArakFejlec from "@/components/content/ArakFejlec.astro";
@@ -49,10 +50,7 @@ const szezonok = beall.nyitvatartas.map((sz) => ({
 }));
 ---
 
-<Layout
-  title="Jegyek és árak"
-  description="Napijegyek, éves területi engedélyek, kiegészítő díjak, horgászidő és a halőrház nyitvatartása – a BCM Kovácshida horgásztavainak árai egy oldalon."
->
+<Layout {...await oldalMeta("arakOldal")}>
   {/* Fejléc */}
   <Section paddingBottom="small" aria-label="Jegyek és árak">
     <ArakFejlec />

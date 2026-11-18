@@ -1,0 +1,85 @@
+/**
+ * Page metadata from the CMS (véglegesítés 3. kör): the site-wide „Webhely” singleton,
+ * each page's `seo` group, and the share images. BaseHead fills in what a page leaves
+ * empty (title → site name only, description → `webhely.leiras`, image → the default).
+ */
+import { getCollection, getEntry, type CollectionEntry } from "astro:content";
+import type { SeoProps } from "@/types.ts";
+import { blogBejegyzesek, blogKep, type Bejegyzes } from "@/utils/bcm.ts";
+import { OLDALAK, type OldalKulcs } from "@/utils/oldalak.ts";
+
+export type Webhely = CollectionEntry<"webhely">["data"];
+
+export async function webhely(): Promise<Webhely> {
+  const entry = await getEntry("webhely", "index");
+  if (!entry) throw new Error("Hiányzik: src/content/webhely/index.json");
+  return entry.data;
+}
+
+async function oldalSeo(kulcs: OldalKulcs) {
+  const entry = await getEntry(kulcs as "fooldal", "index");
+  if (!entry) throw new Error(`Hiányzik: a(z) „${kulcs}” oldal singletonja (src/content/…/index).`);
+  return entry.data.seo;
+}
+
+/* Share images: one key per image, served by src/pages/megosztas/[kulcs].jpg.ts as a
+   1200 × 630 crop. The same map decides which pages have their own image. */
+
+let kepek: Promise<Map<string, ImageMetadata>> | undefined;
+
+export function megosztasiKepek() {
+  kepek ??= (async () => {
+    const m = new Map<string, ImageMetadata>();
+    m.set("alap", (await webhely()).megosztasiKep);
+    for (const { kulcs, mappa } of OLDALAK) {
+      const kep = (await oldalSeo(kulcs)).kep;
+      if (kep) m.set(mappa, kep);
+    }
+    for (const b of await blogBejegyzesek()) {
+      const kep = b.data.seo.kep ?? blogKep(b);
+      if (kep) m.set(`blog-${b.id}`, kep);
+    }
+    for (const o of await getCollection("oldalak")) {
+      if (o.data.seo.kep) m.set(`szabalyzat-${o.id}`, o.data.seo.kep);
+    }
+    return m;
+  })();
+  return kepek;
+}
+
+export const megosztasUrl = (kulcs: string) => `/megosztas/${kulcs}.jpg`;
+
+async function kepUrl(kulcs: string) {
+  return (await megosztasiKepek()).has(kulcs) ? megosztasUrl(kulcs) : undefined;
+}
+
+/** A page singleton's metadata: `<Layout {...await oldalMeta("arakOldal")}>`. */
+export async function oldalMeta(kulcs: OldalKulcs): Promise<SeoProps> {
+  const seo = await oldalSeo(kulcs);
+  const mappa = OLDALAK.find((o) => o.kulcs === kulcs)!.mappa;
+  return {
+    title: seo.cim,
+    description: seo.leiras,
+    image: await kepUrl(mappa),
+    noindex: seo.noindex || undefined,
+  };
+}
+
+/** A blog post: its title, excerpt and image, unless the `seo` group overrides them. */
+export async function blogMeta(b: Bejegyzes): Promise<SeoProps> {
+  return {
+    title: b.data.seo.cim ?? b.data.cim,
+    description: b.data.seo.leiras ?? b.data.kivonat,
+    image: await kepUrl(`blog-${b.id}`),
+    type: "article",
+  };
+}
+
+/** A rule book (`oldalak`): its title and description, unless `seo` overrides them. */
+export async function szabalyzatMeta(o: CollectionEntry<"oldalak">): Promise<SeoProps> {
+  return {
+    title: o.data.seo.cim ?? o.data.cim,
+    description: o.data.seo.leiras ?? o.data.leiras,
+    image: await kepUrl(`szabalyzat-${o.id}`),
+  };
+}

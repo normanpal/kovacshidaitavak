@@ -1,4 +1,5 @@
 ---
+import { oldalMeta } from "@/utils/meta.ts";
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
 import OldalFejlec from "@/components/content/OldalFejlec.astro";
@@ -8,10 +9,7 @@ import Nevezes from "@/components/content/Nevezes.astro";
 import VersenyEredmenyek from "@/components/content/VersenyEredmenyek.astro";
 ---
 
-<Layout
-  title="Versenyek"
-  description="A BCM Kovácshida versenynaptára: bojlis találkozók, 24 órás és éjszakai versenyek, pergetőverseny – nevezés és eredmények egy helyen."
->
+<Layout {...await oldalMeta("versenyekOldal")}>
   <Section paddingBottom="small" aria-label="Versenyek">
     <OldalFejlec
       cimke="Versenyek"

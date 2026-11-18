@@ -8,7 +8,10 @@
   "terkepUrl": "https://www.google.com/maps/dir/?api=1&destination=Kov%C3%A1cshida%2C%20horg%C3%A1szt%C3%B3",
   "adoszam": "19944544-1-02",
   "fizetes": "Bankkártya · OTP SZÉP-kártya",
-  "facebook": "https://www.facebook.com/KovacshidaitavakHuhorgaszto",
+  "koordinata": {
+    "szelesseg": null,
+    "hosszusag": null
+  },
   "tagfelveteliDij": 195000,
   "kulsosSor": "Tagság nélkül: „külsős” egységes állami horgászokmány 12 600 Ft + pártoló éves tagdíj 5 000 Ft = 17 600 Ft.",
   "arakFrissitve": "2026-11-15",

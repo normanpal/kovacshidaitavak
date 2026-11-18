@@ -1,11 +1,11 @@
 ---
 import type { GetStaticPaths } from "astro";
 import { render } from "astro:content";
-import { getImage } from "astro:assets";
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
 import BlogBejegyzes from "@/components/content/BlogBejegyzes.astro";
-import { blogBejegyzesek, blogKep, type Bejegyzes } from "@/utils/bcm.ts";
+import { blogBejegyzesek, type Bejegyzes } from "@/utils/bcm.ts";
+import { blogMeta } from "@/utils/meta.ts";
 
 // /blog/<slug> – one page a post.
 export const getStaticPaths = (async () =>
@@ -14,14 +14,12 @@ export const getStaticPaths = (async () =>
 const { b } = Astro.props as { b: Bejegyzes };
 const { Content } = await render(b);
 
-// Share image: the cover, else the gallery's first photo, else the site default.
-const kep = blogKep(b);
-const megosztas = kep
-  ? (await getImage({ src: kep, width: 1200, height: 630, fit: "cover", format: "jpg" })).src
-  : undefined;
+// Title, excerpt and share image (the cover, else the gallery's first photo, else the
+// site default – a 1200 × 630 crop above the middle), unless `seo` overrides them.
+const meta = await blogMeta(b);
 ---
 
-<Layout title={b.data.cim} description={b.data.kivonat} image={megosztas} type="article">
+<Layout {...meta}>
   <Section aria-label={b.data.cim}>
     <BlogBejegyzes b={b}>
       <Content />

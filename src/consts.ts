@@ -1,8 +1,5 @@
-/** Site name. Appended to every page title and used as `og:site_name`. */
-export const SITE_NAME = "BCM Kovácshida Horgásztavak";
-/** Fallback meta description for pages that don't set their own. */
-export const SITE_DESCRIPTION =
-  "Napijegyes horgásztavak és szállás Kovácshidán. Három tó, nagy halak, rendezett part, korrekt ár – a BCM Kovácshida Horgászegyesület tavai 1977 óta.";
+// The site name, default description and share image are in the CMS („Webhely”
+// singleton, src/content/webhely/) – src/utils/meta.ts.
 /** Canonical origin. Resolves canonical URLs, social images, and the sitemap. */
 export const SITE_URL = "https://www.kovacshidaitavak.hu";
 /** BCP 47 locale tag used to format dates and numbers. */

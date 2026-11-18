@@ -1,4 +1,4 @@
-import { defineCollection, reference } from "astro:content";
+import { defineCollection, reference, type ImageFunction } from "astro:content";
 import { glob } from "astro/loaders";
 import { z } from "astro/zod";
 
@@ -24,6 +24,44 @@ const datumIdo = dateLike(
 const honapNap = z.string().regex(/^\d{2}-\d{2}$/, "Hónap és nap: HH-NN");
 const ora = z.string().regex(/^\d{2}:\d{2}$/, "Idő: ÓÓ:PP");
 
+// A Keystatic az üres szövegmezőt ""-ként, az üres képmezőt null-ként menti: nincs megadva.
+const nincs = (value: unknown) => (value === "" || value === null ? undefined : value);
+const szovegOpt = z.preprocess(nincs, z.string().optional());
+
+/** „Keresők és megosztás” (keystatic.config.tsx: seoMezok). Minden mező opcionális. */
+const seo = (image: ImageFunction) =>
+  z
+    .object({
+      cim: szovegOpt,
+      leiras: szovegOpt,
+      kep: z.preprocess(nincs, image().optional()),
+      noindex: z.boolean().default(false),
+    })
+    .default({ noindex: false });
+
+const webhely = defineCollection({
+  loader: glob({ pattern: "index.json", base: "./src/content/webhely" }),
+  schema: ({ image }) =>
+    z.object({
+      nev: z.string(),
+      egyesuletNeve: z.string(),
+      alapitasEve: z.number().int(),
+      szlogen: z.string(),
+      leiras: z.string(),
+      megosztasiKep: image(),
+      facebook: z.preprocess(nincs, z.string().url().optional()),
+      instagram: z.preprocess(nincs, z.string().url().optional()),
+      labjegyzet: szovegOpt,
+    }),
+});
+
+/** Egy oldal saját singletonja (src/content/<mappa>/index.json). A 4. körben bővül. */
+const oldalSingleton = (mappa: string) =>
+  defineCollection({
+    loader: glob({ pattern: "index.json", base: `./src/content/${mappa}` }),
+    schema: ({ image }) => z.object({ seo: seo(image) }),
+  });
+
 const beallitasok = defineCollection({
   loader: glob({ pattern: "*.json", base: "./src/content/beallitasok" }),
   schema: z.object({
@@ -36,8 +74,13 @@ const beallitasok = defineCollection({
     terkepUrl: z.string().url(),
     adoszam: z.string(),
     fizetes: z.string(),
-    facebook: z.string().url().optional(),
-    instagram: z.string().url().optional(),
+    // A Keystatic az üres számmezőt null-ként írja. Csak a két érték együtt számít.
+    koordinata: z
+      .object({
+        szelesseg: z.number().min(-90).max(90).nullable().optional(),
+        hosszusag: z.number().min(-180).max(180).nullable().optional(),
+      })
+      .optional(),
     tagfelveteliDij: z.number().int().nonnegative(),
     kulsosSor: z.string().optional(),
     // Az Árak oldalon: „Minden ár bruttó. Frissítve: [dátum].”
@@ -151,6 +194,7 @@ const szallas = defineCollection({
       }),
       satrazas: z.object({ bevezeto: z.string(), feltetelek: z.array(z.string()).default([]) }),
       lakokocsi: z.object({ bevezeto: z.string(), feltetelek: z.array(z.string()).default([]) }),
+      seo: seo(image),
     }),
 });
 
@@ -171,6 +215,7 @@ const tavak = defineCollection({
       ejszakaPartrol: z.string().optional(),
       ejszakaCsonakbol: z.string().optional(),
       fotok: z.array(image()).optional(),
+      seo: seo(image),
     }),
 });
 
@@ -257,6 +302,7 @@ const blog = defineCollection({
         .array(z.object({ kep: image(), felirat: z.string().optional() }))
         .optional(),
       regiUrl: z.string().optional(),
+      seo: seo(image),
     }),
 });
 
@@ -272,15 +318,24 @@ const gyik = defineCollection({
 
 const oldalak = defineCollection({
   loader: glob({ pattern: "*.md", base: "./src/content/oldalak" }),
-  schema: z.object({
-    cim: z.string(),
-    leiras: z.string(),
-    // A szabályzat-oldalakon „Hatályos: …”. Üresen: narancs „[dátum pontosítandó]”.
-    modositva: datum.optional(),
-  }),
+  schema: ({ image }) =>
+    z.object({
+      cim: z.string(),
+      leiras: z.string(),
+      // A szabályzat-oldalakon „Hatályos: …”. Üresen: narancs „[dátum pontosítandó]”.
+      modositva: datum.optional(),
+      seo: seo(image),
+    }),
 });
 
 export const collections = {
+  webhely,
+  fooldal: oldalSingleton("fooldal"),
+  arakOldal: oldalSingleton("arak-oldal"),
+  telepitesekOldal: oldalSingleton("telepitesek-oldal"),
+  versenyekOldal: oldalSingleton("versenyek-oldal"),
+  blogOldal: oldalSingleton("blog-oldal"),
+  nemTalalhato: oldalSingleton("nem-talalhato"),
   beallitasok,
   arlista,
   foglalasok,

@@ -5,6 +5,7 @@ import logo from "@/assets/logo/bcm-felirat.svg";
 import K4 from "@/assets/graphics/k4-savos-sarok.svg";
 import NyitvaJelzes from "@/components/global/NyitvaJelzes.astro";
 import { beallitasok, telHref, szezonIdo, most } from "@/utils/bcm.ts";
+import { webhely } from "@/utils/meta.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -14,6 +15,8 @@ interface Props {
 const { render = true } = Astro.props;
 
 const beall = await beallitasok();
+// Facebook and Instagram: the „Webhely” singleton (one place for the social links).
+const site = await webhely();
 const tel = telHref(beall.telefon);
 const ev = most().datum.y;
 
@@ -72,11 +75,11 @@ const oszlopok = [
             <li><a class="footer_link" href={`mailto:${beall.email}`}>{beall.email}</a></li>
             <li>{beall.cim}</li>
             <li><a class="footer_link" href={beall.terkepUrl} rel="noopener">Útvonaltervezés <span class="arrow" aria-hidden="true">→</span></a></li>
-            {beall.facebook && (
-              <li><a class="footer_link" href={beall.facebook} rel="noopener">Facebook <span class="arrow" aria-hidden="true">→</span></a></li>
+            {site.facebook && (
+              <li><a class="footer_link" href={site.facebook} rel="noopener">Facebook <span class="arrow" aria-hidden="true">→</span></a></li>
             )}
-            {beall.instagram && (
-              <li><a class="footer_link" href={beall.instagram} rel="noopener">Instagram <span class="arrow" aria-hidden="true">→</span></a></li>
+            {site.instagram && (
+              <li><a class="footer_link" href={site.instagram} rel="noopener">Instagram <span class="arrow" aria-hidden="true">→</span></a></li>
             )}
             <li><a class="footer_link" href="/egyesulet">Egyesület és vezetőség <span class="arrow" aria-hidden="true">→</span></a></li>
           </ul>

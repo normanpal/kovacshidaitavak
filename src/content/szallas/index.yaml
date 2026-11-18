@@ -36,3 +36,9 @@ lakokocsi:
   feltetelek:
     - '[Helykitöltő: áramvételezés díja, csatlakozó típusa.]'
     - '[Helykitöltő: hová állhatsz be.]'
+seo:
+  cim: Szállás
+  leiras: >-
+    Vendégház saját horgászhellyel, sátrazás és lakókocsi árammal a kovácshidai
+    horgásztavak partján – foglaltsági naptár, árak, foglalás telefonon.
+  noindex: false

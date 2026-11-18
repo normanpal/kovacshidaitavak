@@ -1,4 +1,6 @@
 ---
+import { oldalMeta } from "@/utils/meta.ts";
+import JsonLd from "@/components/utility/JsonLd.astro";
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
 import HeroMain from "@/components/section/HeroMain.astro";
@@ -11,7 +13,9 @@ import BlogFo from "@/components/content/BlogFo.astro";
 import Tamogatas from "@/components/content/Tamogatas.astro";
 ---
 
-<Layout description="Napijegyes horgásztavak és szállás Kovácshidán. Három tó, nagy halak, rendezett part, korrekt ár – 1977 óta.">
+<Layout {...await oldalMeta("fooldal")}>
+  <JsonLd slot="head" />
+
   {/* 01 Hero */}
   <HeroMain video="/video/bcm_hero.mp4" poster="/video/bcm_hero.jpg" caption="A horgásztavak madártávlatból" />
 

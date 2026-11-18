@@ -2,6 +2,7 @@
 import { getEntry } from "astro:content";
 import Button from "@/components/Button.astro";
 import Eyebrow from "@/components/typography/Eyebrow.astro";
+import { webhely } from "@/utils/meta.ts";
 import {
   beallitasok,
   telHref,
@@ -41,6 +42,7 @@ const {
 
 const ma = most();
 const beall = await beallitasok();
+const { facebook } = await webhely();
 const osszes = await versenyek();
 const jovo = osszes.filter((v) => versenyAllapot(v, ma) !== "lezart");
 const kovetkezo = jovo[0];
@@ -203,7 +205,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       <p>A {lezartEv + 1}-es versenynaptár hamarosan megjelenik. Addig is napijeggyel várunk a parton.</p>
       <div class="versenynaptar_actions">
         <Button element="link" href="/versenyek">Eredmények {lezartEv}</Button>
-        {beall.facebook && <Button element="link" href={beall.facebook} emphasis="secondary">Facebook</Button>}
+        {facebook && <Button element="link" href={facebook} emphasis="secondary">Facebook</Button>}
       </div>
     </div>
     {statok.length > 0 && (

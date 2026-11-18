@@ -1,7 +1,7 @@
 ---
 import Icon from "@/components/media/Icon.astro";
 import logo from "@/assets/logo/bcm-felirat.svg";
-import { SITE_NAME } from "@/consts.ts";
+import { webhely } from "@/utils/meta.ts";
 import {
   beallitasok,
   telHref,
@@ -23,6 +23,7 @@ interface Props {
 const { render = true } = Astro.props;
 
 const beall = await beallitasok();
+const site = await webhely();
 const tel = telHref(beall.telefon);
 const napijegy = await napijegyTol();
 // The 24-hour price in the mega menu preview: src/content/arlista/24-oras-sportjegy.yaml.
@@ -131,7 +132,7 @@ const csoportok = (items: Sub[]) =>
 
     <div class="nav_bar">
       <div class="nav_bar_inner">
-        <a class="nav_logo" href="/" aria-label={`${SITE_NAME} – főoldal`}>
+        <a class="nav_logo" href="/" aria-label={`${site.nev} – főoldal`}>
           <Icon src={logo} variant="full-width" />
         </a>
         <button

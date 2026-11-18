@@ -1,4 +1,5 @@
 ---
+import { oldalMeta } from "@/utils/meta.ts";
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
 import OldalFejlec from "@/components/content/OldalFejlec.astro";
@@ -7,10 +8,7 @@ import FotoSav from "@/components/content/FotoSav.astro";
 import TelepitesArchivum from "@/components/content/TelepitesArchivum.astro";
 ---
 
-<Layout
-  title="Telepítések"
-  description="Minden telepítés egy helyen: mikor, melyik tóba, mennyit és milyen halat telepített a BCM a kovácshidai tavakba."
->
+<Layout {...await oldalMeta("telepitesekOldal")}>
   <Section paddingBottom="small" aria-label="Telepítések">
     <OldalFejlec
       cimke="Horgászat · Telepítések"
