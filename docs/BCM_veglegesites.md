@@ -50,15 +50,17 @@ Javítások 50–51 (sürgős: feltöltött fotók, helykitöltők), 44–49, 36
 - Meghívó a Keystatic Cloudba (Norman).
 
 ## Körök (Claude Code) – javasolt sorrend
-1. **50–51** (fotók, helykitöltők) – sürgős. `BlogFo`, `TelepitesekFo` (a `foto` → a kapcsolt bejegyzés `blogKep()`-e → kép nélkül), `SzallasVendeghaz` (üres `fotok`: a galéria a „Mind a N fotó” linkkel együtt elmarad), közös képfókusz (51). **Nav megamenü előnézet:** kikerül, ha a Figma `951:281`-ben nincs kép (ha van, előbb szólni Normannak).
+1. **50–51** (fotók, helykitöltők) – sürgős. `BlogFo`, `TelepitesekFo` (a `foto` → a kapcsolt bejegyzés `blogKep()`-e → kép nélkül), `SzallasVendeghaz` (üres `fotok`: a galéria a „Mind a N fotó” linkkel együtt elmarad), közös képfókusz (51). – kész (`7f9e6f4`).
+   - **Nav megamenü előnézet (Norman, 2026. 11. 18., Figma `951:281`):** a v2-ben van előnézeti kép (jobb hasáb, 417 × 308, alatta élő képaláírás) – **marad, új képmező nélkül**, a meglévő forrásokból: Jegyek és árak → az Árak oldal fotósávjának képe (4. kör, Árak-singleton) · Telepítések → a legutóbbi telepítés fotója (számolt, mint a `TelepitesekFo`-ban: `foto` → a kapcsolt bejegyzés `blogKep()`-e) · Tavak → a `tavakOldal` légifotója (Tavak kör). Ha nincs kép: az előnézet üres, **szürke doboz nélkül**, és a panel mérete nem ugrik (a képhely megtartja a 417 × 308-as arányát). A Szabályzatok sorhoz (Horgászrend, Házirend, Alapszabály) a Figmában nincs saját kép – rámutatáskor az előnézet nem vált. Építés: a 4. körben (Árak és Telepítések), a Tavak a Tavak körében egészül ki.
 2. **Felmérés: beégetett tartalom és meta** (3. és 2. pont) – csak lista + javaslat, építés nélkül.
 3. **Webhely + SEO** (2. pont): singleton, `seo` objektumok, Layout/BaseHead, JSON-LD.
 4. **Oldal-singletonok** a meglévő oldalakra (3. pont), oldalanként, szövegváltozás nélkül. Képmezők (Norman döntése, 2026. 11. 18., az 50. javításból):
    - **`FotoSav`** (Árak, Szállás, Telepítések, Versenyek – 7 helyen): kép + képaláírás mező az adott oldal singletonjában; üresen a sáv elmarad.
    - **`SzallasFo`** (főoldali görgető): új lista a szállás-singletonban (kép + felirat), **nem** a `vendeghaz.fotok`.
    - **`HeroMain`**: a videó és a poster cserélhető a főoldal-singletonban; a helykitöltő (videó nélkül) marad.
+   - **Nav megamenü előnézet:** Jegyek és árak → az Árak fotósávjának képe, Telepítések → a legutóbbi telepítés fotója; üresen nincs szürke doboz, a panel nem ugrik (lásd az 1. kört).
 5. **Új oldalak:** Tavak → Kapcsolat → GYIK → Egyesület → Adatvédelem, Impresszum, 404 – mindegyik eleve CMS-ből, `seo`-val.
-   - **Tavak körében:** a főoldali `TavakFo` drónfotója a `tavakOldal` légifotójából jön (közös forrás a `/tavak`-kal); üresen elmarad.
+   - **Tavak körében:** a főoldali `TavakFo` drónfotója a `tavakOldal` légifotójából jön (közös forrás a `/tavak`-kal); üresen elmarad. Ugyanez a kép a Nav megamenü „Tavak” előnézete.
    - **Kapcsolat körében:** a főoldali `CtaMain` térképe a `beallitasok.terkepKep`-ből (ugyanaz, mint a Kapcsolat oldalon); üresen elmarad.
 6. **44–49**, **36, 37, 40**, végül **30–35** (Lumos-takarítás).
 7. **Titkári útmutató** + végső ellenőrzés: minden oldal 375, 768, 1440 px; térköz-ellenőrző; `astro check`; build; sitemap; a „nincs beégetett tartalom” ellenőrzése (keresés a komponensekben magyar szöveg-literálokra a felület-szövegek kivételével).
