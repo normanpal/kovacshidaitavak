@@ -43,7 +43,7 @@ Minden oldalnak legyen egy singletonja a saját fejlécével, szakaszszövegeive
 - **Impresszum:** a CMS-ből; a „Szolgáltatók” blokk: **MediaCenter** – e-mail-tárhely, domain · **Cloudflare, Inc.** – tárhely, közzététel · **GitHub, Inc.** – forráskód, fejlesztés (cím, elérhetőség a CMS-ből). Figma `995:467` (desktop), `996:411` (mobil).
 
 ## 5. Ami még vár (állapotdoksi)
-Javítások 50–51 (sürgős: feltöltött fotók, helykitöltők), 44–49, 36 (Keystatic magyarul), 37 (görgetők billentyűzettel), 40 (egy közös lightbox), 30–35 (Lumos-takarítás), a Figma átigazítása a 41-es térközhöz (ez a claude.ai-ban).
+Javítások 50–51 (sürgős: feltöltött fotók, helykitöltők), 44–49, 36 (Keystatic magyarul), 37 (görgetők billentyűzettel), 40 (egy közös lightbox), 30–35 (Lumos-takarítás). ~~A Figma átigazítása a 41-es térközhöz~~ – ellenőrizve (2026. 11. 18.): a Figma mind a 33 oldalkeretén (főoldal, Árak, Szabályzat, Telepítések, Versenyek, megamenü, Szállás, Blog, Tavak, Kapcsolat, Egyesület, GYIK, Adatvédelem, Impresszum, 404; desktop és mobil) minden címke → cím pár látható rése ≥ a cím saját sorköze (1lh − 1cap), változtatás nem kellett. A Figma rései a kód minimumánál általában nagyobbak (pl. H2 előtt ~29 px a minimum ~22 helyett); a kód a közös szabállyal a minimumot adja.
 
 ## 6. Átadás a titkárnak
 - `docs/BCM_titkari_utmutato.md`: belépés a Keystatic Cloudba; mit hol talál (Webhely, Beállítások, Oldalak, gyűjtemények); képek és megosztási kép cseréje; mentés („ha a Mentés gomb aktív, még nincs mentve”), mikor frissül az oldal; a tisztázandók listája (`BCM_tisztazando.md`).
