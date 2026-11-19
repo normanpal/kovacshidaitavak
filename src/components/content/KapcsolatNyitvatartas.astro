@@ -1,0 +1,82 @@
+---
+import SzezonTabla from "@/components/content/SzezonTabla.astro";
+import { oldal } from "@/utils/meta.ts";
+import { nemTor } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+const lap = await oldal("kapcsolatOldal");
+---
+
+{/*
+  /kapcsolat, opening hours: text and the full season table
+  (docs/BCM_kapcsolat_egyesulet_gyik.md, Figma 990:309, mobile 990:475; 31.: moved from the page).
+*/}
+{render && (
+  <div class:list={["kapcsolat-nyitva", className]} id="nyitvatartas">
+    <div class="kapcsolat-nyitva_szoveg">
+      <p class="text-style-eyebrow">{lap.nyitvatartas.cimke}</p>
+      <h2 class="text-style-h2">{nemTor(lap.nyitvatartas.cim)}</h2>
+      {lap.nyitvatartas.szoveg && <p class="kapcsolat_bevezeto">{lap.nyitvatartas.szoveg}</p>}
+    </div>
+    <SzezonTabla valtozat="teljes" class="kapcsolat-nyitva_tabla" />
+    {lap.nyitvatartas.linkSzoveg && lap.nyitvatartas.link && (
+      <a class="kapcsolat-nyitva_link link text-style-ui" href={lap.nyitvatartas.link}>
+        {lap.nyitvatartas.linkSzoveg} <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    )}
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    /* Title → text: the shared title gap (29.). */
+    .kapcsolat_bevezeto {
+      margin-top: var(--title-gap);
+    }
+
+    /* Nyitvatartás: text and link in columns 1–4, the season table in 6–12. */
+    .kapcsolat-nyitva {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      scroll-margin-top: var(--nav-height);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        grid-template-rows: auto 1fr;
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .kapcsolat-nyitva_szoveg {
+      @media (width >= 64rem) {
+        grid-column: 1 / span 4;
+      }
+    }
+
+    .kapcsolat-nyitva_tabla {
+      margin-top: var(--space-6);
+      @media (width >= 64rem) {
+        grid-column: 6 / -1;
+        grid-row: 1 / span 2;
+        margin-top: 0;
+      }
+    }
+
+    .kapcsolat-nyitva_link {
+      justify-self: start;
+      margin-top: var(--space-5);
+      @media (width >= 64rem) {
+        grid-column: 1 / span 4;
+        grid-row: 2;
+        align-self: start;
+      }
+    }
+  }
+</style>

@@ -1,0 +1,133 @@
+---
+import { getCollection } from "astro:content";
+import { egyesulet } from "@/utils/meta.ts";
+import { beallitasok } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+const [{ lap }, beall, szabalyzatok] = await Promise.all([egyesulet(), beallitasok(), getCollection("oldalak")]);
+
+// Documents: the three rule books in the Figma order, then the tax 1% and the Impresszum.
+const DOK_SORREND = ["alapszabaly", "horgaszrend", "hazirend"];
+const dokumentumok = DOK_SORREND.map((id) => szabalyzatok.find((o) => o.id === id)).filter((o) => o !== undefined);
+---
+
+{/*
+  /egyesulet, documents: the rule books, the tax 1% (copy button) and the Impresszum
+  (docs/BCM_kapcsolat_egyesulet_gyik.md, Figma 991:308, mobile 991:507; 31.: moved from the page).
+*/}
+{render && (
+  <div class:list={["egyesulet-dok", className]}>
+    <h2 class="egyesulet-dok_cim text-style-eyebrow">{lap.dokumentumok.cimke}</h2>
+    <ul class="egyesulet-dok_lista" role="list">
+      {dokumentumok.map((o) => (
+        <li class="egyesulet-dok_sor">
+          <h3 class="egyesulet-dok_nev text-style-h4">{o.data.cim}</h3>
+          <p class="egyesulet-dok_leiras text-style-small">{o.data.leiras}</p>
+          <a class="egyesulet-dok_tett link text-style-ui" href={`/${o.id}`}>
+            Elolvasom <span class="arrow" aria-hidden="true">→</span><span class="sr-only"> – {o.data.cim}</span>
+          </a>
+        </li>
+      ))}
+      <li class="egyesulet-dok_sor">
+        <h3 class="egyesulet-dok_nev text-style-h4">
+          {lap.dokumentumok.egySzazalek}<span class="egyesulet-dok_mobil tabular-nums"> · {beall.adoszam}</span>
+        </h3>
+        <p class="egyesulet-dok_leiras text-style-small tabular-nums">Adószám: {beall.adoszam}</p>
+        <div class="egyesulet-dok_tett">
+          <button type="button" class="egyesulet-dok_masol szoveges-gomb link text-style-ui" data-copy={beall.adoszam}>
+            Adószám másolása
+          </button>
+          <p class="sr-only" role="status" data-copy-status></p>
+        </div>
+      </li>
+      <li class="egyesulet-dok_sor">
+        <h3 class="egyesulet-dok_nev text-style-h4">Impresszum</h3>
+        {lap.dokumentumok.impresszumLeiras && (
+          <p class="egyesulet-dok_leiras text-style-small">{lap.dokumentumok.impresszumLeiras}</p>
+        )}
+        <a class="egyesulet-dok_tett link text-style-ui" href="/impresszum">
+          Megnézem <span class="arrow" aria-hidden="true">→</span><span class="sr-only"> – Impresszum</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+)}
+
+<script>
+  import "@/scripts/masolas.ts";
+</script>
+
+<style is:global>
+  @layer components {
+    /* Dokumentumok és adatok: under a line; the label in 1–3, the rows in 4–12
+       (name | description | action). Mobile: name, then the action. */
+    .egyesulet-dok {
+      width: 100%;
+      display: grid;
+      row-gap: var(--space-5);
+      padding-top: var(--space-6);
+      border-top: var(--border-width) solid currentcolor;
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        align-items: start;
+      }
+    }
+
+    .egyesulet-dok_cim {
+      color: var(--text-2);
+      @media (width >= 64rem) {
+        grid-column: 1 / span 3;
+      }
+    }
+
+    .egyesulet-dok_lista {
+      @media (width >= 64rem) {
+        grid-column: 4 / -1;
+      }
+    }
+
+    .egyesulet-dok_sor {
+      display: grid;
+      row-gap: var(--space-4);
+      padding-block: var(--space-5);
+      border-bottom: var(--border-width) solid var(--border);
+      &:first-child {
+        padding-top: 0;
+      }
+      @media (width >= 48rem) {
+        grid-template-columns: 3fr 4fr 2fr;
+        column-gap: var(--site-gutter);
+        align-items: baseline;
+      }
+    }
+
+    .egyesulet-dok_leiras {
+      color: var(--text-2);
+      @media (width < 48rem) {
+        display: none;
+      }
+    }
+
+    .egyesulet-dok_mobil {
+      @media (width >= 48rem) {
+        display: none;
+      }
+    }
+
+    .egyesulet-dok_tett {
+      justify-self: start;
+      @media (width >= 48rem) {
+        justify-self: end;
+        text-align: end;
+      }
+    }
+  }
+</style>

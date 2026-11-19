@@ -1,0 +1,103 @@
+---
+import Button from "@/components/Button.astro";
+import NyitvaJelzes from "@/components/global/NyitvaJelzes.astro";
+import { oldal } from "@/utils/meta.ts";
+import { beallitasok, telHref, nemTor } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+const [lap, beall] = await Promise.all([oldal("gyikOldal"), beallitasok()]);
+---
+
+{/*
+  /gyik, „Kérdésed maradt?” (Oldalak → GYIK; phone, e-mail: Elérhetőség és nyitvatartás;
+  31.: moved from the page).
+*/}
+{render && (
+  <div class:list={["gyik-maradt", className]}>
+    <div class="gyik-maradt_cim">
+      <p class="text-style-eyebrow">{lap.kerdesedMaradt.cimke}</p>
+      <h2 class="text-style-h2">{nemTor(lap.kerdesedMaradt.cim)}</h2>
+    </div>
+    <div class="gyik-maradt_elerheto">
+      <a class="gyik-maradt_telefon text-style-h2 tabular-nums" href={telHref(beall.telefon)}>{beall.telefon}</a>
+      <NyitvaJelzes class="gyik-maradt_nyitva text-style-eyebrow" />
+      <div class="gyik-maradt_sor">
+        <Button element="link" href={telHref(beall.telefon)} class="gyik-maradt_gomb">Hívás</Button>
+        <a class="gyik-maradt_email link text-style-ui" href={`mailto:${beall.email}`}>vagy írj: {beall.email}</a>
+      </div>
+    </div>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    /* Kérdésed maradt? – under a line; title left, phone and buttons right from 64rem. */
+    .gyik-maradt {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-6);
+      padding-top: var(--space-8);
+      border-top: var(--border-width) solid var(--border);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .gyik-maradt_cim {
+      @media (width >= 64rem) {
+        grid-column: 1 / span 6;
+      }
+    }
+
+    .gyik-maradt_elerheto {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      @media (width >= 64rem) {
+        grid-column: 7 / -1;
+      }
+    }
+
+    .gyik-maradt_telefon {
+      text-decoration: none;
+      white-space: nowrap;
+      @media (width < 64rem) {
+        font-size: var(--h3);
+        line-height: var(--h3-line-height);
+      }
+    }
+
+    .gyik-maradt_nyitva {
+      margin-top: var(--space-4);
+    }
+
+    .gyik-maradt_sor {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      gap: var(--space-5);
+      margin-top: var(--space-6);
+      @media (width >= 64rem) {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .gyik-maradt_gomb {
+      @media (width < 48rem) {
+        width: 100%;
+      }
+    }
+  }
+</style>

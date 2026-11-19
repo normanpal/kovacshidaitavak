@@ -1,0 +1,64 @@
+---
+import Button from "@/components/Button.astro";
+import Foglaltsag from "@/components/content/Foglaltsag.astro";
+import { beallitasok, szallasOldal, telHref } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+// The "Hívás" button takes the number from the same CMS field as the rest of the site.
+const { telefon } = await beallitasok();
+const { foglaltsag } = await szallasOldal();
+---
+
+{/* Szállás page: the guesthouse calendar under a strong line, the call row under it (31.: moved from the page). */}
+{render && (
+  <div class:list={["szallas-foglaltsag", className]}>
+    <Foglaltsag cimke={foglaltsag.cimke} cim={foglaltsag.cim} />
+    <div class="szallas-hivas">
+      <p class="text-style-h4">{foglaltsag.hivasSzoveg}</p>
+      <Button element="link" href={telHref(telefon)} class="szallas-hivas_gomb">Hívás: {telefon}</Button>
+    </div>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    /* The calendar under a strong line (design), the call row under the legend. */
+    .szallas-foglaltsag {
+      width: 100%;
+      padding-top: var(--space-8);
+      border-top: var(--border-width) solid currentcolor;
+    }
+
+    .szallas-hivas {
+      display: grid;
+      row-gap: var(--space-5);
+      margin-top: var(--space-8);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        align-items: center;
+        > p {
+          grid-column: 1 / span 7;
+        }
+        > .szallas-hivas_gomb {
+          grid-column: 9 / -1;
+          justify-self: start;
+        }
+      }
+    }
+
+    /* Full width on mobile (design). */
+    .szallas-hivas_gomb {
+      @media (width < 64rem) {
+        width: 100%;
+      }
+    }
+  }
+</style>

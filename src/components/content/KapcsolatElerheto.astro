@@ -1,0 +1,219 @@
+---
+import Button from "@/components/Button.astro";
+import NyitvaJelzes from "@/components/global/NyitvaJelzes.astro";
+import { oldal, webhely } from "@/utils/meta.ts";
+import { beallitasok, telHref, megkozelites } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+const [lap, beall, site] = await Promise.all([oldal("kapcsolatOldal"), beallitasok(), webhely()]);
+---
+
+{/*
+  /kapcsolat, the three contact cells: halőrház, e-mail, address (Elérhetőség és nyitvatartás;
+  Facebook: Webhely)
+  (docs/BCM_kapcsolat_egyesulet_gyik.md, Figma 990:309, mobile 990:475; 31.: moved from the page).
+*/}
+{render && (
+  <div class:list={["kapcsolat-elerheto", className]}>
+    <ul class="kapcsolat-elerheto_cellak" role="list">
+      <li class="kapcsolat-elerheto_cella">
+        <p class="kapcsolat-elerheto_cimke text-style-eyebrow">Halőrház</p>
+        <div class="kapcsolat-elerheto_tartalom">
+          <a class="kapcsolat-elerheto_telefon text-style-h2 tabular-nums cimke-utan" href={telHref(beall.telefon)}>
+            {beall.telefon}
+          </a>
+          <NyitvaJelzes class="kapcsolat-elerheto_nyitva text-style-eyebrow" />
+          <Button element="link" href={telHref(beall.telefon)} class="kapcsolat-elerheto_gomb">Hívás</Button>
+        </div>
+      </li>
+      <li class="kapcsolat-elerheto_cella">
+        <p class="kapcsolat-elerheto_cimke text-style-eyebrow">E-mail</p>
+        <div class="kapcsolat-elerheto_tartalom">
+          <a class="kapcsolat-elerheto_ertek text-style-h4 cimke-utan" href={`mailto:${beall.email}`}>{beall.email}</a>
+          {lap.elerhetosegek.emailSzoveg && (
+            <p class="kapcsolat-elerheto_szoveg">{lap.elerhetosegek.emailSzoveg}</p>
+          )}
+          <a class="kapcsolat-elerheto_link link text-style-ui" href={`mailto:${beall.email}`}>
+            Írj e-mailt <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </li>
+      <li class="kapcsolat-elerheto_cella">
+        <p class="kapcsolat-elerheto_cimke text-style-eyebrow">Cím</p>
+        <div class="kapcsolat-elerheto_tartalom">
+          <p class="kapcsolat-elerheto_ertek text-style-h4 cimke-utan">{beall.cim}</p>
+          <p class="kapcsolat-elerheto_szoveg">{await megkozelites()}</p>
+          <a class="kapcsolat-elerheto_link link text-style-ui" href={beall.terkepUrl} rel="noopener">
+            Útvonaltervezés <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </div>
+      </li>
+    </ul>
+    {site.facebook && lap.elerhetosegek.facebookSzoveg && (
+      <a class="kapcsolat-elerheto_facebook link text-style-ui" href={site.facebook} rel="noopener">
+        {lap.elerhetosegek.facebookSzoveg} <span class="arrow" aria-hidden="true">→</span>
+      </a>
+    )}
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    /* Elérhetőségek: three cells with vertical lines from 64rem, one under the other below. */
+    .kapcsolat-elerheto {
+      width: 100%;
+    }
+
+    .kapcsolat-elerheto_cellak {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      border-bottom: var(--border-width) solid var(--border);
+      @media (width >= 64rem) {
+        position: relative;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-rows: auto auto;
+        column-gap: var(--site-gutter);
+        /* The line under the three labels runs through the gutters. */
+        &::before {
+          content: "";
+          grid-column: 1 / -1;
+          grid-row: 1;
+          border-bottom: var(--border-width) solid var(--border);
+        }
+      }
+    }
+
+    .kapcsolat-elerheto_cella {
+      display: flex;
+      flex-direction: column;
+      padding-block: var(--space-5) var(--space-6);
+      & + & {
+        border-top: var(--border-width) solid var(--border);
+      }
+      &:first-child {
+        padding-top: 0;
+      }
+      @media (width >= 64rem) {
+        display: grid;
+        grid-column: var(--_oszlop);
+        grid-row: 1 / span 2;
+        /* No container-type here (52.): size containment turns the subgrid off, and the
+           line under the labels then ran above them. The container is the content block. */
+        grid-template-rows: subgrid;
+        &:nth-child(1) {
+          --_oszlop: 1;
+        }
+        &:nth-child(2) {
+          --_oszlop: 2;
+        }
+        &:nth-child(3) {
+          --_oszlop: 3;
+        }
+        padding-block: 0 var(--space-8);
+        & + & {
+          border-top: 0;
+          border-inline-start: var(--border-width) solid var(--border);
+          margin-inline-start: calc(var(--site-gutter) / -2);
+          padding-inline-start: calc(var(--site-gutter) / 2);
+        }
+      }
+    }
+
+    .kapcsolat-elerheto_cimke {
+      @media (width >= 64rem) {
+        padding-bottom: var(--space-4);
+      }
+    }
+
+    .kapcsolat-elerheto_tartalom {
+      display: flex;
+      flex-direction: column;
+      align-items: start;
+      @media (width >= 64rem) {
+        padding-top: var(--space-6);
+        container-type: inline-size;
+      }
+    }
+
+    /* Label → value: the shared 41. rule (.cimke-utan); from 64rem the line sits between them. */
+    .kapcsolat-elerheto_telefon,
+    .kapcsolat-elerheto_ertek {
+      display: block;
+      text-decoration: none;
+      overflow-wrap: anywhere;
+    }
+
+    /* The number stays on one line: from 64rem it shrinks with its cell when needed. */
+    .kapcsolat-elerheto_telefon {
+      white-space: nowrap;
+      @media (width >= 64rem) {
+        font-size: min(var(--h2), 13cqi);
+      }
+    }
+
+    a.kapcsolat-elerheto_ertek {
+      @media (hover: hover) {
+        &:hover {
+          text-decoration: underline;
+          text-decoration-thickness: var(--border-width);
+          text-underline-offset: 0.15em;
+        }
+      }
+    }
+
+    /* Mobile: e-mail and address one size smaller (Figma 990:475). */
+    .kapcsolat-elerheto_ertek {
+      @media (width < 64rem) {
+        font-size: var(--h5);
+        line-height: var(--h5-line-height);
+      }
+    }
+
+    .kapcsolat-elerheto_nyitva {
+      margin-top: var(--space-5);
+    }
+
+    .kapcsolat-elerheto_gomb {
+      margin-top: var(--space-6);
+      width: 100%;
+      @media (width >= 64rem) {
+        width: auto;
+        min-width: min(100%, 19rem);
+      }
+    }
+
+    /* The sentence under the e-mail / address: desktop only (Figma 990:475). */
+    .kapcsolat-elerheto_szoveg {
+      display: none;
+      margin-top: var(--title-gap);
+      color: color-mix(in lab, currentcolor 75%, transparent);
+      @media (width >= 64rem) {
+        display: block;
+      }
+    }
+
+    /* From 64rem the links sit level with the „Hívás” button's text (Figma 990:347). */
+    .kapcsolat-elerheto_link {
+      margin-top: var(--space-4);
+      @media (width >= 64rem) {
+        margin-block: auto var(--space-4);
+        padding-top: var(--space-6);
+      }
+    }
+
+    .kapcsolat-elerheto_facebook {
+      display: inline-block;
+      margin-top: var(--space-5);
+      @media (width >= 64rem) {
+        margin-top: var(--space-6);
+      }
+    }
+  }
+</style>

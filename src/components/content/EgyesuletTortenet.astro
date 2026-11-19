@@ -1,0 +1,146 @@
+---
+import { egyesulet } from "@/utils/meta.ts";
+import { nemTor } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Which part: the story (beside its title) or the milestones (after the archive photo). */
+  valtozat?: "tortenet" | "merfoldkovek";
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, valtozat = "tortenet", class: className } = Astro.props;
+const { lap, tortenet } = await egyesulet();
+const kovek = lap.merfoldkovek.lista;
+---
+
+{/*
+  /egyesulet, the story (its Markdown body) or, valtozat="merfoldkovek", the milestones –
+  two parts with the archive photo (FotoSav) between them, so the page places them
+  (docs/BCM_kapcsolat_egyesulet_gyik.md, Figma 991:308, mobile 991:507; 31.: moved from the page).
+*/}
+{render && (
+  valtozat === "merfoldkovek" ? (
+    <div class:list={["egyesulet-kovek", className]}>
+      <h2 class="egyesulet-kovek_cim text-style-eyebrow">{lap.merfoldkovek.cimke}</h2>
+      <ol class="egyesulet-kovek_lista" role="list" style={`--_db: ${Math.min(kovek.length, 6)}`}>
+        {kovek.map((k) => (
+          <li class="egyesulet-kovek_elem">
+            <h3 class="egyesulet-kovek_ev text-style-h3 tabular-nums">{k.ev}</h3>
+            <p class="egyesulet-kovek_szoveg text-style-main">{k.szoveg}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  ) : (
+    <div class:list={["egyesulet-tortenet", className]}>
+      <div class="egyesulet-tortenet_cim">
+        <p class="text-style-eyebrow">{lap.tortenet.cimke}</p>
+        <h2 class="text-style-h2">{nemTor(lap.tortenet.cim)}</h2>
+      </div>
+      <div class="egyesulet-tortenet_szoveg text-style-large" set:html={tortenet} />
+    </div>
+  )
+)}
+
+<style is:global>
+  @layer components {
+    /* Történet: the title in columns 1–4, the Markdown text in 6–11. */
+    .egyesulet-tortenet {
+      width: 100%;
+      display: grid;
+      row-gap: var(--title-gap);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        align-items: start;
+      }
+    }
+
+    .egyesulet-tortenet_cim {
+      @media (width >= 64rem) {
+        grid-column: 1 / span 4;
+      }
+    }
+
+    .egyesulet-tortenet_szoveg {
+      max-width: 40rem;
+      & > * + * {
+        margin-top: 1lh;
+      }
+      @media (width >= 64rem) {
+        grid-column: 6 / span 6;
+      }
+    }
+
+    /* Mérföldkövek: from 64rem `--_db` (≤ 6) equal columns, each with its own top line and
+       a square; a 7th item starts a new row with its own line. Below: year | sentence rows. */
+    .egyesulet-kovek {
+      width: 100%;
+    }
+
+    .egyesulet-kovek_cim {
+      margin-bottom: var(--space-5);
+      color: var(--text-2);
+    }
+
+    .egyesulet-kovek_lista {
+      display: grid;
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(var(--_db, 6), minmax(0, 1fr));
+        row-gap: var(--space-7);
+      }
+    }
+
+    .egyesulet-kovek_elem {
+      display: grid;
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      column-gap: var(--space-4);
+      align-items: baseline;
+      padding-block: var(--space-4);
+      border-top: var(--border-width) solid var(--border);
+      &:last-child {
+        border-bottom: var(--border-width) solid var(--border);
+      }
+      @media (width >= 64rem) {
+        position: relative;
+        display: block;
+        padding-block: 0;
+        border-top-color: currentcolor;
+        &:last-child {
+          border-bottom: 0;
+        }
+        &::before {
+          content: "";
+          position: absolute;
+          top: calc(var(--border-width) * -1);
+          left: 0;
+          width: 0.5rem;
+          aspect-ratio: 1;
+          background-color: currentcolor;
+          translate: 0 -50%;
+        }
+      }
+    }
+
+    .egyesulet-kovek_szoveg {
+      @media (width >= 64rem) {
+        margin-top: var(--title-gap);
+      }
+    }
+
+    /* The vertical line between the columns (from the 2nd column of each row). */
+    @media (width >= 64rem) {
+      .egyesulet-kovek_elem {
+        padding: var(--space-5) var(--space-4) 0;
+        border-inline-start: var(--border-width) solid var(--border);
+        &:nth-child(6n + 1) {
+          padding-inline-start: 0;
+          border-inline-start: 0;
+        }
+      }
+    }
+  }
+</style>

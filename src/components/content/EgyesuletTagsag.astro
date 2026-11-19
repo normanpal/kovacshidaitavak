@@ -1,0 +1,77 @@
+---
+import { egyesulet } from "@/utils/meta.ts";
+import { beallitasok, ft, nemTor } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+const [{ lap }, beall] = await Promise.all([egyesulet(), beallitasok()]);
+---
+
+{/*
+  /egyesulet, Tagság: the membership text, the fee (Beállítások) and two links
+  (docs/BCM_kapcsolat_egyesulet_gyik.md, Figma 991:308, mobile 991:507; 31.: moved from the page).
+*/}
+{render && (
+  <div class:list={["egyesulet-tagsag", className]}>
+    <div class="egyesulet-tagsag_intro">
+      <p class="text-style-eyebrow">{lap.tagsag.cimke}</p>
+      <h2 class="text-style-h2">{nemTor(lap.tagsag.cim)}</h2>
+      {lap.tagsag.bevezeto && <p class="egyesulet-tagsag_lead text-style-large">{lap.tagsag.bevezeto}</p>}
+    </div>
+    <div class="egyesulet-tagsag_dij">
+      <p class="text-style-eyebrow">{lap.tagsag.dijCimke}</p>
+      <p class="egyesulet-tagsag_ar text-style-h1 tabular-nums cimke-utan">{ft(beall.tagfelveteliDij)}</p>
+      <div class="egyesulet-tagsag_linkek">
+        <a class="link text-style-ui" href="/arak#tagsag">Tagság és árak <span class="arrow" aria-hidden="true">→</span></a>
+        <a class="link text-style-ui" href="/alapszabaly">Alapszabály <span class="arrow" aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    /* Tagság (brand): the invitation in 1–6, the fee and the links in 8–12. */
+    .egyesulet-tagsag {
+      width: 100%;
+      display: grid;
+      row-gap: var(--space-8);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .egyesulet-tagsag_intro {
+      @media (width >= 64rem) {
+        grid-column: 1 / span 6;
+      }
+    }
+
+    .egyesulet-tagsag_lead {
+      max-width: 40ch;
+      margin-top: var(--title-gap);
+    }
+
+    .egyesulet-tagsag_dij {
+      @media (width >= 64rem) {
+        grid-column: 8 / -1;
+      }
+    }
+
+    .egyesulet-tagsag_linkek {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-4) var(--space-8);
+      margin-top: var(--space-6);
+      padding-top: var(--space-5);
+      border-top: var(--border-width) solid var(--border);
+    }
+  }
+</style>

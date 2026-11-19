@@ -2,18 +2,15 @@
 import { oldalMeta } from "@/utils/meta.ts";
 import Layout from "@/layouts/BaseLayout.astro";
 import Section from "@/components/wrapper/Section.astro";
-import Button from "@/components/Button.astro";
 import OldalFejlec from "@/components/content/OldalFejlec.astro";
 import FotoSav from "@/components/content/FotoSav.astro";
 import SzallasAttekintes from "@/components/content/SzallasAttekintes.astro";
 import SzallasVendeghaz from "@/components/content/SzallasVendeghaz.astro";
-import Foglaltsag from "@/components/content/Foglaltsag.astro";
+import SzallasFoglaltsag from "@/components/content/SzallasFoglaltsag.astro";
 import SzallasSatorLakokocsi from "@/components/content/SzallasSatorLakokocsi.astro";
 import SzallasFoglalas from "@/components/content/SzallasFoglalas.astro";
-import { beallitasok, szallasOldal, telHref } from "@/utils/bcm.ts";
+import { szallasOldal } from "@/utils/bcm.ts";
 
-// Both "Hívás" buttons/links on the page take the number from the same CMS field.
-const { telefon } = await beallitasok();
 const lap = await szallasOldal();
 ---
 
@@ -42,13 +39,7 @@ const lap = await szallasOldal();
   </Section>
 
   <Section paddingTop="none" aria-label={lap.foglaltsag.cimke}>
-    <div class="szallas-foglaltsag">
-      <Foglaltsag cimke={lap.foglaltsag.cimke} cim={lap.foglaltsag.cim} />
-      <div class="szallas-hivas">
-        <p class="text-style-h4">{lap.foglaltsag.hivasSzoveg}</p>
-        <Button element="link" href={telHref(telefon)} class="szallas-hivas_gomb">Hívás: {telefon}</Button>
-      </div>
-    </div>
+    <SzallasFoglaltsag />
   </Section>
 
   <FotoSav {...lap.fotosavSatrazas} />
@@ -62,38 +53,3 @@ const lap = await szallasOldal();
   </Section>
 </Layout>
 
-<style is:global>
-  @layer components {
-    /* The calendar under a strong line (design), the call row under the legend. */
-    .szallas-foglaltsag {
-      width: 100%;
-      padding-top: var(--space-8);
-      border-top: var(--border-width) solid currentcolor;
-    }
-
-    .szallas-hivas {
-      display: grid;
-      row-gap: var(--space-5);
-      margin-top: var(--space-8);
-      @media (width >= 64rem) {
-        grid-template-columns: repeat(12, minmax(0, 1fr));
-        column-gap: var(--site-gutter);
-        align-items: center;
-        > p {
-          grid-column: 1 / span 7;
-        }
-        > .szallas-hivas_gomb {
-          grid-column: 9 / -1;
-          justify-self: start;
-        }
-      }
-    }
-
-    /* Full width on mobile (design). */
-    .szallas-hivas_gomb {
-      @media (width < 64rem) {
-        width: 100%;
-      }
-    }
-  }
-</style>

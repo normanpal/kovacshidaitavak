@@ -1,0 +1,117 @@
+---
+import Img from "@/components/media/Img.astro";
+import { egyesulet } from "@/utils/meta.ts";
+import { helykitolto, nemTor, szemelyek, telHref } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+const [{ lap }, vezetoseg] = await Promise.all([egyesulet(), szemelyek("vezetoseg")]);
+---
+
+{/*
+  /egyesulet, Vezetőség: the board members (Személyek). The person block
+  (.egyesulet-szemely) is styled here; EgyesuletHalor uses it too
+  (docs/BCM_kapcsolat_egyesulet_gyik.md, Figma 991:308, mobile 991:507; 31.: moved from the page).
+*/}
+{render && (
+    <div class:list={["egyesulet-vezetoseg", className]}>
+      <p class="text-style-eyebrow">{lap.vezetoseg.cimke}</p>
+      <h2 class="text-style-h2">{nemTor(lap.vezetoseg.cim)}</h2>
+      <ul class="egyesulet-vezetoseg_lista" role="list">
+        {vezetoseg.map((s) => (
+          <li class="egyesulet-szemely">
+            <div class="egyesulet-szemely_portre">
+              {s.data.portre ? <Img src={s.data.portre} alt={s.data.nev} /> : <div class="egyesulet-szemely_ures" />}
+            </div>
+            <div class="egyesulet-szemely_adatok">
+              <p class="text-style-eyebrow">{s.data.pozicio}</p>
+              <h3 class:list={["text-style-h4", helykitolto(s.data.nev) && "helykitolto"]}>{s.data.nev}</h3>
+              <ul class="egyesulet-szemely_elerheto text-style-small" role="list">
+                {s.data.telefon && (
+                  <li>
+                    {helykitolto(s.data.telefon) ? (
+                      <span class="helykitolto">{s.data.telefon}</span>
+                    ) : (
+                      <a class="link tabular-nums" href={telHref(s.data.telefon)}>{s.data.telefon}</a>
+                    )}
+                  </li>
+                )}
+                {s.data.email && (
+                  <li>
+                    {helykitolto(s.data.email) ? (
+                      <span class="helykitolto">{s.data.email}</span>
+                    ) : (
+                      <a class="link" href={`mailto:${s.data.email}`}>{s.data.email}</a>
+                    )}
+                  </li>
+                )}
+              </ul>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+)}
+
+<style is:global>
+  @layer components {
+    /* Vezetőség: 4 cards from 48rem (span 3 each, as large as the Halőr's); below, rows with a
+       small portrait. The same person block serves the Halőr. */
+    .egyesulet-vezetoseg {
+      width: 100%;
+    }
+
+    .egyesulet-vezetoseg_lista {
+      display: grid;
+      row-gap: var(--space-6);
+      margin-top: var(--space-8);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        row-gap: var(--space-8);
+      }
+    }
+
+    .egyesulet-szemely {
+      display: grid;
+      grid-template-columns: 5.25rem minmax(0, 1fr);
+      column-gap: var(--space-5);
+      align-items: start;
+    }
+
+    .egyesulet-vezetoseg_lista .egyesulet-szemely {
+      @media (width >= 48rem) {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: var(--space-5);
+      }
+    }
+
+    .egyesulet-szemely_portre {
+      aspect-ratio: 4 / 5;
+      overflow: hidden;
+      & img {
+        width: 100%;
+        height: 100%;
+      }
+    }
+
+    .egyesulet-szemely_ures {
+      width: 100%;
+      height: 100%;
+      background-color: var(--background-skeleton);
+    }
+
+    .egyesulet-szemely_elerheto {
+      margin-top: var(--title-gap);
+      & li + li {
+        margin-top: var(--space-2);
+      }
+    }
+  }
+</style>

@@ -1,0 +1,113 @@
+---
+import Terkep from "@/components/content/Terkep.astro";
+import { oldal } from "@/utils/meta.ts";
+import { beallitasok, nemTor, szam } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+const [lap, beall] = await Promise.all([oldal("kapcsolatOldal"), beallitasok()]);
+
+// The first row is the distance (its one source, Elérhetőség → Távolság), then the CMS rows.
+const sorok = [
+  { cimke: beall.tavolsag.honnan, ertek: `${szam(beall.tavolsag.km)} km` },
+  ...beall.megkozelitesSorok,
+];
+---
+
+{/*
+  /kapcsolat, approach rows and the map. .kapcsolat-szakasz (line on top, 12 columns) is
+  shared with KapcsolatGyik; it lives here
+  (docs/BCM_kapcsolat_egyesulet_gyik.md, Figma 990:309, mobile 990:475; 31.: moved from the page).
+*/}
+{render && (
+  <div class:list={["kapcsolat-szakasz kapcsolat-megk", className]} id="megkozelites">
+    <div class="kapcsolat-megk_cim">
+      <p class="text-style-eyebrow">{lap.megkozelites.cimke}</p>
+      <h2 class="text-style-h2">{nemTor(lap.megkozelites.cim)}</h2>
+    </div>
+    <dl class="kapcsolat-megk_sorok">
+      {sorok.map((s) => (
+        <div class="kapcsolat-megk_sor">
+          <dt class="text-style-eyebrow">{s.cimke}</dt>
+          <dd class="kapcsolat-megk_ertek text-style-h4">{s.ertek}</dd>
+        </div>
+      ))}
+    </dl>
+    <Terkep class="kapcsolat-megk_terkep" felirat={lap.megkozelites.terkepFelirat} />
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    /* Megközelítés and GYIK: under a line, title on the left. */
+    .kapcsolat-szakasz {
+      width: 100%;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      padding-top: var(--space-8);
+      border-top: var(--border-width) solid var(--border);
+      scroll-margin-top: var(--nav-height);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+      }
+    }
+
+    .kapcsolat-megk_cim {
+      @media (width >= 64rem) {
+        grid-column: 1 / span 6;
+      }
+    }
+
+    /* Mobile: label and value on one line; desktop: three cells side by side, 2 columns each. */
+    .kapcsolat-megk_sorok {
+      display: grid;
+      gap: var(--space-4);
+      margin-top: var(--space-5);
+      @media (width >= 64rem) {
+        grid-column: 7 / -1;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        align-self: end;
+        margin-top: 0;
+      }
+    }
+
+    .kapcsolat-megk_sor {
+      display: grid;
+      grid-template-columns: 7rem minmax(0, 1fr);
+      align-items: baseline;
+      column-gap: var(--space-3);
+      & dt {
+        color: var(--text-2);
+      }
+      @media (width >= 64rem) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .kapcsolat-megk_ertek {
+      @media (width < 64rem) {
+        font-size: var(--h6);
+        line-height: var(--h6-line-height);
+      }
+      @media (width >= 64rem) {
+        margin-top: max(0px, calc(1lh - 1cap));
+      }
+    }
+
+    .kapcsolat-megk_terkep {
+      margin-top: var(--space-6);
+      @media (width >= 64rem) {
+        grid-column: 1 / -1;
+        margin-top: var(--space-8);
+      }
+    }
+  }
+</style>

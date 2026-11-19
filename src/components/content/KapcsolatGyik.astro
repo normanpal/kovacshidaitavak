@@ -1,0 +1,105 @@
+---
+import { oldal } from "@/utils/meta.ts";
+import { kiemeltKerdesek, nemTor } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+const [lap, kerdesek] = await Promise.all([oldal("kapcsolatOldal"), kiemeltKerdesek(4)]);
+---
+
+{/*
+  /kapcsolat, four highlighted questions (GYIK, kiemelt) and two links. Its section frame,
+  .kapcsolat-szakasz, is styled in KapcsolatMegkozelites
+  (docs/BCM_kapcsolat_egyesulet_gyik.md, Figma 990:309, mobile 990:475; 31.: moved from the page).
+*/}
+{render && (
+  <div class:list={["kapcsolat-szakasz kapcsolat-gyik", className]}>
+    <div class="kapcsolat-gyik_cim">
+      <p class="text-style-eyebrow">{lap.gyik.cimke}</p>
+      <h2 class="text-style-h2">{nemTor(lap.gyik.cim)}</h2>
+    </div>
+    <div class="kapcsolat-gyik_jobb">
+      {kerdesek.length > 0 && (
+        <ul class="kapcsolat-gyik_lista" role="list">
+          {kerdesek.map((k) => (
+            <li>
+              <a class="kapcsolat-gyik_kerdes text-style-h4" href={`/gyik#${k.id}`}>{k.data.kerdes}</a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <ul class="kapcsolat-gyik_linkek" role="list">
+        <li>
+          <a class="link text-style-ui" href="/gyik">Minden kérdés <span class="arrow" aria-hidden="true">→</span></a>
+        </li>
+        <li>
+          <a class="link text-style-ui" href="/egyesulet">
+            Egyesület és vezetőség <span class="arrow" aria-hidden="true">→</span>
+          </a>
+        </li>
+      </ul>
+    </div>
+  </div>
+)}
+
+<style is:global>
+  @layer components {
+    /* GYIK: the questions on the right, columns 6–12. */
+    .kapcsolat-gyik_cim {
+      @media (width >= 64rem) {
+        grid-column: 1 / span 4;
+      }
+    }
+
+    .kapcsolat-gyik_jobb {
+      margin-top: var(--space-5);
+      @media (width >= 64rem) {
+        grid-column: 6 / -1;
+        margin-top: 0;
+      }
+    }
+
+    .kapcsolat-gyik_lista > li {
+      padding-block: var(--space-4);
+      border-bottom: var(--border-width) solid var(--border);
+      &:first-child {
+        padding-top: 0;
+      }
+      @media (width >= 64rem) {
+        padding-block: var(--space-5);
+      }
+    }
+
+    .kapcsolat-gyik_kerdes {
+      text-decoration: none;
+      @media (width < 64rem) {
+        font-size: var(--h6);
+        line-height: var(--h6-line-height);
+      }
+      @media (hover: hover) {
+        &:hover {
+          text-decoration: underline;
+          text-decoration-thickness: var(--border-width);
+          text-underline-offset: 0.15em;
+        }
+      }
+    }
+
+    .kapcsolat-gyik_linkek {
+      display: grid;
+      gap: var(--space-4);
+      margin-top: var(--space-5);
+      @media (width >= 64rem) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        margin-top: var(--space-6);
+      }
+    }
+  }
+</style>

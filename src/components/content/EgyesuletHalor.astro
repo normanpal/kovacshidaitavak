@@ -1,0 +1,132 @@
+---
+import Button from "@/components/Button.astro";
+import Img from "@/components/media/Img.astro";
+import { egyesulet } from "@/utils/meta.ts";
+import { beallitasok, helykitolto, nemTor, szemelyek, telHref } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, class: className } = Astro.props;
+const [{ lap }, beall, halorok] = await Promise.all([egyesulet(), beallitasok(), szemelyek("halor")]);
+const halor = halorok[0];
+
+// „Halőr hívása”: the warden's own number; empty (or still a placeholder): the halőrház.
+const halorTelefon = halor?.data.telefon && !helykitolto(halor.data.telefon) ? halor.data.telefon : beall.telefon;
+---
+
+{/*
+  /egyesulet, the warden (the first Személyek entry with the halőr role). The person block
+  (.egyesulet-szemely) is styled in EgyesuletVezetoseg
+  (docs/BCM_kapcsolat_egyesulet_gyik.md, Figma 991:308, mobile 991:507; 31.: moved from the page).
+*/}
+{render && (
+  halor && (
+      <div class:list={["egyesulet-halor", className]}>
+        <div class="egyesulet-halor_cim">
+          <p class="text-style-eyebrow">{lap.halor.cimke}</p>
+          <h2 class="text-style-h2">{nemTor(lap.halor.cim)}</h2>
+        </div>
+        <div class="egyesulet-szemely egyesulet-halor_szemely">
+          <div class="egyesulet-szemely_portre">
+            {halor.data.portre ? <Img src={halor.data.portre} alt={halor.data.nev} /> : <div class="egyesulet-szemely_ures" />}
+          </div>
+          <div class="egyesulet-szemely_adatok">
+            <p class="text-style-eyebrow">{halor.data.pozicio}</p>
+            <h3 class:list={["text-style-h4", helykitolto(halor.data.nev) && "helykitolto"]}>{halor.data.nev}</h3>
+            <ul class="egyesulet-szemely_elerheto text-style-small" role="list">
+              {halor.data.telefon && (
+                <li>
+                  {helykitolto(halor.data.telefon) ? (
+                    <span class="helykitolto">{halor.data.telefon}</span>
+                  ) : (
+                    <a class="link tabular-nums" href={telHref(halor.data.telefon)}>{halor.data.telefon}</a>
+                  )}
+                </li>
+              )}
+              {halor.data.email && (
+                <li>
+                  {helykitolto(halor.data.email) ? (
+                    <span class="helykitolto">{halor.data.email}</span>
+                  ) : (
+                    <a class="link" href={`mailto:${halor.data.email}`}>{halor.data.email}</a>
+                  )}
+                </li>
+              )}
+            </ul>
+            {lap.halor.szoveg && <p class="egyesulet-halor_szoveg">{lap.halor.szoveg}</p>}
+            <Button element="link" href={telHref(halorTelefon)} class="egyesulet-halor_gomb">{lap.halor.gomb}</Button>
+          </div>
+        </div>
+      </div>
+  )
+)}
+
+<style is:global>
+  @layer components {
+    /* Halőr: under a line; the portrait in 1–3 (as large as a board card), the data from 5. */
+    .egyesulet-halor {
+      width: 100%;
+      padding-top: var(--space-8);
+      border-top: var(--border-width) solid currentcolor;
+    }
+
+    .egyesulet-halor_szemely {
+      margin-top: var(--space-8);
+      @media (width >= 48rem) {
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        column-gap: var(--site-gutter);
+        .egyesulet-szemely_portre {
+          grid-column: 1 / span 3;
+        }
+        .egyesulet-szemely_adatok {
+          grid-column: 5 / -1;
+        }
+      }
+      @media (width >= 64rem) {
+        .egyesulet-szemely_adatok {
+          grid-column: 5 / span 5;
+        }
+      }
+    }
+
+    .egyesulet-halor_szoveg {
+      margin-top: var(--space-6);
+      max-width: 40ch;
+      @media (width < 48rem) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    .egyesulet-halor_gomb {
+      margin-top: var(--space-6);
+    }
+
+    /* Mobile: the text and the button run under the portrait row, full width. */
+    @media (width < 48rem) {
+      .egyesulet-halor_szemely .egyesulet-szemely_adatok {
+        display: contents;
+      }
+      .egyesulet-halor_szemely {
+        grid-template-columns: 5.25rem minmax(0, 1fr);
+        & > .egyesulet-szemely_adatok > :is(.text-style-eyebrow, h3, ul) {
+          grid-column: 2;
+        }
+        & > .egyesulet-szemely_portre {
+          grid-row: 1 / span 3;
+        }
+      }
+      .egyesulet-halor_szoveg,
+      .egyesulet-halor_gomb {
+        grid-column: 1 / -1;
+      }
+      .egyesulet-halor_gomb {
+        width: 100%;
+      }
+    }
+  }
+</style>
