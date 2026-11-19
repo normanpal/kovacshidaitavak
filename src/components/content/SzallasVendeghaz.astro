@@ -1,8 +1,9 @@
 ---
 import Icon from "@/components/media/Icon.astro";
 import Img from "@/components/media/Img.astro";
-import Modal from "@/components/interactive/Modal.astro";
 import Slider from "@/components/interactive/Slider.astro";
+import FotoLightbox from "@/components/content/FotoLightbox.astro";
+import { getImage } from "astro:assets";
 import vendeghaz from "@/assets/icons/ikon-vendeghaz.svg";
 import horgaszhely from "@/assets/icons/ikon-horgaszhely.svg";
 import agy from "@/assets/icons/ikon-agy.svg";
@@ -33,8 +34,16 @@ const ERTEKEK = {
 const arral = (s: string, hol: string) => jelolok(s, ERTEKEK, `Szállás · Szabályok · ${hol}`);
 const IKONOK = { vendeghaz, horgaszhely, agy, aram, sator, lakokocsi };
 
-// Without photos in the CMS the gallery (and its "Mind a N fotó" link) is left out.
-const fotok = v.fotok.map((f) => ({ kep: f.kep, felirat: f.felirat ?? "" }));
+// Without photos in the CMS the gallery (and its "Mind a N fotó" link) is left out. The
+// photos open the shared FotoLightbox (40.); without JS their links open the large image.
+const fotok = await Promise.all(
+  v.fotok.map(async (f, i) => ({
+    kep: f.kep,
+    felirat: f.felirat || undefined,
+    alt: f.felirat || `Vendégház, ${i + 1}. fotó`,
+    nagy: (await getImage({ src: f.kep, width: Math.min(2000, f.kep.width) })).src,
+  })),
+);
 const db = fotok.length;
 const MODAL = "vendeghaz-fotok";
 ---
@@ -52,11 +61,11 @@ const MODAL = "vendeghaz-fotok";
     <div class="szallas-vh_galeria" id="vendeghaz-galeria" data-galeria>
       <div class="szallas-vh_racs">
         {fotok.slice(0, 3).map((f, i) => (
-          <figure class:list={["szallas-vh_kep", i === 0 && "is-nagy"]}>
-            <Img src={f.kep} alt={f.felirat} variant="constrained" />
-          </figure>
+          <a class:list={["szallas-vh_kep foto-link", i === 0 && "is-nagy"]} href={f.nagy} data-modal-open={MODAL} data-lightbox-index={i}>
+            <Img src={f.kep} alt={f.alt} variant="constrained" />
+          </a>
         ))}
-        <a class="szallas-vh_mind link text-style-ui" href="#vendeghaz-galeria" data-modal-open={MODAL}>
+        <a class="szallas-vh_mind link text-style-ui" href={fotok[0].nagy} data-modal-open={MODAL} data-lightbox-index={0}>
           Mind a {db} fotó <span class="arrow" aria-hidden="true">→</span>
         </a>
       </div>
@@ -73,35 +82,19 @@ const MODAL = "vendeghaz-fotok";
         >
           {fotok.map((f) => (
             <figure class="szallas-vh_dia">
-              <Img src={f.kep} alt={f.felirat} variant="constrained" />
+              <Img src={f.kep} alt={f.alt} variant="constrained" />
             </figure>
           ))}
         </Slider>
-        <p class="szallas-vh_szamlalo text-style-eyebrow tabular-nums" data-slider-counter="vendeghaz-sav">1 / {db}</p>
+        <p class="szallas-vh_szamlalo text-style-small">
+          <span class="tabular-nums" data-slider-counter="vendeghaz-sav">1 / {db}</span>
+          {" · "}
+          <a class="link" href={fotok[0].nagy} data-modal-open={MODAL} data-lightbox-index={0}>Mind a {db} fotó</a>
+        </p>
       </div>
     </div>
 
-    <Modal id={MODAL} variant="full-screen" label="Vendégház fotói">
-      <div class="szallas-vh_lightbox">
-        <Slider
-          id="vendeghaz-lightbox"
-          variant="contained"
-          label="Vendégház fotói"
-          prevLabel="Előző fotó"
-          nextLabel="Következő fotó"
-          slideLabel="{n}. fotó ({total} közül)"
-          markerLabel="{n}. fotó"
-        >
-          {fotok.map((f) => (
-            <figure class="szallas-vh_dia">
-              <Img src={f.kep} alt={f.felirat} variant="constrained" />
-              {f.felirat && <figcaption class="szallas-vh_felirat text-style-small">{f.felirat}</figcaption>}
-            </figure>
-          ))}
-        </Slider>
-        <p class="szallas-vh_szamlalo text-style-eyebrow tabular-nums" aria-live="polite" data-slider-counter="vendeghaz-lightbox">1 / {db}</p>
-      </div>
-    </Modal>
+    <FotoLightbox id={MODAL} label="A vendégház fotói" fotok={fotok} />
     </Fragment>
     )}
 
@@ -162,7 +155,8 @@ const MODAL = "vendeghaz-fotok";
     }
 
     /* From 48rem: one big photo (8 columns) and two stacked (4 columns), the link under
-       them. Below 48rem the strip of all photos instead – and no "Mind a … fotó" link. */
+       them. Below 48rem the strip of all photos instead, "Mind a … fotó" by its counter
+       (as on Tavak). Each photo opens the lightbox at itself (40.); hover: .foto-link. */
     .szallas-vh_racs {
       display: none;
       @media (width >= 48rem) {
@@ -181,11 +175,9 @@ const MODAL = "vendeghaz-fotok";
         grid-row: 1 / span 2;
         aspect-ratio: auto;
       }
-      > *,
-      img {
+      > * {
         width: 100%;
         height: 100%;
-        object-fit: cover;
       }
     }
 
@@ -214,22 +206,6 @@ const MODAL = "vendeghaz-fotok";
     }
 
     .szallas-vh_szamlalo {
-      margin-top: var(--space-3);
-      color: var(--text-2);
-    }
-
-    /* Lightbox: one photo a view, as big as the screen allows. */
-    .szallas-vh_lightbox {
-      .slider_markers {
-        display: none;
-      }
-      .szallas-vh_dia {
-        aspect-ratio: 3 / 2;
-        max-height: 70svh;
-      }
-    }
-
-    .szallas-vh_felirat {
       margin-top: var(--space-3);
       color: var(--text-2);
     }

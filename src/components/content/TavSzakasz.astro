@@ -94,7 +94,7 @@ const telepites = await legutobbiTelepites(to);
             <ul class="tav-szakasz_belyegek" role="list">
               {fotok.slice(1, 4).map((f, i) => (
                 <li>
-                  <a class="tav-szakasz_belyeg" href={f.nagy} data-modal-open={MODAL} data-lightbox-index={i + 1}>
+                  <a class="tav-szakasz_belyeg foto-link" href={f.nagy} data-modal-open={MODAL} data-lightbox-index={i + 1}>
                     <Img src={f.kep} alt={alt(i + 1, f.felirat)} variant="constrained" width={640} sizes="20vw" />
                   </a>
                 </li>
@@ -243,19 +243,9 @@ const telepites = await legutobbiTelepites(to);
       margin-top: var(--space-4);
     }
 
+    /* Hover and fill: the shared .foto-link (patterns.css). */
     .tav-szakasz_belyeg {
-      display: block;
       aspect-ratio: 3 / 2;
-      overflow: hidden;
-      & img {
-        height: 100%;
-        transition: opacity 0.2s;
-      }
-      @media (hover: hover) {
-        &:hover img {
-          opacity: 0.85;
-        }
-      }
     }
 
     .tav-szakasz_mind {

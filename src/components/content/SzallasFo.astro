@@ -53,7 +53,7 @@ const ketJegy = (n: number) => String(n).padStart(2, "0");
     <Fragment>
     <div class="szallas-fo_bar">
       <p class="text-style-eyebrow">
-        <span data-szallas-count>01</span> / {ketJegy(kepek.length)}
+        <span aria-live="polite" data-szallas-count>01</span> / {ketJegy(kepek.length)}
         <span class="szallas-fo_hint">Görgesd oldalra</span>
       </p>
       <div class="szallas-fo_arrows">
@@ -62,7 +62,7 @@ const ketJegy = (n: number) => String(n).padStart(2, "0");
       </div>
     </div>
 
-    <ul class="szallas-fo_strip" role="list" tabindex="0" aria-label="Szállás fotók" data-szallas-strip>
+    <ul class="szallas-fo_strip" role="list" tabindex="0" aria-label="Szállás fotók – lapozás a nyilakkal" data-szallas-strip>
       {kepek.map(({ kep, felirat }) => (
         <li class="szallas-fo_slide">
           <figure>
@@ -123,10 +123,20 @@ const ketJegy = (n: number) => String(n).padStart(2, "0");
     };
     root.querySelector("[data-szallas-prev]")?.addEventListener("click", () => go(-1));
     root.querySelector("[data-szallas-next]")?.addEventListener("click", () => go(1));
+    // 37.: ←/→ step one photo while the strip has focus (as in the Lumos Slider); modified
+    // keys keep the browser's own meaning.
+    strip.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      go(event.key === "ArrowLeft" ? -1 : 1);
+    });
     strip.addEventListener(
       "scroll",
       () => {
-        if (count) count.textContent = String(current() + 1).padStart(2, "0");
+        // Written only on a change: the counter is a live region.
+        const szam = String(current() + 1).padStart(2, "0");
+        if (count && count.textContent !== szam) count.textContent = szam;
       },
       { passive: true },
     );
@@ -283,6 +293,8 @@ const ketJegy = (n: number) => String(n).padStart(2, "0");
       scroll-snap-type: x mandatory;
       scrollbar-width: none;
       overscroll-behavior-x: contain;
+      /* 37.: the strip runs to the screen edges, so its focus ring goes inside (as 39.). */
+      --focus-offset: var(--focus-offset-inner);
       &::-webkit-scrollbar {
         display: none;
       }

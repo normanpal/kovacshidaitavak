@@ -72,16 +72,24 @@ if (import.meta.env.DEV && render && content && !id) {
   )) {
     const scroll = modal.querySelector<HTMLElement>("[data-modal-scroll]");
 
-    const open = () => {
+    /* BCM addition (40.): focus goes back to the opener on close – the clicked trigger, or
+       whatever had focus – on every browser, not only where the native dialog does it. */
+    let opener: HTMLElement | null = null;
+
+    const open = (trigger?: Element | null) => {
       if (modal.open) return;
+      const active = trigger ?? document.activeElement;
+      opener = active instanceof HTMLElement && active !== document.body ? active : null;
       if (scroll) scroll.scrollTop = 0;
       modal.showModal();
       modal.dispatchEvent(new CustomEvent("modal-open", { bubbles: true }));
     };
 
-    modal.addEventListener("close", () =>
-      modal.dispatchEvent(new CustomEvent("modal-close", { bubbles: true })),
-    );
+    modal.addEventListener("close", () => {
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+      opener = null;
+      modal.dispatchEvent(new CustomEvent("modal-close", { bubbles: true }));
+    });
 
     let fromBackdrop = false;
 
@@ -105,7 +113,7 @@ if (import.meta.env.DEV && render && content && !id) {
       );
       if (!trigger) return;
       event.preventDefault();
-      open();
+      open(trigger);
     });
 
     const url = new URL(location.href);

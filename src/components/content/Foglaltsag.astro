@@ -164,6 +164,9 @@ const hetek = (h: (typeof honapok)[number]) => {
 
     root.classList.add("is-lapozhato");
     lapozo.hidden = false;
+    // 37.: the strip takes focus and pages with ←/→ (only with JS, where it pages at all).
+    sav.tabIndex = 0;
+    sav.setAttribute("aria-label", "Foglaltsági naptár – lapozás a nyilakkal");
 
     const lepes = () => (honapok[1] ? honapok[1].offsetLeft - honapok[0].offsetLeft : sav.clientWidth);
     const lathato = () => Math.max(1, Math.round(sav.clientWidth / lepes()));
@@ -184,6 +187,13 @@ const hetek = (h: (typeof honapok)[number]) => {
     };
     elozo.addEventListener("click", () => ugrik(-1));
     kovetkezo.addEventListener("click", () => ugrik(1));
+    sav.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      const gomb = event.key === "ArrowLeft" ? elozo : kovetkezo;
+      if (!gomb.disabled) ugrik(event.key === "ArrowLeft" ? -1 : 1);
+    });
     let idozito = 0;
     sav.addEventListener(
       "scroll",
