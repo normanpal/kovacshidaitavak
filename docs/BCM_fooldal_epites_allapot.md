@@ -17,7 +17,7 @@
      - **Összevetés a kör eleje (v0b) óta:** csak a D szándékolt eltérései (tokenek, ikonok, ebből a lábléc legfeljebb 24 px elmozdulása 1440-en). `astro check` 0, `npm test` 40/40, build rendben, térköz-ellenőrző 0.
   5. `_redirects` – élesítés előtt kötelező.
   6. Titkári útmutató + végső ellenőrzés.
-- **Következő:** 5. `_redirects`. A 4. kör commitjai helyben vannak, push Norman jóváhagyására.
+- **Következő:** 5. `_redirects` – a terv kész, jóváhagyásra vár: `docs/BCM_redirects_terv.md` (a régi sitemap mind az 58 URL-je, 4 [?]-es párosítás és 3 javaslat Normannak). A 4. kör pusholva (`ea719f2`; a lábléc nyitvatartás-sorai utólag nyers értékre vissza, lent a D-nél).
 - **Nyitott pont – Norman ellenőrzi iPhone-on, az előnézeten (11. 19.):** 46 – a szabályzatok „Hatályos: …” szövege és „Nyomtatás” gombja; 44 – a Gyors infó (03 Napijegy) logósorának rése. Ha valamelyik hibás, új javítási pont.
 - **Nyitott pont – Keystatic (36., 11. 19.):** iPhone-on van-e vessző a tizedes mezők billentyűzetén (ha nincs: az útmutató szerint számítógépről); Cloud-bejelentkezés és élő admin; push után az élő Cloud-admin címkéi kikapcsolt böngészőfordítással („Megment” vagy „Mentés”) – az útmutató ezeket használja.
 - **Nyitott pont – érintéses lapozás iPhone-on (37 + 40., 11. 19.):** Norman az előnézeten: a főoldali Szállás csúszka, a Szállás mobil galériája, a foglaltsági naptár és a lightbox húzással lapoz-e, a lightbox bezárása után a megnyitó elemen marad-e a fókusz. Ehhez fotó kell a CMS-ben (Szállás › Vendégház fotói, Főoldali fotók) – ma mindkettő üres, ezért az oldalon a galéria nem jelenik meg.
