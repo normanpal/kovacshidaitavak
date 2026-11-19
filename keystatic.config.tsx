@@ -705,7 +705,18 @@ function BcmJel() {
   );
 }
 
+// Tizedes számmezők (36.): magyar felületen a tizedesjel a vessző; a ponttal beírt tizedest a
+// Keystatic csendben eldobja (28.4 → 284). A mezők tág min/max határt kapnak, hogy a tízszeres
+// érték hibát adjon és ne mentődjön; a hibaüzenet a Keystatic-ben angol, ezért a súgó mondja ki.
+function tizedes(pelda: string) {
+  return `Tizedesvesszővel, pl. ${pelda}. Ha piros hibát látsz, tizedesvesszőt használj.`;
+}
+
 export default config({
+  // Az admin felülete magyarul (36.). Csak a Keystatic saját fordításait kapcsolja be (gombok,
+  // párbeszédablakok, mezők); ami a Keystatic-ben nincs lefordítva, angol marad – a lista az
+  // állapotdoksiban. A mentett fájlok formátumát nem érinti.
+  locale: "hu-HU",
   storage,
   cloud: { project: "bcm-kovacshida/kovacshidaitavak" },
   ui: {
@@ -792,7 +803,11 @@ export default config({
         telepules: fields.text({ label: "Település", validation: { isRequired: true } }),
         tavolsag: fields.object(
           {
-            km: fields.number({ label: "Km", validation: { isRequired: true, min: 0 } }),
+            km: fields.number({
+              label: "Km",
+              description: tizedes("4,5"),
+              validation: { isRequired: true, min: 0.1, max: 30 },
+            }),
             honnan: fields.text({ label: "Honnan (ragozva: „Harkánytól”)", validation: { isRequired: true } }),
           },
           {
@@ -840,12 +855,12 @@ export default config({
           {
             x: fields.number({
               label: "Vízszintesen (%)",
-              description: "0 = bal szél, 100 = jobb szél; a jelölő bal felső sarka.",
+              description: `${tizedes("46,5")} 0 = bal szél, 100 = jobb szél; a jelölő bal felső sarka.`,
               validation: { min: 0, max: 100 },
             }),
             y: fields.number({
               label: "Függőlegesen (%)",
-              description: "0 = felső szél, 100 = alsó szél.",
+              description: `${tizedes("45,5")} 0 = felső szél, 100 = alsó szél.`,
               validation: { min: 0, max: 100 },
             }),
             felirat: fields.text({ label: "Felirat (pl. „BCM · halőrház”)" }),
@@ -859,12 +874,21 @@ export default config({
         fizetes: fields.text({ label: "Fizetési módok", validation: { isRequired: true } }),
         koordinata: fields.object(
           {
-            szelesseg: fields.number({ label: "Szélesség (pl. 45.8312)" }),
-            hosszusag: fields.number({ label: "Hosszúság (pl. 18.1856)" }),
+            szelesseg: fields.number({
+              label: "Szélesség (pl. 45,8312)",
+              description: tizedes("45,8312"),
+              validation: { min: 45, max: 49 },
+            }),
+            hosszusag: fields.number({
+              label: "Hosszúság (pl. 18,1856)",
+              description: tizedes("18,1856"),
+              validation: { min: 16, max: 23 },
+            }),
           },
           {
             label: "Koordináta (halőrház)",
-            description: "A Google-nak (térképes találat). Üresen kimarad. Google Térképen: jobb klikk a helyre → az első sor.",
+            description:
+              "A Google-nak (térképes találat). Üresen kimarad. Google Térképen: jobb klikk a helyre → az első sor; a számokban a pontot vesszőre cseréld.",
           },
         ),
         tagfelveteliDij: fields.integer({
@@ -1166,8 +1190,9 @@ export default config({
         }),
         terulet: fields.number({
           label: "Terület (ha)",
+          description: tizedes("9,8"),
           step: 0.1,
-          validation: { isRequired: true },
+          validation: { isRequired: true, min: 0.1, max: 30 },
         }),
         keletkezes: fields.integer({ label: "Keletkezés éve", validation: { isRequired: true } }),
         melyseg: fields.text({
@@ -1176,13 +1201,15 @@ export default config({
         }),
         atlagMelyseg: fields.number({
           label: "Átlagmélység (m) – a sávokhoz",
-          description: "Szám, pl. 1,8; tartománynál a közepe (3–3,5 m → 3,25). Az összevető sávhoz kell; üresen helykitöltő.",
+          description: `${tizedes("1,8")} Tartománynál a közepe (3–3,5 m → 3,25). Az összevető sávhoz kell; üresen helykitöltő.`,
           step: 0.05,
+          validation: { min: 0.1, max: 10 },
         }),
         maxMelyseg: fields.number({
           label: "Legmélyebb pont (m) – a sávokhoz",
-          description: "Szám. A sávhoz és a /tavak „legmélyebb pont” tényéhez (a tavak közül a legnagyobb).",
+          description: `${tizedes("6,5")} A sávhoz és a /tavak „legmélyebb pont” tényéhez (a tavak közül a legnagyobb).`,
           step: 0.1,
+          validation: { min: 0.1, max: 15 },
         }),
         jelleg: fields.text({ label: "Jelleg", description: "Pl. „tőzegbánya-tó”." }),
         viztercod: fields.text({ label: "Víztérkód", description: "Pl. 02-050-1-1." }),
@@ -1193,12 +1220,12 @@ export default config({
         }),
         terkepX: fields.number({
           label: "Jelölő a légifotón – vízszintesen (%)",
-          description: "0 = bal szél, 100 = jobb szél; a jelölő bal felső sarka. A légifotó: Oldalak → Tavak.",
+          description: `${tizedes("44,5")} 0 = bal szél, 100 = jobb szél; a jelölő bal felső sarka. A légifotó: Oldalak → Tavak.`,
           validation: { min: 0, max: 100 },
         }),
         terkepY: fields.number({
           label: "Jelölő a légifotón – függőlegesen (%)",
-          description: "0 = felső szél, 100 = alsó szél.",
+          description: `${tizedes("62,5")} 0 = felső szél, 100 = alsó szél.`,
           validation: { min: 0, max: 100 },
         }),
         halfajok: fields.array(fields.text({ label: "Halfaj" }), { label: "Halfajok" }),
@@ -1287,13 +1314,19 @@ export default config({
             halfaj: fields.text({ label: "Halfaj", validation: { isRequired: true } }),
             kg: fields.number({
               label: "Mennyiség (kg)",
-              description: "A kg vagy a db közül legalább az egyik kell.",
+              description: `${tizedes("1150,5")} A kg vagy a db közül legalább az egyik kell.`,
+              validation: { min: 1, max: 10000 },
             }),
             db: fields.integer({ label: "Mennyiség (db)", description: "Pl. előnevelt süllőnél." }),
-            atlagsuly: fields.number({ label: "Átlagsúly (kg)", description: "Tartománynál az alsó érték." }),
+            atlagsuly: fields.number({
+              label: "Átlagsúly (kg)",
+              description: `${tizedes("2,2")} Tartománynál az alsó érték.`,
+              validation: { min: 0.01, max: 10 },
+            }),
             atlagsulyIg: fields.number({
               label: "Átlagsúly felső értéke (kg)",
-              description: "Csak tartománynál, pl. „2–2,5 kg”: ide a 2,5.",
+              description: `${tizedes("2,5")} Csak tartománynál, pl. „2–2,5 kg”: ide a 2,5.`,
+              validation: { min: 0.01, max: 10 },
             }),
             tavak: fields.multiRelationship({
               label: "Tó / tavak ennél a tételnél",
@@ -1343,8 +1376,16 @@ export default config({
         vege: fields.datetime({ label: "Vége", validation: { isRequired: true } }),
         kiiras: fields.text({ label: "Kiírás" }),
         gyoztes: fields.text({ label: "Győztes" }),
-        fogottKg: fields.number({ label: "Összes fogott súly (kg)" }),
-        legnagyobbHal: fields.number({ label: "Legnagyobb hal (kg)" }),
+        fogottKg: fields.number({
+          label: "Összes fogott súly (kg)",
+          description: tizedes("412,5"),
+          validation: { min: 0.1, max: 2000 },
+        }),
+        legnagyobbHal: fields.number({
+          label: "Legnagyobb hal (kg)",
+          description: tizedes("19,2"),
+          validation: { min: 0.1, max: 50 },
+        }),
         beszamolo: fields.relationship({
           label: "Beszámoló (blogbejegyzés)",
           collection: "blog",

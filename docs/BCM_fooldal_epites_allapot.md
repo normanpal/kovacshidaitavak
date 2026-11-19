@@ -6,13 +6,14 @@
 - **Hol tartunk:** az új oldalak mind készen vannak – Tavak, Kapcsolat, GYIK, Egyesület, Adatvédelem, Impresszum, 404 (a véglegesítés 5. köre lezárva; részletek lent, a saját szakaszaikban). A hátralévő körök közül az 1. (javítások 44–49, 52, 53) kész – lent: „Javítások 44–49, 52, 53 – kész”.
 - **A hátralévő körök sorrendje:**
   1. ~~Javítások 44–49 + 46/53 (közös „szöveges gomb” minta) + 52.~~ – kész (2026. 11. 19.).
-  2. 36 – Keystatic magyarul (`locale`).
+  2. ~~36 – Keystatic magyarul (`locale`).~~ – kész (2026. 11. 19.; lent, a 36. pontnál).
   3. 37 + 40 – görgetők billentyűzettel, közös lightbox.
   4. 30–35 + 35a + 31 – Lumos-takarítás (közös fejléc-minta; az oldalfájlok CSS-e komponensbe: Szállás, Kapcsolat, GYIK, Egyesület, 404). Ide tartozik a térköz-ellenőrző 6. esetének bővítése is: ma csak `border` vonalat mér, a `::before` / `::after`-rel rajzoltat nem (Norman, 11. 19.).
   5. `_redirects` – élesítés előtt kötelező.
   6. Titkári útmutató + végső ellenőrzés.
-- **Következő:** a 2. kör – 36, Keystatic magyarul.
+- **Következő:** a 3. kör – 37 + 40, görgetők billentyűzettel, közös lightbox.
 - **Nyitott pont – Norman ellenőrzi iPhone-on, az előnézeten (11. 19.):** 46 – a szabályzatok „Hatályos: …” szövege és „Nyomtatás” gombja; 44 – a Gyors infó (03 Napijegy) logósorának rése. Ha valamelyik hibás, új javítási pont.
+- **Nyitott pont – Keystatic (36., 11. 19.):** iPhone-on van-e vessző a tizedes mezők billentyűzetén (ha nincs: az útmutató szerint számítógépről); Cloud-bejelentkezés és élő admin; push után az élő Cloud-admin címkéi kikapcsolt böngészőfordítással („Megment” vagy „Mentés”) – az útmutató ezeket használja.
 - **Nyitott tartalmi kérdések:** `docs/BCM_tisztazando.md` (új: 37. – a vendégház ára hiányzik az Árlistából, a build figyelmeztet).
 
 ## Kész és böngészőben ellenőrizve (1440, 375, 320 px; dev szerver 127.0.0.1:53181)
@@ -416,6 +417,13 @@ Audit a Lumos kiinduló commitjához (`4afb990`) képest, `bf6299c` állapoton. 
 36. **Keystatic admin magyarul (`locale`):** ellenőrizni a `node_modules/@keystatic/core`-ban (l10n / locales), hogy a `hu-HU` támogatott-e. Ha igen: `keystatic.config.tsx` › `config({ locale: "hu-HU", … })`.
     - Korlát: a Keystatic `locale` ma csak ~27 kulcsot fordít (Mentés, Mégse, Törlés, Keresés, gyűjtemény, singleton, git/ág szavak); a szerkesztő eszköztára, a gyűjtemény- és bejegyzésoldalak, az irányítópult, a bejelentkezés/Cloud-képernyők és a képmező gombjai („Choose file”, „Remove”) angolok maradnak (Keystatic issue #1578). A saját mezőcímkéink és súgóink már magyarok.
     - Ellenőrzés helyben a `/keystatic`-on: a fő gombok magyarul, a foglalásnaptár és a dátummezők működnek, nincs konzolhiba. Az állapotdoksiba: mely felületek maradnak angolul.
+    - **Kész (2026. 11. 19., a hátralévő körök 2. köre; helyben, Edge-ben):** `config({ locale: "hu-HU" })` a `keystatic.config.tsx`-ben. A mentett fájlok formátuma nem változik.
+        - **Számmezők (Norman döntése: a Keystatic értelmezését nem kerüljük meg):** magyar felületen a tizedesjel a vessző; „28,4” → a fájlba `28.4`. A **ponttal** beírt tizedest a Keystatic csendben eldobja („28.4” → 284; en-US-ben ugyanez a vesszővel). Egész mezőben a „12 500” és a „12.500” is 12500 – az ármezők rendben, nem nyúltunk hozzájuk. A min/max nem vágja le az értéket: piros hibát ad és nem enged menteni, de a hibaüzenet angol („… must be at most …”, a Keystatic-ben beégetett).
+        - **Ezért minden tizedes mező** súgója: „Tizedesvesszővel, pl. X. Ha piros hibát látsz, tizedesvesszőt használj.” (`tizedes()` segédfüggvény), és tág korlátot kapott, hogy a tízszeres érték hibát adjon: Távolság (km) 0,1–30 · térkép X/Y 0–100 · Szélesség 45–49, Hosszúság 16–23 (példák a címkében vesszővel) · Terület 0,1–30 · Átlagmélység 0,1–10 · Legmélyebb pont 0,1–15 · tó térkép X/Y 0–100 · telepítés kg 1–10 000 · átlagsúly / felső érték 0,01–10 · fogott kg 0,1–2000 · legnagyobb hal 0,1–50. Minden mai tartalom a korlátokon belül van.
+        - **Dátumok:** a dátum- és a foglalásnaptár-mentés formátuma változatlan (`2026-11-26`). A dátum-idő mezőt a Keystatic – locale-tól függetlenül, a saját `serialize`-a szerint – idézőjel nélkül, `…T07:30:00.000Z` alakban menti (a kézzel írt `"…T07:30"` helyett); a `content.config.ts` `dateLike`-ja ezt visszavágja `2027-05-13T07:30`-ra, a falióra-idő megmarad. Próbamentések után a tartalom visszaállítva.
+        - **Angolul marad (a 6. kör szójegyzékéhez, Edge, helyi mód):** singleton fejléce: „Reset”, „Save”, „Copy entry”, „Paste entry” (a gyűjteményelemé „Megment”, ott „Reset changes”, „Delete entry…”, „Copy / Paste / Duplicate entry” angol); „Unsaved”; „N entries”; „Name”, „Slug”, „Regenerate”; „Choose file”; „Empty list” / „Add the first item to see it here.”; a törlés-párbeszéd („Delete entry”, „Are you sure? This action cannot be undone.”, „Cancel”, „Yes, delete”); a szerkesztő eszköztára (Bold, Italic, Strikethrough, Code, Clear formatting, Bullet / Numbered list, Divider, Quote, Code block, Table, Image, Paragraph); „Sign into Cloud”; aria-címkék (theme, Resize, Open app navigation, show search); a validációs üzenetek; vegyes toast: „Restored draft from 1 percel ezelőtt”. Magyar: Irányítópult, Megment, Hozzáadás, a szám ± gombjai, a dátum kiírása („2026. 09. 12.”). A saját mezőcímkék és súgók mind magyarok; a foglalásnaptár súgója „Mentés gomb”-ot mond, a singletonon ma „Save” látszik – a 6. körben a Cloudban látott címkéhez igazítjuk.
+        - `astro check` 0 hiba, `npm test` 40/40, build hibátlan, térköz-ellenőrző 0 hiba (a weboldal nem változott).
+        - **Nyitott (Norman, az előnézeten):** (1) iPhone-on van-e vessző a tizedes mezők billentyűzetén (`inputmode=numeric`) – ha nincs, az útmutató szerint ezeket számítógépről töltik; (2) Keystatic Cloud bejelentkezés és az élő admin; (3) push után az élő Cloud-admin címkéi **kikapcsolt böngészőfordítással** („Megment” vagy „Mentés”) – az útmutató azokat használja.
     - A titkári útmutatóba rövid angol–magyar szótár a megmaradt angol feliratokhoz.
     - Ha nincs `hu-HU`: csak jelezni, kerülőút (a Keystatic belsejének foltozása) nincs.
 
