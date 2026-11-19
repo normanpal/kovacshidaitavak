@@ -1,0 +1,84 @@
+---
+import OldalFejlec from "@/components/content/OldalFejlec.astro";
+import { datumHosszu, parseYmd } from "@/utils/bcm.ts";
+
+interface Props {
+  /** Set to `false` to omit the component. */
+  render?: boolean;
+  /** Label over the title, e.g. "Információk · Adatvédelem". */
+  cimke: string;
+  /** Page title (H1). */
+  cim: string;
+  /** Lead under the title. */
+  bevezeto?: string;
+  /** Dates in the line under the header ("Hatályos", "Módosítva"); empty: the orange `hianyzik` text. */
+  datumok?: { cimke: string; datum?: string }[];
+  /** Text shown for a missing date, e.g. "[dátum pontosítandó]". */
+  hianyzik?: string;
+  /** Utility classes. */
+  class?: string;
+}
+
+const { render = true, cimke, cim, bevezeto, datumok = [], hianyzik = "[dátum]", class: className } = Astro.props;
+const sor = datumok.map((d) => ({ cimke: d.cimke, ertek: d.datum ? datumHosszu(parseYmd(d.datum)) : undefined }));
+---
+
+{/*
+  Header of the information pages and the rule books (35a.; Adatvédelem, Impresszum,
+  Horgászrend, Házirend, Alapszabály; Figma 995:309, 995:426): the page header, then a line
+  with the dates and „Nyomtatás” (only with JS). In print the button is hidden.
+*/}
+{render && (
+  <div class:list={["info-fejlec", className]}>
+    <OldalFejlec cimke={cimke} cim={cim} bevezeto={bevezeto} />
+    <div class="info-fejlec_meta">
+      <p class="text-style-small">
+        {sor.map((d, i) => (
+          <>
+            {i > 0 && " · "}
+            {d.cimke}: {d.ertek ?? <span class="helykitolto">{hianyzik}</span>}
+          </>
+        ))}
+      </p>
+      <button type="button" class="info-fejlec_nyomtatas szoveges-gomb link text-style-ui" data-nyomtatas hidden>
+        Nyomtatás
+      </button>
+    </div>
+  </div>
+)}
+
+<script>
+  // Print link: only with JS (without it there is nothing to click).
+  for (const gomb of document.querySelectorAll<HTMLButtonElement>("[data-nyomtatas]")) {
+    gomb.hidden = false;
+    gomb.addEventListener("click", () => window.print());
+  }
+</script>
+
+<style is:global>
+  @layer components {
+    .info-fejlec {
+      width: 100%;
+    }
+
+    .info-fejlec_meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--space-2) var(--space-4);
+      margin-top: var(--space-7);
+      padding-top: var(--space-4);
+      border-top: var(--border-width) solid var(--border);
+      @media (width >= 64rem) {
+        margin-top: var(--space-8);
+      }
+    }
+  }
+
+  @media print {
+    .info-fejlec_nyomtatas {
+      display: none !important;
+    }
+  }
+</style>

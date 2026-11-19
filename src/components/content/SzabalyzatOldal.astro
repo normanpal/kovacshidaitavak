@@ -1,7 +1,8 @@
 ---
 import { getCollection, type CollectionEntry } from "astro:content";
 import Section from "@/components/wrapper/Section.astro";
-import { datumHosszu, parseYmd, nemTor } from "@/utils/bcm.ts";
+import InfoFejlec from "@/components/content/InfoFejlec.astro";
+import { datumHosszu, parseYmd } from "@/utils/bcm.ts";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -26,6 +27,8 @@ const kapcsolodo = [
   { href: "/arak", szoveg: "Jegyek és árak" },
   { href: "/gyik", szoveg: "Gyakori kérdések" },
 ];
+
+// For the printed footer line (the header shows it through InfoFejlec).
 const hatalyos = modositva ? datumHosszu(parseYmd(modositva)) : undefined;
 
 // The Markdown body, split into chapters at every "##". A chapter title that starts
@@ -66,20 +69,14 @@ const fejezetek = darabok.map((d, i) => {
 {render && (
   <>
     <Section paddingBottom="none" aria-label={cim} class:list={["szabalyzat", className]}>
-      <header class="szabalyzat_fejlec">
-        <p class="szabalyzat_eyebrow text-style-eyebrow">Horgászat · Szabályzat</p>
-        <h1 class="text-style-h1">{nemTor(cim)}</h1>
-        <p class="szabalyzat_lead text-style-large">{leiras}</p>
-        <div class="szabalyzat_meta">
-          <p class="text-style-small">
-            Hatályos:{" "}
-            {hatalyos ?? <span class="szabalyzat_hianyzik">[dátum pontosítandó]</span>}
-          </p>
-          <button type="button" class="szabalyzat_nyomtatas szoveges-gomb link text-style-ui" data-nyomtatas hidden>
-            Nyomtatás
-          </button>
-        </div>
-      </header>
+      {/* 35a.: the header shared with the information pages. */}
+      <InfoFejlec
+        cimke="Horgászat · Szabályzat"
+        cim={cim}
+        bevezeto={leiras}
+        datumok={[{ cimke: "Hatályos", datum: modositva }]}
+        hianyzik="[dátum pontosítandó]"
+      />
     </Section>
 
     <Section paddingTop="small" aria-label={`${cim} – szöveg`}>
@@ -157,13 +154,7 @@ const fejezetek = darabok.map((d, i) => {
 )}
 
 <script>
-  // Print link (only with JS), active chapter in the contents, mobile contents closing.
-  const nyomtatas = document.querySelector<HTMLButtonElement>("[data-nyomtatas]");
-  if (nyomtatas) {
-    nyomtatas.hidden = false;
-    nyomtatas.addEventListener("click", () => window.print());
-  }
-
+  // Active chapter in the contents, mobile contents closing (Nyomtatás: InfoFejlec).
   const mobil = document.querySelector<HTMLDetailsElement>("[data-toc-mobil]");
   mobil?.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => (mobil.open = false)));
 
@@ -195,38 +186,6 @@ const fejezetek = darabok.map((d, i) => {
 
 <style is:global>
   @layer components {
-    /* Fejléc */
-    .szabalyzat_fejlec {
-      width: 100%;
-    }
-
-    .szabalyzat_eyebrow {
-      color: var(--text-2);
-    }
-
-    .szabalyzat_lead {
-      max-width: 45ch;
-      margin-top: var(--space-6);
-    }
-
-    .szabalyzat_meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: var(--space-2) var(--space-4);
-      margin-top: var(--space-7);
-      padding-top: var(--space-4);
-      border-top: var(--border-width) solid var(--border);
-      @media (width >= 64rem) {
-        margin-top: var(--space-8);
-      }
-    }
-
-    .szabalyzat_hianyzik {
-      color: var(--signal-500);
-    }
-
     /* Test: contents in columns 1–3 (sticky), text in 5–12. */
     .szabalyzat_test {
       width: 100%;
@@ -561,7 +520,6 @@ const fejezetek = darabok.map((d, i) => {
     .skip-link,
     .szabalyzat_toc,
     .szabalyzat_toc-mobil,
-    .szabalyzat_nyomtatas,
     .szabalyzat_kapcsolodo,
     .szabalyzat_tagline {
       display: none !important;
@@ -581,9 +539,6 @@ const fejezetek = darabok.map((d, i) => {
     }
     .szabalyzat_test {
       display: block !important;
-    }
-    .szabalyzat_hianyzik {
-      color: inherit;
     }
     .szabalyzat-tartalom blockquote::before {
       background-color: gray;

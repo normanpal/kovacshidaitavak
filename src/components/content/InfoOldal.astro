@@ -1,7 +1,6 @@
 ---
 import Section from "@/components/wrapper/Section.astro";
-import OldalFejlec from "@/components/content/OldalFejlec.astro";
-import { datumHosszu, parseYmd } from "@/utils/bcm.ts";
+import InfoFejlec from "@/components/content/InfoFejlec.astro";
 
 interface Props {
   /** Set to `false` to omit the component. */
@@ -19,34 +18,18 @@ interface Props {
 }
 
 const { render = true, cimke, cim, bevezeto, datumok = [], class: className } = Astro.props;
-const sor = datumok.map((d) => ({ cimke: d.cimke, ertek: d.datum ? datumHosszu(parseYmd(d.datum)) : undefined }));
 ---
 
 {/*
   Information page (Adatvédelem, Impresszum; docs/BCM_adatvedelem_impresszum_404.md, Figma
   995:309, 995:426): the page header, a line with the dates and Nyomtatás, and the text in
   columns 5–10. The text is the slot: sections (.info_szakasz) with an H2 in H4 look.
-  Later the rule books take this header too (állapotdoksi 35a).
+  The header (with the dates and Nyomtatás) is InfoFejlec, shared with the rule books (35a.).
 */}
 {render && (
   <>
     <Section paddingBottom="none" aria-label={cim} class:list={["info", className]}>
-      <div class="info_fejlec">
-        <OldalFejlec cimke={cimke} cim={cim} bevezeto={bevezeto} />
-        <div class="info_meta">
-          <p class="text-style-small">
-            {sor.map((d, i) => (
-              <>
-                {i > 0 && " · "}
-                {d.cimke}: {d.ertek ?? <span class="helykitolto">[dátum]</span>}
-              </>
-            ))}
-          </p>
-          <button type="button" class="info_nyomtatas szoveges-gomb link text-style-ui" data-info-nyomtatas hidden>
-            Nyomtatás
-          </button>
-        </div>
-      </div>
+      <InfoFejlec cimke={cimke} cim={cim} bevezeto={bevezeto} datumok={datumok} />
     </Section>
 
     <Section paddingTop="small" aria-label={`${cim} – szöveg`}>
@@ -59,35 +42,8 @@ const sor = datumok.map((d) => ({ cimke: d.cimke, ertek: d.datum ? datumHosszu(p
   </>
 )}
 
-<script>
-  // Print link: only with JS (without it there is nothing to click).
-  const gomb = document.querySelector<HTMLButtonElement>("[data-info-nyomtatas]");
-  if (gomb) {
-    gomb.hidden = false;
-    gomb.addEventListener("click", () => window.print());
-  }
-</script>
-
 <style is:global>
   @layer components {
-    .info_fejlec {
-      width: 100%;
-    }
-
-    .info_meta {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: var(--space-2) var(--space-4);
-      margin-top: var(--space-7);
-      padding-top: var(--space-4);
-      border-top: var(--border-width) solid var(--border);
-      @media (width >= 64rem) {
-        margin-top: var(--space-8);
-      }
-    }
-
     /* Text: columns 5–10 at 1440 (design); full width below 64rem. */
     .info_test {
       width: 100%;
@@ -180,8 +136,7 @@ const sor = datumok.map((d) => ({ cimke: d.cimke, ertek: d.datum ? datumHosszu(p
   @media print {
     .nav_wrap,
     .footer_wrap,
-    .skip-link,
-    .info_nyomtatas {
+    .skip-link {
       display: none !important;
     }
     html,
