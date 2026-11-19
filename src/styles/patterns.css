@@ -234,6 +234,22 @@ a:not([class]) {
   }
 }
 
+/* Text button (46., 53.): a <button> that reads as a link (with .link and a text style).
+   WebKit clips a button's content to its own box, and the trimmed text (text-box: trim)
+   leaves no room for accents and descenders – so room above and below, given back with
+   a negative margin: the visible gaps around it do not change. */
+.szoveges-gomb {
+  padding: 0.3em 0;
+  margin-block: -0.3em;
+  background: none;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  &[hidden] {
+    display: none;
+  }
+}
+
 /* Arrow nudge: "→" moves 0.25em right when its link/button is hovered or focused, or
    when the card it sits in (a sibling stretched link) is. Relative left, not transform:
    it works on inline text and keeps the link underline. Reduced motion: base.css. */

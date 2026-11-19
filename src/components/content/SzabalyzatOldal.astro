@@ -75,7 +75,7 @@ const fejezetek = darabok.map((d, i) => {
             Hatályos:{" "}
             {hatalyos ?? <span class="szabalyzat_hianyzik">[dátum pontosítandó]</span>}
           </p>
-          <button type="button" class="szabalyzat_nyomtatas link text-style-ui" data-nyomtatas hidden>
+          <button type="button" class="szabalyzat_nyomtatas szoveges-gomb link text-style-ui" data-nyomtatas hidden>
             Nyomtatás
           </button>
         </div>
@@ -220,17 +220,6 @@ const fejezetek = darabok.map((d, i) => {
       border-top: var(--border-width) solid var(--border);
       @media (width >= 64rem) {
         margin-top: var(--space-8);
-      }
-    }
-
-    .szabalyzat_nyomtatas {
-      padding: 0;
-      background: none;
-      border: 0;
-      color: inherit;
-      cursor: pointer;
-      &[hidden] {
-        display: none;
       }
     }
 

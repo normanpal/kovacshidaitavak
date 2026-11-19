@@ -219,7 +219,7 @@ const kovek = lap.merfoldkovek.lista;
           </h3>
           <p class="egyesulet-dok_leiras text-style-small tabular-nums">Adószám: {beall.adoszam}</p>
           <div class="egyesulet-dok_tett">
-            <button type="button" class="egyesulet-dok_masol link text-style-ui" data-copy={beall.adoszam}>
+            <button type="button" class="egyesulet-dok_masol szoveges-gomb link text-style-ui" data-copy={beall.adoszam}>
               Adószám másolása
             </button>
             <p class="sr-only" role="status" data-copy-status></p>
@@ -554,17 +554,6 @@ const kovek = lap.merfoldkovek.lista;
         justify-self: end;
         text-align: end;
       }
-    }
-
-    /* A button's content is clipped to its box in WebKit (46., 53.): a little block padding,
-       taken back with a negative margin, keeps the trimmed text's accents inside. */
-    .egyesulet-dok_masol {
-      padding: 0.3em 0;
-      margin-block: -0.3em;
-      border: 0;
-      background: none;
-      color: inherit;
-      cursor: pointer;
     }
   }
 </style>

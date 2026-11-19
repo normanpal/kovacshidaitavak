@@ -188,8 +188,9 @@ const sorok = [
         display: grid;
         grid-column: var(--_oszlop);
         grid-row: 1 / span 2;
+        /* No container-type here (52.): size containment turns the subgrid off, and the
+           line under the labels then ran above them. The container is the content block. */
         grid-template-rows: subgrid;
-        container-type: inline-size;
         &:nth-child(1) {
           --_oszlop: 1;
         }
@@ -221,6 +222,7 @@ const sorok = [
       align-items: start;
       @media (width >= 64rem) {
         padding-top: var(--space-6);
+        container-type: inline-size;
       }
     }
 

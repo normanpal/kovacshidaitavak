@@ -9,6 +9,14 @@
 //   A „címke → érték” párokat (címke után nem címelem, pl. egy nagy szám) külön listázza.
 //   4. Vágott szöveg (49. b): a szöveg sordoboza részben kilóg-e egy overflow által vágott
 //      ős dobozából (46.: text-box: trim + overflow) – 320, 375, 768 és 1440 px-en.
+//   5. Képsor (49. a): a csak képekből álló sor (fizetési logók) fölötti rés nem nagyobb,
+//      mint az alatta lévő (44.).
+//   6. Szöveg és vonal (52.): a szöveg és a közvetlenül fölötte/alatta futó vonal (border)
+//      közti rés legalább --space-2 (nem tapad). Alapból tájékoztató.
+//      KORLÁT: csak a valódi elem border-top / border-bottom vonalát méri. A ::before /
+//      ::after pszeudo-elemmel rajzolt vonalat NEM (a böngésző nem adja a dobozát) – pl. a
+//      Kapcsolat Elérhetőségek címkék alatti vonalát (52.) sem. Bővítés: a Lumos-takarítás
+//      körében (állapotdoksi, 30–35).
 //
 // Használat (a dev szerver fusson: astro dev --background):
 //   node scripts/terkoz-ellenorzo.mjs                       – minden oldal, bejárva a főoldalról
@@ -19,6 +27,7 @@
 //   --ertek-hiba                   a „címke → érték” párok is hibának számítanak
 //   --osszes                       a rendben lévő párokat is kiírja
 //   --vagas-hiba                   a vágott szöveg is hibának számít (alapból tájékoztató)
+//   --vonal-hiba                   a vonalhoz tapadó szöveg is hibának számít (alapból tájékoztató)
 // Böngésző: Microsoft Edge (EDGE_PATH környezeti változóval felülírható), CDP-n, csomag nélkül.
 // Kilépési kód: 1, ha van hibás pár.
 
@@ -60,6 +69,7 @@ const ELOZO = opcio("--elozo");
 const ERTEK_HIBA = kapcsolo("--ertek-hiba");
 const OSSZES = kapcsolo("--osszes");
 const VAGAS_HIBA = kapcsolo("--vagas-hiba");
+const VONAL_HIBA = kapcsolo("--vonal-hiba");
 const OLDALAK = args.filter((a) => a.startsWith("/"));
 
 const EDGE =
@@ -149,6 +159,153 @@ async function vagas() {
   return talalat;
 }
 
+// 5. Képsor (49. a, 44.): egy csak képekből álló sor (pl. a fizetési logók) a fölötte álló
+// szöveghez tartozik: a szöveg → képsor rés nem lehet nagyobb, mint a képsor → következő elem
+// rés. Képsor: legalább két img/svg, szöveg nélkül; a legkülső ilyen elem számít.
+function kepsor(tartalmiDoboz) {
+  const SZOVEGES = 'p,li,dd,dt,a,h1,h2,h3,h4,h5,h6,[class*="text-style-"]';
+  const latszik = (el) => el.checkVisibility({ visibilityProperty: true }) && el.getBoundingClientRect().height > 0;
+  const kepekbol = (el) =>
+    !el.textContent.trim() && el.querySelectorAll("img,svg").length >= 2 && el.children.length >= 2;
+  const komponens = (el) => {
+    for (let x = el; x && x !== document.body; x = x.parentElement) {
+      const c = [...x.classList].find((k) => /^[a-z][a-z0-9-]*_/.test(k));
+      if (c) return c.split("_")[0];
+    }
+    return "?";
+  };
+  const szoveg = (el) => el.textContent.trim().replace(/\s+/g, " ").slice(0, 40);
+  const doboz = (el) => tartalmiDoboz(el.getBoundingClientRect(), getComputedStyle(el));
+  const fed = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 0;
+  const mind = [...document.body.querySelectorAll("*")];
+  const sorok = mind.filter(
+    (el) => el.matches("ul,ol,div,p") && latszik(el) && kepekbol(el) && !(el.parentElement && kepekbol(el.parentElement)),
+  );
+  const parok = [];
+  for (const s of sorok) {
+    const rs = s.getBoundingClientRect();
+    const ds = doboz(s);
+    const i = mind.indexOf(s);
+    // The text right above: the last visible text element before it, above it and in line with it.
+    let elotte;
+    for (let j = i - 1; j >= 0; j--) {
+      const x = mind[j];
+      if (x.contains(s) || !x.matches(SZOVEGES) || !x.textContent.trim() || !latszik(x)) continue;
+      const r = x.getBoundingClientRect();
+      if (r.bottom > rs.top + 1 || !fed(r, rs)) continue;
+      elotte = x;
+      break;
+    }
+    // The next element below it: text, image or control, in line with it.
+    let utana;
+    for (let j = i + 1; j < mind.length; j++) {
+      const x = mind[j];
+      if (s.contains(x) || !latszik(x)) continue;
+      const sajatSzoveg = [...x.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      if (!sajatSzoveg && !x.matches("img,svg,button,input")) continue;
+      const r = x.getBoundingClientRect();
+      if (r.top < rs.bottom - 1 || !fed(r, rs)) continue;
+      utana = x;
+      break;
+    }
+    if (!elotte || !utana) continue;
+    const fole = ds.top - doboz(elotte).bottom;
+    const ala = doboz(utana).top - ds.bottom;
+    if (fole < -1 || fole > 140) continue;
+    parok.push({
+      kulcs: `kepsor|${komponens(s)}|${szoveg(elotte)}`,
+      tipus: "kepsor",
+      komponens: komponens(s),
+      a: szoveg(elotte),
+      b: `képsor → „${szoveg(utana)}”`,
+      res: Math.round(fole * 10) / 10,
+      kell: Math.round(ala * 10) / 10,
+      ok: fole <= ala + 0.5,
+    });
+  }
+  return parok;
+}
+
+// 6. Szöveg és vonal (52.): egy szöveg (tartalmi doboza, a vágott szöveg látható része) és a
+// közvetlenül fölötte vagy alatta futó vonal (egy elem border-top / border-bottom) közti rés
+// legalább --space-2. Az ::before / ::after vonalakat nem látja (a böngésző nem adja a dobozukat).
+function vonal(tartalmiDoboz) {
+  const SZOVEG = 'p,li,dd,dt,a,h1,h2,h3,h4,h5,h6,[class*="text-style-"]';
+  const latszik = (el) => el.checkVisibility({ visibilityProperty: true }) && el.getBoundingClientRect().height > 0;
+  const proba = document.createElement("div");
+  proba.style.cssText = "position:absolute;visibility:hidden;height:var(--space-2)";
+  document.body.append(proba);
+  const MIN = proba.getBoundingClientRect().height;
+  proba.remove();
+  const komponens = (el) => {
+    for (let x = el; x && x !== document.body; x = x.parentElement) {
+      const c = [...x.classList].find((k) => /^[a-z][a-z0-9-]*_/.test(k));
+      if (c) return c.split("_")[0];
+    }
+    return "?";
+  };
+  const szoveg = (el) => el.textContent.trim().replace(/\s+/g, " ").slice(0, 40);
+  const osztaly = (el) => `${el.tagName.toLowerCase()}${[...el.classList].map((c) => "." + c).join("")}`;
+  const lathatoSzin = (c) => c && !/^rgba\(.*,\s*0\)$/.test(c) && c !== "transparent";
+  // Lines: [y, left, right, element].
+  const vonalak = [];
+  for (const el of document.body.querySelectorAll("*")) {
+    const cs = getComputedStyle(el);
+    const fent = parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== "none" && lathatoSzin(cs.borderTopColor);
+    const lent = parseFloat(cs.borderBottomWidth) > 0 && cs.borderBottomStyle !== "none" && lathatoSzin(cs.borderBottomColor);
+    if (!fent && !lent) continue;
+    // A box with a frame on the sides too (chip, button, field) is not a line.
+    const oldal = (o) => parseFloat(cs[`border${o}Width`]) > 0 && cs[`border${o}Style`] !== "none";
+    if (oldal("Left") && oldal("Right")) continue;
+    if (!latszik(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 24) continue;
+    if (fent) vonalak.push([r.top + parseFloat(cs.borderTopWidth), r.left, r.right, el]);
+    if (lent) vonalak.push([r.bottom - parseFloat(cs.borderBottomWidth), r.left, r.right, el]);
+  }
+  // Text elements with text of their own (not just the wrapper of other text elements).
+  const szovegek = [...document.body.querySelectorAll(SZOVEG)].filter(
+    (el) =>
+      [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) &&
+      !el.closest("[aria-hidden='true'],.sr-only,astro-dev-toolbar") &&
+      latszik(el),
+  );
+  const dobozok = szovegek.map((el) => {
+    const r = el.getBoundingClientRect();
+    return [el, r, tartalmiDoboz(r, getComputedStyle(el))];
+  });
+  const parok = [];
+  const jart = new Set();
+  for (const [y, bal, jobb, v] of vonalak) {
+    // The nearest text above and below the line, in line with it.
+    let fole, ala;
+    for (const [el, r, d] of dobozok) {
+      if (Math.min(r.right, jobb) - Math.max(r.left, bal) <= 0) continue;
+      const fel = y - d.bottom; // text above the line
+      const le = d.top - y; // text below the line
+      if (fel >= -0.5 && (!fole || fel < fole[1])) fole = [el, fel];
+      if (le >= -0.5 && (!ala || le < ala[1])) ala = [el, le];
+    }
+    for (const [hol, t] of [["fölötte", fole], ["alatta", ala]]) {
+      if (!t || t[1] >= MIN - 0.5) continue;
+      const kulcs = `vonal|${osztaly(v)}|${hol}|${szoveg(t[0])}`;
+      if (jart.has(kulcs)) continue;
+      jart.add(kulcs);
+      parok.push({
+        kulcs,
+        tipus: "vonal",
+        komponens: komponens(t[0]),
+        a: szoveg(t[0]),
+        b: `vonal ${hol === "fölötte" ? "alatta" : "fölötte"} (${osztaly(v)})`,
+        res: Math.round(t[1] * 10) / 10,
+        kell: Math.round(MIN * 10) / 10,
+        ok: false,
+      });
+    }
+  }
+  return parok;
+}
+
 // --- A böngészőben futó mérés -------------------------------------------------------------
 // Önálló függvény: szövegként kerül a lapra (Runtime.evaluate).
 function meres(kizart, tartalmiDoboz, tartalmiRes) {
@@ -188,7 +345,10 @@ function meres(kizart, tartalmiDoboz, tartalmiRes) {
   const szoveg = (el) => el.textContent.trim().replace(/\s+/g, " ").slice(0, 40);
   const osztaly = (el) => `${el.tagName.toLowerCase()}.${[...el.classList].join(".")}`;
 
-  const elemek = [...document.querySelectorAll(`${CIMKE}, ${CIM}, ${SZOVEG}`)].filter(latszik);
+  // A text element without text (e.g. the li of a logo row) is not a text: case 5 checks it.
+  const elemek = [...document.querySelectorAll(`${CIMKE}, ${CIM}, ${SZOVEG}`)].filter(
+    (el) => latszik(el) && (el.matches(`${CIMKE}, ${CIM}`) || el.textContent.trim()),
+  );
   const parok = [];
   const szamlalo = new Map();
   for (let i = 0; i < elemek.length - 1; i++) {
@@ -392,6 +552,10 @@ try {
           `(() => { ${tartalmiDoboz}; ${tartalmiRes}; return (${meres})(${JSON.stringify(KIZART)}, tartalmiDoboz, tartalmiRes); })()`,
         );
         for (const p of parok) mind.push({ oldal: ut, szelesseg: w, ...p });
+        for (const f of [kepsor, vonal]) {
+          const t = await b.kiertekel(`(() => { ${tartalmiDoboz}; return (${f})(tartalmiDoboz); })()`);
+          for (const p of t) mind.push({ oldal: ut, szelesseg: w, ...p });
+        }
       }
       for (const v of await b.kiertekel(`(${vagas.toString()})()`)) vagott.push({ oldal: ut, szelesseg: w, ...v });
     }
@@ -422,14 +586,21 @@ try {
   const ertek = mind.filter((p) => p.tipus === "ertek");
   const szoveg = mind.filter((p) => p.tipus === "szoveg");
   const melle = mind.filter((p) => p.tipus === "melle");
+  const kepsorok = mind.filter((p) => p.tipus === "kepsor");
+  const vonalak = mind.filter((p) => p.tipus === "vonal");
   console.log(`Oldalak: ${oldalak.length} · szélességek: ${SZELESSEGEK.join(", ")} px · ${ALAP}`);
   console.log(
-    `Párok: címke → cím ${cim.length}, címke → érték ${ertek.length}, cím → szöveg ${szoveg.length}`,
+    `Párok: címke → cím ${cim.length}, címke → érték ${ertek.length}, cím → szöveg ${szoveg.length}, képsor ${kepsorok.length}`,
   );
   csoport("HIBÁS címke → cím (41.)", cim.filter((p) => !p.ok));
   csoport(`${ERTEK_HIBA ? "HIBÁS" : "Tájékoztató:"} címke → érték`, ertek.filter((p) => !p.ok));
   csoport("HIBÁS cím → szöveg (29.)", szoveg.filter((p) => !p.ok));
   csoport("HIBÁS: 41-es margó a címke melletti (vagy rejtett címke utáni) címen", melle);
+  csoport(
+    "HIBÁS képsor (49. a): szöveg → képsor rés nagyobb, mint képsor → következő (kell = az alatta lévő rés)",
+    kepsorok.filter((p) => !p.ok),
+  );
+  csoport(`${VONAL_HIBA ? "HIBÁS" : "Tájékoztató:"} szöveg túl közel a vonalhoz (52.; kell = --space-2)`, vonalak);
   if (elozo) csoport("HIBÁS: kisebb rés, mint előtte", csokkent);
   console.log(`
 ${VAGAS_HIBA ? "HIBÁS" : "Tájékoztató:"} vágott szöveg (49. b; ${VAGAS_SZELESSEGEK.join(", ")} px): ${vagott.length}`);
@@ -443,6 +614,8 @@ ${VAGAS_HIBA ? "HIBÁS" : "Tájékoztató:"} vágott szöveg (49. b; ${VAGAS_SZE
     cim.filter((p) => !p.ok).length +
     szoveg.filter((p) => !p.ok).length +
     melle.length +
+    kepsorok.filter((p) => !p.ok).length +
+    (VONAL_HIBA ? vonalak.length : 0) +
     csokkent.length +
     (VAGAS_HIBA ? vagott.length : 0) +
     (ERTEK_HIBA ? ertek.filter((p) => !p.ok).length : 0);

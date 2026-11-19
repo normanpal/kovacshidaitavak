@@ -78,6 +78,6 @@ Javítások 50–51 (sürgős: feltöltött fotók, helykitöltők), 44–49, 36
    - **Tavak körében – megosztási kép** (Norman, 11. 18.): a `/tavak` és a tavak képeire is a 3. kör közös megosztásikép-vágása vonatkozik (1200 × 630, 40%-os fókusz, ugyanaz a függvény és végpont); a `/tavak` alapból a légifotót, egy tó az első fotóját adja, a `seo.kep` felülírja.
    - **Kapcsolat körében:** a főoldali `CtaMain` térképe a `beallitasok.terkepKep`-ből (ugyanaz, mint a Kapcsolat oldalon); üresen elmarad.
    - **Kapcsolat körében – megközelítés (Norman, 11. 18.):** a megközelítés-sorok közül az **első** a `beallitasok.tavolsag` mezőből jön („Harkánytól 4 km”, a 4d-ben bevezetett egyetlen forrás); a `megkozelitesSorok` **csak a többit** tartalmazza. A `megkozelites` szöveg `{távolság}` jelölője a `bcm.ts` `megkozelites()`-ével töltődik ki (a főoldali CTA már ezt használja).
-6. **44–49**, **36, 37, 40**, végül **30–35** (Lumos-takarítás).
+6. **44–49** (+ 52, 53) – kész (2026. 11. 19.), **36, 37, 40**, végül **30–35** (Lumos-takarítás).
 7. **Titkári útmutató** + végső ellenőrzés: minden oldal 375, 768, 1440 px; térköz-ellenőrző; `astro check`; build; sitemap; a „nincs beégetett tartalom” ellenőrzése (keresés a komponensekben magyar szöveg-literálokra a felület-szövegek kivételével).
 8. **`_redirects`** (Norman, 11. 18.; élesítés előtt kötelező): a blog `regiUrl` mezőjéből generálva + kódbeli lista a régi oldal-URL-ekről (webstratégia); ellenőrzés: minden régi URL 301-gyel a helyére visz, nincs lánc és hurok.

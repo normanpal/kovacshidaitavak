@@ -179,6 +179,9 @@ const Fej = osszecsukva ? "summary" : "div";
       }
     }
 
+    /* Mobile rows (47.): title → text is the 29. gap; the text lines under it read as one
+       paragraph – the text's own line gap (the lines are trimmed, so 1lh − 1cap); the
+       "Beszámoló" link after a wider gap, the title's own (--title-gap). */
     .archivum_mobil {
       grid-column: 2;
       margin-top: var(--title-gap-small);
@@ -187,13 +190,16 @@ const Fej = osszecsukva ? "summary" : "div";
         display: none;
       }
     }
+    :is(.archivum_mobil, .archivum_fo:has(.archivum_al)) + .archivum_mobil {
+      margin-top: calc(1lh - 1cap);
+    }
 
     .archivum_link {
       position: relative;
       z-index: 1;
       grid-column: 2;
       justify-self: start;
-      margin-top: var(--space-3);
+      margin-top: var(--title-gap);
       white-space: nowrap;
       @media (width >= 48rem) {
         justify-self: end;

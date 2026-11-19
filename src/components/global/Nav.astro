@@ -960,9 +960,8 @@ const csoportok = (items: Sub[]) =>
         .nav_sub_link {
           display: block;
           padding: 0.875rem 1rem;
-          .nav_sub_arrow {
-            display: inline;
-          }
+          /* No arrow in the drop panels (48.): title + note, as in the mobile menu
+             (.nav_sub_arrow stays hidden from the base rule). */
           .nav_sub_label {
             display: block;
           }
@@ -975,13 +974,10 @@ const csoportok = (items: Sub[]) =>
               color: var(--brand-500);
             }
           }
-          /* 52 px rows (16 + 20 + 16), no arrow. */
+          /* 52 px rows (16 + 20 + 16). */
           &.is-szamlalo {
             display: grid;
             padding-block: 1rem;
-            .nav_sub_arrow {
-              display: none;
-            }
           }
         }
       }

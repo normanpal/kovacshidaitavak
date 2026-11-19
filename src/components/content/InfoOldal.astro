@@ -42,7 +42,7 @@ const sor = datumok.map((d) => ({ cimke: d.cimke, ertek: d.datum ? datumHosszu(p
               </>
             ))}
           </p>
-          <button type="button" class="info_nyomtatas link text-style-ui" data-info-nyomtatas hidden>
+          <button type="button" class="info_nyomtatas szoveges-gomb link text-style-ui" data-info-nyomtatas hidden>
             Nyomtatás
           </button>
         </div>
@@ -85,20 +85,6 @@ const sor = datumok.map((d) => ({ cimke: d.cimke, ertek: d.datum ? datumHosszu(p
       border-top: var(--border-width) solid var(--border);
       @media (width >= 64rem) {
         margin-top: var(--space-8);
-      }
-    }
-
-    /* WebKit clips a button's content to its box: room above and below the trimmed text,
-       given back with a negative margin (as Adószám másolása; 46.). */
-    .info_nyomtatas {
-      padding: 0.3em 0;
-      margin-block: -0.3em;
-      background: none;
-      border: 0;
-      color: inherit;
-      cursor: pointer;
-      &[hidden] {
-        display: none;
       }
     }
 

@@ -82,10 +82,10 @@ const hetek = (h: (typeof honapok)[number]) => {
       </div>
       {/* JS only: without it the first three months show, with nothing to page. */}
       <div class="foglaltsag_lapozo" data-lapozo hidden>
-        <button type="button" class="foglaltsag_gomb link text-style-ui" data-elozo>
+        <button type="button" class="foglaltsag_gomb szoveges-gomb link text-style-ui" data-elozo>
           <span aria-hidden="true">←</span> Előző<span class="sr-only"> hónap</span>
         </button>
-        <button type="button" class="foglaltsag_gomb link text-style-ui" data-kovetkezo>
+        <button type="button" class="foglaltsag_gomb szoveges-gomb link text-style-ui" data-kovetkezo>
           Következő<span class="sr-only"> hónap</span> <span aria-hidden="true">→</span>
         </button>
       </div>
@@ -237,12 +237,8 @@ const hetek = (h: (typeof honapok)[number]) => {
       }
     }
 
+    /* The text-button pattern (.szoveges-gomb, patterns.css); only the disabled state here. */
     .foglaltsag_gomb {
-      padding: 0;
-      background: none;
-      border: 0;
-      color: inherit;
-      cursor: pointer;
       &:disabled {
         cursor: default;
         opacity: 0.35;
