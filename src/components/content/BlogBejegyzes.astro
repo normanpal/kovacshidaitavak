@@ -113,7 +113,7 @@ const kapcsolodok = (await kapcsolodoBejegyzesek(b)).map((k) => ({
         <ul class="blog-bejegyzes_galeria" role="list">
           {fotok.map((f, i) => (
             <li>
-              <a class="blog-bejegyzes_foto" href={f.nagy} data-modal-open={MODAL} data-lightbox-index={i}>
+              <a class="blog-bejegyzes_foto foto-link" href={f.nagy} data-modal-open={MODAL} data-lightbox-index={i}>
                 <Img
                   src={f.kep}
                   alt={f.felirat ?? `${i + 1}. fotó`}
@@ -362,21 +362,9 @@ const kapcsolodok = (await kapcsolodoBejegyzesek(b)).map((k) => ({
       }
     }
 
+    /* Hover, focus and fill: the shared .foto-link (patterns.css). */
     .blog-bejegyzes_foto {
-      display: block;
       aspect-ratio: 3 / 2;
-      overflow: hidden;
-      & img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-        transition: scale var(--hover-duration) var(--hover-ease);
-      }
-      @media (hover: hover) {
-        &:hover img {
-          scale: 1.03;
-        }
-      }
     }
 
     /* Related posts. Mobile: rows, the picture (6 rem, 3:2) on the right. From 48rem:

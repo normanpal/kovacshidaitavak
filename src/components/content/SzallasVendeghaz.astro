@@ -167,13 +167,27 @@ const MODAL = "vendeghaz-fotok";
       }
     }
 
+    /* The big photo has a fixed shape (861 × 560 at 1440, from the 12-column grid: the two
+       417 × 267 photos and the gap between them): its height comes from the ::before, never from the photo, which
+       fills the cell cropped at --image-focus – a tall photo no longer stretches the grid.
+       With the right column taller (narrower screens) the cell stretches with it. */
     .szallas-vh_kep {
       grid-column: 9 / -1;
       aspect-ratio: 417 / 267;
       &.is-nagy {
+        position: relative;
         grid-column: 1 / span 8;
         grid-row: 1 / span 2;
         aspect-ratio: auto;
+        &::before {
+          content: "";
+          display: block;
+          aspect-ratio: 861 / 560;
+        }
+        > * {
+          position: absolute;
+          inset: 0;
+        }
       }
       > * {
         width: 100%;
