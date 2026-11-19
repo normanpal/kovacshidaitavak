@@ -272,17 +272,17 @@ const ketJegy = (n: number) => String(n).padStart(2, "0");
       }
     }
 
-    /* 21.: the strip bleeds to the viewport edge on the left too. --szallas-inset is the
+    /* 21.: the strip bleeds to the viewport edge on the left too. --_szallas-inset is the
        distance from the viewport edge to the content's left edge (.container); the same
        value is the padding (first photo starts on the content edge) and the
        scroll-padding (snap lands on that edge), so the two always match. */
     .szallas-fo_strip {
-      --szallas-inset: max(var(--site-margin), (100vw - var(--max-width-main)) / 2);
+      --_szallas-inset: max(var(--site-margin), (100vw - var(--max-width-main)) / 2);
       display: flex;
       gap: var(--site-gutter);
-      margin-inline-start: calc(var(--szallas-inset) * -1);
-      padding-inline-start: var(--szallas-inset);
-      scroll-padding-inline-start: var(--szallas-inset);
+      margin-inline-start: calc(var(--_szallas-inset) * -1);
+      padding-inline-start: var(--_szallas-inset);
+      scroll-padding-inline-start: var(--_szallas-inset);
       margin-inline-end: calc(50% - 50vw);
       padding-inline-end: var(--site-margin);
       overflow-x: auto;

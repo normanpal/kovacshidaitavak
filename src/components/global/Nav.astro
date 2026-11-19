@@ -147,7 +147,7 @@ const csoportok = (items: Sub[]) =>
   <header class="nav_wrap" data-nav>
     <div class="nav_info theme-brand">
       <div class="nav_info_inner text-style-eyebrow">
-        <NyitvaJelzes class="col-span-lg-4" />
+        <NyitvaJelzes class="nav_info_nyitva" />
         <p class="nav_info_price">Napijegy {napijegy}</p>
         <p class="nav_info_phone">Halőrház {beall.telefon}</p>
         <a class="nav_info_call link" href={tel}>Hívás <span class="arrow" aria-hidden="true">→</span></a>
@@ -500,6 +500,13 @@ const csoportok = (items: Sub[]) =>
         display: grid;
         grid-template-columns: repeat(12, minmax(0, 1fr));
         column-gap: var(--site-gutter);
+      }
+    }
+
+    /* Was the Lumos col-span-lg-4 utility (30.: the grid utilities are removed). */
+    .nav_info_nyitva {
+      @media (width >= 64rem) {
+        grid-column-end: span 4;
       }
     }
 
