@@ -9,7 +9,12 @@ interface Oszlop {
 interface Props {
   /** Set to `false` to omit the component. */
   render?: boolean;
-  /** The year. */
+  /**
+   * The year.
+   *
+   * @min 1900
+   * @int
+   */
   ev: number;
   /** Year summary beside the year, e.g. "9 telepítés · 5 640 kg". */
   osszesito?: string;

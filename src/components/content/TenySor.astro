@@ -9,7 +9,12 @@ interface Teny {
   ertek: string;
   /** The label under it (interface text), e.g. "vízfelület". */
   cim: string;
-  /** Founding year: the cell is the anniversary one, kept current by datumok.ts (Egyesület). */
+  /**
+   * Founding year: the cell is the anniversary one, kept current by datumok.ts (Egyesület).
+   *
+   * @min 1900
+   * @int
+   */
   jubileum?: number;
 }
 
