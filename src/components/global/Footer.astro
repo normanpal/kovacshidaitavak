@@ -311,9 +311,11 @@ const oszlopok = [
       display: flex;
       justify-content: space-between;
       gap: var(--space-3);
-      padding-block: var(--space-1);
+      /* Raw on purpose (34., 4. kör): the row repeats, so a token's ≤ 2 px per row added up
+         to 8 px in the footer's own height at 1440; the 4 / 6 px pair is the design's. */
+      padding-block: 0.25rem;
       @media (width >= 48rem) {
-        padding-block: var(--space-1);
+        padding-block: 0.25rem 0.375rem;
         border-bottom: var(--border-width) solid
           color-mix(in lab, currentcolor 15%, transparent);
       }
