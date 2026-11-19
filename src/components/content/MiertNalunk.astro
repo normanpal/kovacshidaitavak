@@ -153,7 +153,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       gap: var(--space-5);
       @media (width >= 48rem) {
         grid-column: 8 / span 5;
-        padding-top: 0.5rem;
+        padding-top: var(--space-2);
       }
     }
 
@@ -211,10 +211,11 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
     .miert_icon {
       display: block;
       margin-bottom: var(--space-2);
-      font-size: 1.03125rem;
+      /* 32.: 24.75 px on mobile (¾ of the medium size), 33 px from 48rem. */
+      font-size: calc(var(--icon-size-medium) * 0.75);
       color: var(--brand-500);
       @media (width >= 48rem) {
-        font-size: 1.3125rem;
+        font-size: var(--icon-size-medium);
       }
     }
 

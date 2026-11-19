@@ -221,7 +221,7 @@ const ketJegy = (n: number) => String(n).padStart(2, "0");
     .szallas-fo_eyebrow {
       @media (width >= 48rem) {
         grid-column: 1 / span 3;
-        padding-top: 1.125rem;
+        padding-top: var(--space-4);
       }
     }
 
@@ -264,7 +264,7 @@ const ketJegy = (n: number) => String(n).padStart(2, "0");
 
     .szallas-fo_arrow {
       color: inherit;
-      padding-inline: 0.25rem;
+      padding-inline: var(--space-1);
       @media (hover: hover) {
         &:hover {
           color: var(--brand-500);
@@ -366,10 +366,11 @@ const ketJegy = (n: number) => String(n).padStart(2, "0");
 
     .szallas-fo_icon {
       display: block;
-      font-size: 0.8125rem;
+      /* 32.: ~20 px on mobile (0.6 of the medium size), 33 px from 48rem. */
+      font-size: calc(var(--icon-size-medium) * 0.6);
       color: var(--brand-500);
       @media (width >= 48rem) {
-        font-size: 1.3125rem;
+        font-size: var(--icon-size-medium);
       }
     }
 

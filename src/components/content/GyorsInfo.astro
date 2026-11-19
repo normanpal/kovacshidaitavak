@@ -318,7 +318,7 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
       display: grid;
       grid-template-columns: minmax(0, 1fr) auto;
       column-gap: var(--space-4);
-      row-gap: 0.25rem;
+      row-gap: var(--space-1);
       padding-block: var(--space-4) var(--space-5);
       & + & {
         border-top: var(--border-width) solid var(--border);
@@ -341,11 +341,11 @@ const nr = (i: number) => String(i + 1).padStart(2, "0");
     .gyors-info_label {
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: var(--space-2);
       grid-column: 1;
       .gyors-info_nr {
         color: var(--text-2);
-        margin-inline-end: 0.25rem;
+        margin-inline-end: var(--space-1);
       }
     }
 

@@ -100,7 +100,7 @@ const lehetosegek = (await arlista("szallas")).map(({ id, data: t }) => ({
     .szallas-attekintes_ikon {
       display: none;
       color: var(--brand-500);
-      font-size: 1.75rem;
+      font-size: var(--icon-size-large);
       @media (width >= 64rem) {
         display: block;
       }

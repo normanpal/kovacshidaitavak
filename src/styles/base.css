@@ -244,6 +244,11 @@
   --title-gap: var(--space-4);
   --title-gap-small: var(--space-3);
 
+  /* Line icons (32.): the font size of an icon drawn at 1.5em – the design's two sizes,
+     42 px and 33 px. Smaller mobile sizes are a share of these. */
+  --icon-size-large: 1.75rem;
+  --icon-size-medium: 1.375rem;
+
   --section-space-small: clamp(var(--section-space-small-min) / 16 * 1rem, ((var(--section-space-small-min) - ((var(--section-space-small-max) - var(--section-space-small-min)) / (var(--viewport-max) - var(--viewport-min)) * var(--viewport-min))) / 16 * 1rem + ((var(--section-space-small-max) - var(--section-space-small-min)) / (var(--viewport-max) - var(--viewport-min))) * 100vw), var(--section-space-small-max) / 16 * 1rem);
   --section-space-small-min: 42;
   --section-space-small-max: 68;
