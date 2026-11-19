@@ -11,12 +11,12 @@
 //      ős dobozából (46.: text-box: trim + overflow) – 320, 375, 768 és 1440 px-en.
 //   5. Képsor (49. a): a csak képekből álló sor (fizetési logók) fölötti rés nem nagyobb,
 //      mint az alatta lévő (44.).
-//   6. Szöveg és vonal (52.): a szöveg és a közvetlenül fölötte/alatta futó vonal (border)
-//      közti rés legalább --space-2 (nem tapad). Alapból tájékoztató.
-//      KORLÁT: csak a valódi elem border-top / border-bottom vonalát méri. A ::before /
-//      ::after pszeudo-elemmel rajzolt vonalat NEM (a böngésző nem adja a dobozát) – pl. a
-//      Kapcsolat Elérhetőségek címkék alatti vonalát (52.) sem. Bővítés: a Lumos-takarítás
-//      körében (állapotdoksi, 30–35).
+//   6. Szöveg és vonal (52.): a szöveg és a közvetlenül fölötte/alatta futó vonal közti rés
+//      legalább --space-2 (nem tapad; a vonalra lógó szöveg rése negatív). Alapból
+//      tájékoztató. Vonal: egy elem border-top / border-bottom-ja, és a ::before / ::after
+//      vonal (csak felső / alsó keret, vagy ≤ 4 px magas kitöltött sáv; pl. a Kapcsolat
+//      Elérhetőségek címkék alatti vonala, a nav aktív jelzése) – ennek a dobozát a CDP
+//      DOM.getBoxModel adja, mert a lapon belül nincs rá API (4. kör, G).
 //
 // Használat (a dev szerver fusson: astro dev --background):
 //   node scripts/terkoz-ellenorzo.mjs                       – minden oldal, bejárva a főoldalról
@@ -220,9 +220,10 @@ function kepsor(tartalmiDoboz) {
 }
 
 // 6. Szöveg és vonal (52.): egy szöveg (tartalmi doboza, a vágott szöveg látható része) és a
-// közvetlenül fölötte vagy alatta futó vonal (egy elem border-top / border-bottom) közti rés
-// legalább --space-2. Az ::before / ::after vonalakat nem látja (a böngésző nem adja a dobozukat).
-function vonal(tartalmiDoboz) {
+// közvetlenül fölötte vagy alatta futó vonal közti rés legalább --space-2. Vonal: egy elem
+// border-top / border-bottom-ja, vagy egy ::before / ::after vonal – ezeket a pszeudoJeloles()
+// jelöli meg, a dobozukat a CDP adja (pszeudoVonalak), és a `psz` listában érkeznek.
+function vonal(tartalmiDoboz, psz = []) {
   const SZOVEG = 'p,li,dd,dt,a,h1,h2,h3,h4,h5,h6,[class*="text-style-"]';
   const latszik = (el) => el.checkVisibility({ visibilityProperty: true }) && el.getBoundingClientRect().height > 0;
   const proba = document.createElement("div");
@@ -240,7 +241,7 @@ function vonal(tartalmiDoboz) {
   const szoveg = (el) => el.textContent.trim().replace(/\s+/g, " ").slice(0, 40);
   const osztaly = (el) => `${el.tagName.toLowerCase()}${[...el.classList].map((c) => "." + c).join("")}`;
   const lathatoSzin = (c) => c && !/^rgba\(.*,\s*0\)$/.test(c) && c !== "transparent";
-  // Lines: [y, left, right, element].
+  // Lines: [top edge, bottom edge, left, right, element, name].
   const vonalak = [];
   for (const el of document.body.querySelectorAll("*")) {
     const cs = getComputedStyle(el);
@@ -253,8 +254,18 @@ function vonal(tartalmiDoboz) {
     if (!latszik(el)) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 24) continue;
-    if (fent) vonalak.push([r.top + parseFloat(cs.borderTopWidth), r.left, r.right, el]);
-    if (lent) vonalak.push([r.bottom - parseFloat(cs.borderBottomWidth), r.left, r.right, el]);
+    if (fent) vonalak.push([r.top, r.top + parseFloat(cs.borderTopWidth), r.left, r.right, el, osztaly(el)]);
+    if (lent) vonalak.push([r.bottom - parseFloat(cs.borderBottomWidth), r.bottom, r.left, r.right, el, osztaly(el)]);
+  }
+  // ::before / ::after lines: boxes from CDP; the host must be visible.
+  for (const p of psz) {
+    const el = document.querySelector(`[data-vonal-psz="${p.i}"]`);
+    if (!el || !latszik(el) || p.jobb - p.bal < 24) continue;
+    vonalak.push([p.fent, p.lent, p.bal, p.jobb, el, `${osztaly(el)}::${p.tipus}`]);
+  }
+  for (const el of document.querySelectorAll("[data-vonal-psz]")) {
+    delete el.dataset.vonalPsz;
+    delete el.dataset.vonalPszTipus;
   }
   // Text elements with text of their own (not just the wrapper of other text elements).
   const szovegek = [...document.body.querySelectorAll(SZOVEG)].filter(
@@ -269,19 +280,23 @@ function vonal(tartalmiDoboz) {
   });
   const parok = [];
   const jart = new Set();
-  for (const [y, bal, jobb, v] of vonalak) {
+  for (const [yFent, yLent, bal, jobb, v, nev] of vonalak) {
     // The nearest text above and below the line, in line with it.
     let fole, ala;
     for (const [el, r, d] of dobozok) {
       if (Math.min(r.right, jobb) - Math.max(r.left, bal) <= 0) continue;
-      const fel = y - d.bottom; // text above the line
-      const le = d.top - y; // text below the line
-      if (fel >= -0.5 && (!fole || fel < fole[1])) fole = [el, fel];
-      if (le >= -0.5 && (!ala || le < ala[1])) ala = [el, le];
+      // Above or below by its middle: a text that overlaps the line has a negative gap.
+      if (d.top + d.bottom < yFent + yLent) {
+        const fel = yFent - d.bottom; // text above the line
+        if (!fole || fel < fole[1]) fole = [el, fel];
+      } else {
+        const le = d.top - yLent; // text below the line
+        if (!ala || le < ala[1]) ala = [el, le];
+      }
     }
     for (const [hol, t] of [["fölötte", fole], ["alatta", ala]]) {
       if (!t || t[1] >= MIN - 0.5) continue;
-      const kulcs = `vonal|${osztaly(v)}|${hol}|${szoveg(t[0])}`;
+      const kulcs = `vonal|${nev}|${hol}|${szoveg(t[0])}`;
       if (jart.has(kulcs)) continue;
       jart.add(kulcs);
       parok.push({
@@ -289,7 +304,7 @@ function vonal(tartalmiDoboz) {
         tipus: "vonal",
         komponens: komponens(t[0]),
         a: szoveg(t[0]),
-        b: `vonal ${hol === "fölötte" ? "alatta" : "fölötte"} (${osztaly(v)})`,
+        b: `vonal ${hol === "fölötte" ? "alatta" : "fölötte"} (${nev})`,
         res: Math.round(t[1] * 10) / 10,
         kell: Math.round(MIN * 10) / 10,
         ok: false,
@@ -297,6 +312,66 @@ function vonal(tartalmiDoboz) {
     }
   }
   return parok;
+}
+
+// A lapon fut: megjelöli azokat az elemeket, amelyeknek a ::before / ::after-je vízszintes
+// vonal – csak felső / alsó kerete van (oldalsó nincs), vagy kitöltött, legfeljebb 4 px magas
+// sáv. Jelölés: data-vonal-psz (sorszám) és data-vonal-psz-tipus („before-lent after-sav” …).
+function pszeudoJeloles() {
+  const lathatoSzin = (c) => c && !/^rgba\(.*,\s*0\)$/.test(c) && c !== "transparent";
+  let n = 0;
+  for (const el of document.body.querySelectorAll("*")) {
+    const tipusok = [];
+    for (const p of ["before", "after"]) {
+      const cs = getComputedStyle(el, `::${p}`);
+      if (cs.content === "none" || cs.content === "normal" || cs.display === "none") continue;
+      const keret = (o) =>
+        parseFloat(cs[`border${o}Width`]) > 0 && cs[`border${o}Style`] !== "none" && lathatoSzin(cs[`border${o}Color`]);
+      if (keret("Left") || keret("Right")) continue;
+      if (keret("Top")) tipusok.push(`${p}-fent`);
+      if (keret("Bottom")) tipusok.push(`${p}-lent`);
+      if (!keret("Top") && !keret("Bottom") && lathatoSzin(cs.backgroundColor) && parseFloat(cs.height) <= 4)
+        tipusok.push(`${p}-sav`);
+    }
+    if (!tipusok.length) continue;
+    el.dataset.vonalPsz = String(n++);
+    el.dataset.vonalPszTipus = tipusok.join(" ");
+  }
+  return n;
+}
+
+// A pszeudo-elemes vonalak doboza: a böngésző lapon belül nem adja (getBoundingClientRect
+// csak valódi elemre van), a CDP DOM.getBoxModel viszont igen. Vonal: a keret sávja (felső /
+// alsó), ill. a teljes sáv; a koordináták a nézetablakéi (a lap a tetején áll).
+async function pszeudoVonalak(b) {
+  if (!(await b.kiertekel(`(${pszeudoJeloles})()`))) return [];
+  const { root } = await b.kuld("DOM.getDocument", { depth: -1 });
+  const ki = [];
+  const bejar = async (node) => {
+    const a = node.attributes ?? [];
+    const attr = (nev) => {
+      for (let i = 0; i < a.length; i += 2) if (a[i] === nev) return a[i + 1];
+    };
+    const i = attr("data-vonal-psz");
+    if (i !== undefined) {
+      const tipusok = attr("data-vonal-psz-tipus").split(" ");
+      for (const p of node.pseudoElements ?? []) {
+        for (const t of tipusok.filter((t) => t.startsWith(`${p.pseudoType}-`))) {
+          const m = await b.kuld("DOM.getBoxModel", { nodeId: p.nodeId }).catch(() => undefined);
+          if (!m) continue;
+          const y = (q) => [q[1], q[5]];
+          const [kFent, kLent] = y(m.model.border);
+          const [bFent, bLent] = y(m.model.padding);
+          const xs = [m.model.border[0], m.model.border[2]];
+          const [fent, lent] = t.endsWith("-fent") ? [kFent, bFent] : t.endsWith("-lent") ? [bLent, kLent] : [kFent, kLent];
+          ki.push({ i, tipus: p.pseudoType, fent, lent, bal: Math.min(...xs), jobb: Math.max(...xs) });
+        }
+      }
+    }
+    for (const c of node.children ?? []) await bejar(c);
+  };
+  await bejar(root);
+  return ki;
 }
 
 // --- A böngészőben futó mérés -------------------------------------------------------------
@@ -437,8 +512,10 @@ try {
           `(() => { ${tartalmiDoboz}; ${tartalmiRes}; return (${meres})(${JSON.stringify(KIZART)}, tartalmiDoboz, tartalmiRes); })()`,
         );
         for (const p of parok) mind.push({ oldal: ut, szelesseg: w, ...p });
-        for (const f of [kepsor, vonal]) {
-          const t = await b.kiertekel(`(() => { ${tartalmiDoboz}; return (${f})(tartalmiDoboz); })()`);
+        const psz = await pszeudoVonalak(b);        for (const [f, extra] of [[kepsor], [vonal, psz]]) {
+          const t = await b.kiertekel(
+            `(() => { ${tartalmiDoboz}; return (${f})(tartalmiDoboz${extra ? `, ${JSON.stringify(extra)}` : ""}); })()`,
+          );
           for (const p of t) mind.push({ oldal: ut, szelesseg: w, ...p });
         }
       }
